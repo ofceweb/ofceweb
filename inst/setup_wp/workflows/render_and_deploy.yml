@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   render-deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     env:
       TZ: Europe/Paris
       STATICRYPT_PASSWORD: ${{ secrets.STATICRYPT_PASSWORD }}

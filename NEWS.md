@@ -1,4 +1,257 @@
-## ofceweb 1.0.4.9000
+## ofceweb (development version)
+
+### Extension Quarto `quarto-ife`
+
+* Correction : sous Windows, `update_quarto_ife()` ne trouvait jamais la
+  dernière version de `quarto-ife`, car `git ls-remote` échouait, et
+  n'installait donc rien. `GIT_TERMINAL_PROMPT` est désormais posée par
+  `Sys.setenv()`, `system2(env =)` ne la transmettant pas sous Windows.
+
+### Schéma du manifeste v1 et `validate_manifest()`
+
+* Nouveau schéma JSON Schema (draft-07) du manifeste v1,
+  `inst/schema/manifest-1.0.json`, avec une description par champ, et du
+  manifeste collectif du blog, `inst/schema/manifest-collectif-1.0.json`.
+  Ils sont publiés à
+  `https://raw.githubusercontent.com/ofceweb/ofceweb/main/inst/schema/`
+  pour les outils qui ne sont pas en R. Le champ de l'institution s'appelle
+  `institution` ; un champ inconnu est accepté (champs historiques) ; les
+  champs réservés à l'agrégateur (`author_ids`, `children`, `status`,
+  `manifest_url`, `collected_at`) sont rejetés.
+* Nouvelle fonction `validate_manifest()` : valide un manifeste unitaire ou
+  collectif depuis un fichier, une URL ou une liste R, vérifie en plus
+  l'ordre des dates et le préfixe de l'`id`, et rend toutes les erreurs en
+  français. Elle demande le package `jsonvalidate` (en `Suggests`).
+* Exemples valides et invalides dans `inst/schema/exemples/`, avec les
+  erreurs attendues dans `invalides.yml`.
+* Nouvel article « Valider un manifeste ».
+
+### Journal des déclarations et `check_registry()`
+
+* Nouveau schéma JSON Schema (draft-07) de la déclaration d'un contenu
+  dans le journal de `ofceweb/contentdb`,
+  `inst/schema/declaration-1.0.json` : six champs obligatoires (`id`,
+  `manifest_url`, `pdf_url`, `declared_at`, `declared_by`, `status`), aucun
+  champ inconnu.
+* Nouvelle fonction `check_registry()` : contrôle toutes les déclarations
+  du dossier `registry/` (schéma, rangement `registry/{annee}/{id}.json`,
+  unicité de l'`id`, absence de suppression) et rend toutes les erreurs en
+  français. `check_registry_ci()` est le point d'entrée de la CI de
+  `contentdb`.
+* Exemples valides et invalides dans `inst/schema/exemples-declaration/`,
+  avec les erreurs attendues dans `invalides.yml`.
+* L'article « Valider un manifeste » explique comment déclarer un contenu.
+* `check_registry()` s'arrête par une erreur (classe
+  `ofceweb_registry_not_found`) qui nomme le dossier attendu quand `root`
+  n'existe pas ou n'a pas de dossier `registry/`, au lieu de répondre
+  « Journal valide : 0 déclarations ». Un `registry/` vide reste valide et
+  s'affiche « Journal vide : aucune déclaration. ».
+
+### Collecte de la base et `collect_contents()`
+
+* Nouvelle fonction `collect_contents()` : lit le journal de `contentdb`,
+  télécharge et valide chaque manifeste, et rend la base des contenus
+  (un enregistrement par contenu, champs v1 et cinq champs de
+  l'agrégateur) avec la liste des anomalies. Un manifeste défaillant
+  n'arrête pas la collecte : son enregistrement est repris de la base
+  précédente, ou absent.
+* Nouvelle fonction `write_contents()` : écrit la base dans
+  `contents.json`.
+* `validate_manifest()` attend au plus 30 secondes la réponse d'une URL.
+* L'article « Valider un manifeste » explique comment collecter la base et
+  lire les anomalies.
+
+### Manifeste du blog
+
+* `render_blog()` écrit désormais `_site/manifest.json`, le manifeste
+  collectif du blog (modèle de données v1) : une entrée pour le blog
+  (`ofce-blog`), puis une entrée par post publié. Billets en `type: post`,
+  graphiques de la semaine et Écographes en `type: gow`, Écographes à
+  `institution: ife`. Chaque entrée est contrôlée au rendu ; une entrée
+  invalide est écartée avec un avertissement. Sans `jsonvalidate`, le
+  manifeste est écrit sans contrôle. Voir l'article « Valider un manifeste ».
+
+## ofceweb 1.0.6
+
+### Extension Quarto `quarto-ife`
+
+L'extension de l'IFE (format `ife-html`, type de projet `ife-website`) vit
+désormais dans le dépôt public `ofceweb/quarto-ife`, dont chaque version
+publiée est une étiquette `vX.Y.Z`.
+
+* Nouvelle fonction `update_quarto_ife()` : installe dans `_extensions/ofceweb/`
+  la plus haute version publiée, lue par `git ls-remote` (sans jeton). Si
+  GitHub ne répond pas ou si l'installation échoue, elle avertit et garde la
+  version en place, sans erreur. `only_if_absent = TRUE` n'installe
+  l'extension que si elle manque.
+* `setup_site()` installe ou met à jour l'extension, et le gabarit
+  `_quarto.yml` l'appelle en `pre-render` : un site suit la dernière version
+  à chaque rendu.
+* `setup_wp()`, `setup_pb()` et `setup_prev()` l'installent si elle manque,
+  puis ne la mettent plus à jour : un document garde sa présentation.
+* Les gabarits `_quarto.yml` de `setup_site()` et `setup_prev()` écrivent
+  `institution: ofce` en clair, comme ceux de `setup_wp()` et `setup_pb()`.
+
+### Policy briefs : séries de numérotation
+
+Les PB sont maintenant répartis en **séries**, une par institut
+d'origine, chacune numérotée à partir de 1. La série `ofce` est close ; les
+nouveaux PB entrent dans la série `ife`.
+
+* Nouvelle clé `pb_series` dans `_quarto.yml` (gabarit : `ife` ; `ofce` si
+  la clé est absente). Elle est indépendante de `institut`, qui ne choisit
+  que le logo. `setup_pb()` l'écrit toujours explicitement.
+* Registre central (`ofce/wp-registry`) : `pb/index.json` déclare les
+  séries (ouverte ou close, préfixe d'URL, préfixes des PDF,
+  `container-title`) et `pb/{série}.json` contient les entrées de chaque
+  série. L'ancien fichier plat `pb/pb.json` n'est plus lu ni écrit. Aucune
+  série n'est codée en dur dans ofceweb.
+* `pb_registry_request()` numérote dans la série du dépôt (`max + 1`, ou 1
+  pour une série vide), écrit dans `pb/{série}.json` depuis une branche
+  `request/pb/{série}/{pb}`, et refuse la demande si la série est inconnue
+  ou close, si l'index est inaccessible ou si le dépôt est déjà enregistré.
+* `sync_pb_registry_state()` reprend `pb` **et** `pb_series` du registre ;
+  `check_pb()` vérifie la cohérence du couple (numéro, série).
+
+### Policy briefs : plus de version une fois publiés
+
+Seul un brouillon est versionné. À la publication :
+
+* `setup_pb()` supprime la clé `version` de `_quarto.yml` ; le `site-path`
+  devient `{path-prefix}{pb}` (ex. `ife/12`) et l'adresse
+  `www.ofce.fr/pb/ife/12/`, sans segment de version. Une correction se fait
+  en redéployant à la même adresse.
+* PDF publié `{pdf-prefix}{pb}.pdf` (ex. `IFEPB12.pdf`) ; PDF brouillon
+  `{draft-prefix}-{repo}-{version}.pdf` (ex.
+  `ife-draft-pb-csskvv-chn-v1.pdf`). `citation.container-title` suit la
+  série.
+* La redirection de production des PB est supprimée (`push_pb_redirect()`,
+  `FTP_REDIRECT_DIR`, gabarit `ftp_redirect.yml`) : un PB publié n'a qu'une
+  adresse. La redirection de staging des brouillons est conservée.
+* `pb_version_up()` refuse de tourner sur un PB publié.
+* L'argument `versionning` de `setup_pb()` est obsolète et ignoré.
+
+### Policy briefs : autres changements
+
+* `setup_pb()` écrit `nb` (le numéro) pour un PB publié et le retire pour
+  un brouillon. L'extension Quarto `pb` s'appuie sur `nb` pour afficher le
+  numéro et distinguer publié et brouillon : jusqu'ici, tout PB publié
+  s'affichait comme un brouillon.
+* `check_pb()` renvoie une erreur, qui bloque `render_pb()`, si la version
+  d'ofceweb installée est inférieure à `min-ofceweb-version` déclarée dans
+  `pb/index.json`. Ce contrôle ne concerne pas les WP.
+* Correction : `yml$pb` correspondait partiellement à `pb_series` quand
+  `pb` est absent (brouillon) ; les lectures passent par `yml[["pb"]]`.
+* `manifest.json` gagne un champ `pb_series`.
+* `setup_pb()` ajoute `institut: ife` à `_quarto.yml` quand `institut`
+  n'est déclaré ni dans `_quarto.yml` ni dans `index.qmd` ; une valeur
+  existante n'est jamais modifiée.
+* Correction : sur un dépôt neuf, `setup_pb()` lisait `_quarto.yml` avant
+  d'y copier le gabarit. Au premier appel, il ignorait donc `version: v0`
+  (URL de staging et PDF brouillon sans version) et aurait écrit
+  `pb_series: ofce` au lieu du `ife` du gabarit.
+
+## ofceweb 1.0.5
+
+### `wp_manifest()`/`pb_manifest()` : `manifest.json` aligné sur le modèle de données v1
+
+Le manifeste suit désormais le schéma v1 de `modele-donnees-v1.qmd`
+(`architecture-base-contenus.qmd`, §3.1). Nouveaux champs : `schema_version`
+(`"1.0"`), `id`, `translation_id`, `institution`, `type`
+(`working-paper`/`policy-brief`), `media` (`"html"`), `categories`,
+`keywords`, `jel` et `auto_update` (`true`). Les champs historiques (`wp`,
+`annee`/`pb`, `version`, `stage`, `pdf-path`, `source-repo`, `ofceweb-version`)
+sont **conservés** : `deploy_wp()`/`deploy_pb()` et `ftp_deploy.yml` les
+lisent, aucun workflow n'est à réinstaller. Nouveaux helpers internes dans
+`R/manifest_v1.R`, partagés par les deux générateurs.
+
+- **`id`** : `{institution}-wp-{annee}-{wp}-{lang}` (WP) ou
+  `{institution}-pb-{pb}-{lang}` (PB, **sans année** : numérotation
+  séquentielle), en minuscules et sans zero-padding (ex. `ofce-wp-2026-6-fr`,
+  `ofce-pb-153-fr`). Indépendant de `version` (stable de `v0` à `v1`) ;
+  `null` tant que le numéro n'est pas enregistré (brouillon).
+- **`institution`** : nouveau champ `institution` de `_quarto.yml` (`ofce`,
+  `cepii`, `ife` ; livré à `ofce` par les gabarits `setup_wp()`/`setup_pb()`).
+  `"ofce"` si absent ; valeur inconnue : avertissement et `"ofce"` (ne bloque
+  jamais un rendu ou un déploiement). Le champ `institut` (logos Typst,
+  co-branding) n'est **pas** lu : propriété du contenu et présentation restent
+  deux notions séparées.
+- **`categories`, `keywords`, `jel`** : listes lues dans `_quarto.yml`, sinon
+  dans le frontmatter de `index.qmd`, sinon `[]` ; codes JEL en majuscules.
+  Les gabarits `_quarto.yml` WP/PB livrent désormais ces trois champs vides.
+  Les dépôts existants n'ont rien à modifier.
+- **`translation_id`** : `null`, ou la valeur du champ optionnel
+  `translation_id` de `_quarto.yml` (aucun mécanisme d'appariement FR/EN pour
+  l'instant).
+- **`date` devient `date_published`** dans le manifeste (la clé YAML `date`
+  est inchangée).
+- **`authors`** : liste de noms (chaînes) au lieu d'objets
+  `{name, affiliation, orcid}` ; `affiliation`/`orcid` restent dans
+  `_quarto.yml` pour le rendu.
+- **`pdf`** : URL absolue (`https://www.ofce.fr/{pdf-path}`) ; changement de
+  comportement : `null` (et non plus le nom de fichier seul) tant que
+  `pdf-path` est inconnu, c'est-à-dire pour un brouillon.
+
+Correction : le `title` du manifeste était vide quand le titre n'était
+défini que dans `index.qmd` (cas de `wp-xt-travail` et `wp-gamp-gainemploi`) ;
+il se replie désormais sur le frontmatter de `index.qmd`, comme `abstract`.
+Les clés de `_quarto.yml` sont par ailleurs lues par correspondance exacte
+(`[[`) : un `_quarto.yml` sans `date` ne prend plus `date-modified` pour la
+date de publication, ni `author-title` pour la liste d'auteurs.
+
+Les manifestes déjà publiés sont remplacés au prochain `render_wp()` +
+déploiement de chaque dépôt ; les manifestes de staging/brouillon ne sont pas
+conformes v1 par construction (le schéma s'applique aux contenus publiés).
+
+### `wp_manifest()` : `url` stable pour un WP publié, `pdf-path` dérivé de `site-path`
+
+Pour un WP publié, `url` vaut désormais `https://www.ofce.fr/wp/{annee}/{wp}/`,
+sans segment de version : c'est l'adresse stable, atteinte par la redirection
+vers la dernière version (et déjà celle de `citation.url`/`stable_url`).
+`pdf-path` (et donc `pdf`) garde la version, mais est maintenant calculé depuis
+`website.site-path` -- le répertoire réellement déployé -- plutôt que depuis la
+clé `version` : les deux ne peuvent plus diverger (repli sur
+`{annee}/{wp}/[{version}/]` si `site-path` est absent). Le `url` de staging reste
+versionné (`staging.ofce.fr/{repo}/{version}/`). Sans version, rien n'a changé.
+
+Dans la foulée : `deploy_wp()` affiche, après un déploiement en production
+d'un WP versionné, l'URL stable (`https://www.ofce.fr/wp/{annee}/{wp}/`) en plus
+de l'adresse versionnée où les fichiers sont déposés ; `pb_manifest()` lit
+désormais toutes les clés YAML par correspondance exacte (`[[`), comme
+`wp_manifest()`, et une affectation morte de `title` est supprimée.
+
+### Les variables github sont à jour
+
+Elles sont maintenant écrites au `deploy` pour éviter les retards.
+
+## ofceweb 1.0.4
+
+### Vignettes du blog reportées dans `posts/`
+
+`render_blog()` appelle `sync_back_thumbnail()` après le rendu de chaque
+langue : la vignette générée pendant l'exécution d'un post (hook
+`_utils/thumbnail.R` du blog, à partir du premier ggplot passé à
+`girafy()`) est recopiée de la copie de rendu vers `posts/<post>/`, avec le
+message « image créée à partir du #{label} du document ». Une image fournie
+par l'auteur n'est jamais écrasée (seules `thumbnail*` et `fig-*.png` sont
+régénérées). `copy_post()` transforme `image: fig-{label}` en
+`image: fig-{label}.png` dans l'`index.qmd` de rendu pour choisir le
+graphique du chunk `{label}`.
+
+### Détection amont des collisions de fichiers de sortie dans `render_flash()`
+
+Un document ad-hoc déclarant plusieurs formats (ex. `pres-revealjs` et
+`wp-html`) dont deux résolvent vers le même fichier de sortie faisait
+planter le rendu Quarto avec une erreur `NotFound ... rename` cryptique (le
+premier format déplace le fichier dans `_site/`, le second n'a plus rien
+à déplacer). `render_flash()` interroge désormais `quarto inspect` avant
+le rendu pour connaître le fichier de sortie *résolu* de chaque format et
+s'arrête avec un message explicite (accompagné d'un exemple de correctif
+`output-file`) en cas de collision certaine ; si la vérification est
+impossible, une heuristique sur le seul frontmatter émet un avertissement
+non bloquant. Nouvelles fonctions internes dans `R/adhoc_site.R` :
+`adhoc_quarto_bin()`, `adhoc_output_collisions()`, `adhoc_collide_outputs()`,
+`adhoc_output_collisions_heuristic()`, `adhoc_guess_output_ext()`.
 
 ### `build_sitemap()` : URLs préfixées par `website.site-path`
 
@@ -21,6 +274,15 @@ utilisée dans les deux fonctions de synchronisation pour une comparaison
 `ftp_deploy.yml` (WP et PB), qui comparait `source-repo` du `manifest.json`
 distant à `github.repository` avec un `!=` bash tout aussi sensible à la
 casse, est corrigé de la même façon (comparaison après passage en minuscules).
+
+### `check_fonts()` : retour à l'installation par utilisateur sous Windows
+
+L'installation pour tous les utilisateurs (copie dans `C:/Windows/Fonts` et
+inscription `HKLM`) demandait des droits d'administrateur et échouait malgré
+cela. `check_fonts()`/`install_fonts()` reviennent à l'installation par
+utilisateur : fichiers `.ttf` copiés dans `%LOCALAPPDATA%/Microsoft/Windows/Fonts`
+et inscrits dans la ruche `HKCU`, sans élévation de droits. `is_windows_admin()`
+est supprimée et `font_dir()` retrouve son nom `user_font_dir()`.
 
 ## ofceweb 1.0.4
 
@@ -979,7 +1241,7 @@ unique — et réutilise tous les helpers déjà génériques
 * Docstring de `setup_wp()` clarifiée : explique désormais que les fichiers
   utilisateur (`.qmd`, YAML) sont non-destructifs, mais les workflows
   (gabarits du package) sont toujours remplacés.
-  
+
 ### divers
 
 * plus d'appel à `future::plan()` dans `render()`
@@ -1182,8 +1444,8 @@ Cela ferme deux failles de sécurité de la Phase 1 (contournement via
 
 ## ofceweb v0.5.5
 
-* Nouvelle stratégie commune pour l'encryption : l'encryption est faite pour le staging uniquement, à condition que le secret STATICRYPT_PASSWORD soit défini. 
-L'encryption est faite par github.com (CI) juste avant d'envoyer en FTP. 
+* Nouvelle stratégie commune pour l'encryption : l'encryption est faite pour le staging uniquement, à condition que le secret STATICRYPT_PASSWORD soit défini.
+L'encryption est faite par github.com (CI) juste avant d'envoyer en FTP.
 * Cette stratégie sera la même pour tous les types de documents.
 * La redirection éventuelle est aussi ajoutée à la fin du process de rendu (que ce soit en local ou sur la CI).
 
@@ -1200,7 +1462,7 @@ L'encryption est faite par github.com (CI) juste avant d'envoyer en FTP.
 ## ofceweb v0.5.2
 
 * Corrections de bugs pour la prévision, nettoyage des paramètres (dont `profile`).
-* profils génériques (ie `review`) en plus de `publish`et `staging` déployés sur staging et cryptés avec ALT_STATICRYPT_PASSWORD u 
+* profils génériques (ie `review`) en plus de `publish`et `staging` déployés sur staging et cryptés avec ALT_STATICRYPT_PASSWORD u
 * Documentation mise à jour pour la prévision, avec une vignette
 
 ## ofceweb v0.5.1
@@ -1248,7 +1510,7 @@ L'encryption est faite par github.com (CI) juste avant d'envoyer en FTP.
 
 * `render_wp.R` : correction d'un bug où le chiffrement `encrypt_site: true`
   n'était pas appliqué lors du rendu local.
-* plus d'utilisation de "/tmp" mais `tempdir()` à la place pour éviter un bug possible sur windows  
+* plus d'utilisation de "/tmp" mais `tempdir()` à la place pour éviter un bug possible sur windows
 * NAMESPACE mis à jour avec les 9 nouvelles exportations.
 
 ## ofceweb v0.4.1

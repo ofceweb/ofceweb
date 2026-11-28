@@ -6,7 +6,7 @@
 \usage{
 render_blog(
   path = ".",
-  force_freeze = TRUE,
+  force_freeze = FALSE,
   workers = 8L,
   check_repo = TRUE,
   progress = TRUE,
@@ -14,7 +14,8 @@ render_blog(
   check_freeze = FALSE,
   site2branch = FALSE,
   trigger = site2branch,
-  freeze = TRUE
+  freeze = TRUE,
+  notify = site2branch
 )
 }
 \arguments{
@@ -51,6 +52,11 @@ option un workflow GitHub Actions après le déploiement. Défaut `FALSE`.}
 \item{freeze}{Logique. Si `TRUE` (défaut), transmis à [copy_files()] pour
 activer le mode freeze de Quarto lors de la copie de l'ossature du
 projet.}
+
+\item{notify}{Logique. Si `TRUE`, après le déploiement, envoie un mail
+pour chaque nouveau billet via [notify_new_posts()] (destinataires dans
+`_notify.yml`, SMTP dans les variables `OFCE_SMTP_*`). Défaut
+`site2branch` : les mails ne partent que si le site est publié.}
 }
 \value{
 Un data frame des changements git préparés (sortie de
@@ -64,6 +70,18 @@ Bootstrap, commite les changements de cache dans git et, en option,
 déploie le site ou lance un serveur de prévisualisation local.
 }
 \details{
+Après le sitemap, le rendu écrit `_site/manifest.json`, le manifeste
+collectif du blog (modèle de données v1), publié avec le site et déclaré
+une seule fois dans `contentdb` sous l'identifiant `ofce-blog`. Il contient
+une entrée pour le blog puis une entrée par post publié (brouillons exclus),
+version française et traduction chacune la sienne. Chaque entrée est
+contrôlée avec le schéma du manifeste : une entrée invalide est écartée du
+manifeste, avec un avertissement qui nomme le post, et les autres sont
+écrites. Sans le package `jsonvalidate`, le manifeste est écrit sans
+contrôle, avec un avertissement. Une erreur pendant cette étape n'arrête
+jamais le rendu : le manifeste n'est alors pas écrit. Voir l'article
+« Valider un manifeste », section « Le manifeste du blog ».
+
 La fonction doit être exécutée depuis un projet RStudio contenant un
 répertoire `posts/`. Elle s'attend aussi à ce que le projet se trouve dans
 un répertoire nommé `webblog` et demande confirmation dans le cas

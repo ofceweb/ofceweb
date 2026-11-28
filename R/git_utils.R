@@ -293,6 +293,39 @@ set_gh_var <- function(root = ".", name, value, verbose = TRUE) {
   )
 }
 
+#' Resynchronise une variable GitHub de répertoire FTP juste avant déploiement
+#'
+#' Pousse `dir_value` (normalisé avec un slash final) vers la variable GitHub
+#' Actions `name` via [set_gh_var()]. No-op silencieux si `dir_value` est
+#' `NULL`/vide (rien à synchroniser). Un échec réseau/jeton produit un
+#' avertissement non bloquant -- ne fait jamais échouer l'appelant.
+#'
+#' Centralise la resynchronisation appelée par [deploy_wp()]/[deploy_pb()]/
+#' [deploy_prev()] immédiatement avant de déclencher le workflow FTP
+#' correspondant, pour rester correcte même si `_quarto.yml`/
+#' `_quarto-staging.yml`/`_quarto-publish.yml` a été modifié en dehors de
+#' `setup_*()`/`*_version_up()` (ces derniers restent la source de vérité
+#' "proactive" ; ceci est un filet de sécurité "au moment du déploiement").
+#'
+#' @param root Chemin vers la racine du dépôt.
+#' @param name Nom de la variable GitHub Actions (ex. `"FTP_SERVER_DIR"`).
+#' @param dir_value Chaîne ou `NULL`. Chemin FTP cible ; `NULL`/vide = rien à
+#'   faire.
+#'
+#' @returns Invisible `NULL`.
+#' @seealso [set_gh_var()], [deploy_wp()], [deploy_pb()], [deploy_prev()]
+#' @keywords internal
+sync_ftp_dir_var <- function(root, name, dir_value) {
+  if (is.null(dir_value) || !nzchar(dir_value)) return(invisible(NULL))
+  if (!grepl("/$", dir_value)) dir_value <- paste0(dir_value, "/")
+  tryCatch(
+    set_gh_var(root, name, dir_value),
+    error = function(e)
+      cli::cli_alert_warning("{name} non resynchronisé : {conditionMessage(e)}")
+  )
+  invisible(NULL)
+}
+
 #' Compteur de générations pour [check_gh_setup()]
 #'
 #' Incrémenté à chaque appel de [check_gh_setup()] (voir son corps). Sert de
@@ -625,7 +658,7 @@ detect_gh_owner <- function(root) {
   list(owner = owner, repo = repo_slug, org = org)
 }
 
-check_repo_status <- function(repo = ".", prompt = TRUE, timeout = 10) {
+check_repo_status <- function(repo = ".", prompt = TRUE, timeout = 30) {
   # Fetch latest refs from remote (no merge).
   # Runs in a callr subprocess so the timeout is enforced cross-platform.
   fetch <- tryCatch(
@@ -805,7 +838,8 @@ repo_slug_equal <- function(a, b) {
 #' (appelées par `setup_wp()`/`setup_pb()`), cette fonction ne fait jamais
 #' que lire le réseau -- elle n'écrit jamais `_quarto.yml`. Partagée par
 #' [check_wp()] (`kind = "wp"`, avec `local_annee`) et [check_pb()]
-#' (`kind = "pb"`, sans année -- numérotation séquentielle).
+#' (`kind = "pb"`, sans année -- numérotation par série, avec
+#' `local_series`).
 #'
 #' @param entries Liste d'entrées renvoyée par `fetch_wp_entries()`/
 #'   `fetch_pb_entries()`, ou `NULL` si le registre est inaccessible.
@@ -815,12 +849,16 @@ repo_slug_equal <- function(a, b) {
 #' @param local_annee Valeur de `yml$annee` (WP uniquement) ; `NULL` pour PB.
 #' @param kind Chaîne `"wp"` ou `"pb"` -- utilisée pour les messages
 #'   (`setup_{kind}()`, `{kind}_registry_request()`).
+#' @param local_series Valeur de `pb_series(yml)` (PB uniquement) ; `NULL`
+#'   pour WP ou pour ne pas comparer la série. Si fournie, le numéro **et**
+#'   la série locaux doivent correspondre à l'entrée du registre
+#'   (`entry[["pb_series"]]`, posé par `fetch_pb_registry()`).
 #' @return Liste de listes `list(field, status, message)`, à transmettre une
 #'   à une à `add_diag()`.
 #' @keywords internal
 #' @noRd
 registry_diag_rows <- function(entries, source_repo, local_id, local_annee = NULL,
-                                kind = c("wp", "pb")) {
+                                kind = c("wp", "pb"), local_series = NULL) {
   kind <- match.arg(kind)
   setup_fn   <- sprintf("setup_%s", kind)
   request_fn <- sprintf("%s_registry_request", kind)
@@ -885,6 +923,17 @@ registry_diag_rows <- function(entries, source_repo, local_id, local_annee = NUL
       push("warning", sprintf(
         "%s/annee locaux (%s/%s) ne correspondent pas au registre central (%s/%s) \u2014 relancer %s().",
         kind, local_id, local_annee, reg_id, reg_annee, setup_fn))
+    }
+  } else if (kind == "pb" && !is.null(local_series)) {
+    reg_series <- entry[["pb_series"]] %||% NA_character_
+    if (id_ok && identical(as.character(local_series), as.character(reg_series))) {
+      push("ok", sprintf(
+        "pb/pb_series locaux (%s/%s) cohérents avec le registre central.",
+        local_id_int, local_series))
+    } else {
+      push("warning", sprintf(
+        "pb/pb_series locaux (%s/%s) ne correspondent pas au registre central (%s/%s) — relancer %s().",
+        local_id, local_series, reg_id, reg_series, setup_fn))
     }
   } else {
     if (id_ok) {

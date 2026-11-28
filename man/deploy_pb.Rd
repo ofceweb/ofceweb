@@ -33,12 +33,22 @@ Invisible `NULL`.
 dans `_quarto.yml` (positionné par [setup_pb()]) :
 \itemize{
   \item **Publié** (`stage: FALSE`) : toujours vers FTP production
-    (`ftp_deploy.yml`), quelle que soit la valeur de `stage-target`.
+    (`ftp_deploy.yml`), quelle que soit la valeur de `stage-target`, à
+    l'adresse unique `www.ofce.fr/pb/{site-path}/` (un PB publié n'est pas
+    versionné, donc pas de page de redirection).
   \item **Non encore publié** (`stage: TRUE` ou `stage` absent) : destination
     lue depuis `stage-target` (`"auto"` réévalué à chaque appel selon le
     propriétaire GitHub actuel — `"ftp"` pour l'organisation `ofce`,
     `"gh-pages"` sinon ; `"ftp"` ou `"gh-pages"` forcent la destination).
 }
+}
+\details{
+Dans les deux cas, la variable GitHub Actions FTP correspondante
+(`FTP_SERVER_DIR` ou `FTP_STAGING_DIR`) est resynchronisée depuis
+`_quarto.yml` juste avant de déclencher le workflow (voir
+[sync_ftp_dir_var()]), pour rester correcte même si `version`/
+`website.site-path` a été modifié en dehors de [pb_version_up()]/
+[setup_pb()] depuis le dernier déploiement.
 }
 \seealso{
 [render_pb()], [site2branch()], [pb_version_up()], [pb_registry_request()]

@@ -5,12 +5,21 @@
 #' dans `_quarto.yml` (positionné par [setup_pb()]) :
 #' \itemize{
 #'   \item **Publié** (`stage: FALSE`) : toujours vers FTP production
-#'     (`ftp_deploy.yml`), quelle que soit la valeur de `stage-target`.
+#'     (`ftp_deploy.yml`), quelle que soit la valeur de `stage-target`, à
+#'     l'adresse unique `www.ofce.fr/pb/{site-path}/` (un PB publié n'est pas
+#'     versionné, donc pas de page de redirection).
 #'   \item **Non encore publié** (`stage: TRUE` ou `stage` absent) : destination
 #'     lue depuis `stage-target` (`"auto"` réévalué à chaque appel selon le
 #'     propriétaire GitHub actuel — `"ftp"` pour l'organisation `ofce`,
 #'     `"gh-pages"` sinon ; `"ftp"` ou `"gh-pages"` forcent la destination).
 #' }
+#'
+#' Dans les deux cas, la variable GitHub Actions FTP correspondante
+#' (`FTP_SERVER_DIR` ou `FTP_STAGING_DIR`) est resynchronisée depuis
+#' `_quarto.yml` juste avant de déclencher le workflow (voir
+#' [sync_ftp_dir_var()]), pour rester correcte même si `version`/
+#' `website.site-path` a été modifié en dehors de [pb_version_up()]/
+#' [setup_pb()] depuis le dernier déploiement.
 #'
 #' @param path Chemin vers la racine du dépôt. Défaut `"."`.
 #' @param progress Logique. Affichage de la progression. Défaut `TRUE`.
@@ -59,7 +68,7 @@ deploy_pb <- function(
   }
 
   stage   <- manifest$stage
-  pb      <- manifest$pb    %||% yml$pb
+  pb      <- manifest[["pb"]] %||% yml[["pb"]]
   version <- if (!is.null(yml$version)) as.character(yml$version) else NULL
 
   if (!fs::dir_exists(fs::path(root, "_site")))
@@ -68,13 +77,18 @@ deploy_pb <- function(
 
   # ---- Publié : FTP production (toujours, target ignoré) -------------------
   if (isFALSE(stage)) {
-    stable_url <- sprintf("https://www.ofce.fr/pb/%d", pb)
-    ver_seg    <- if (!is.null(version)) paste0(version, "/") else ""
-    final_url  <- sprintf("https://www.ofce.fr/pb/%d/%s", pb, ver_seg)
+    # Un PB publié n'est pas versionné : une seule adresse,
+    # www.ofce.fr/pb/{site-path}/ (pas de page de redirection) ; une
+    # correction écrase le contenu à la même adresse.
+    final_url <- pb_public_url(yml$website$`site-path` %||% as.character(pb))
 
     cli::cli_h2("Déploiement PB publié (site2branch → FTP production)")
-    cli::cli_text(
-      "PB {pb}{if (!is.null(version)) paste0(' / ', version) else ''} → {.url {stable_url}}")
+    cli::cli_text("PB {pb_series(yml)} {pb} → {.url {final_url}}")
+
+    # Resynchronise FTP_SERVER_DIR depuis le site-path actuel -- au cas où
+    # _quarto.yml aurait été modifié (édition manuelle, merge, ...) sans
+    # repasser par setup_pb() depuis le dernier déploiement.
+    sync_ftp_dir_var(root, "FTP_SERVER_DIR", yml$website$`site-path`)
 
     res <- site2branch(
       path        = root,
@@ -83,12 +97,6 @@ deploy_pb <- function(
       full_deploy = full_deploy,
       workflow    = "ftp_deploy.yml",
       ...
-    )
-
-    tryCatch(
-      push_pb_redirect(root, progress = progress, trigger = trigger),
-      error = function(e)
-        cli::cli_alert_warning("Redirection stable non mise à jour : {e$message}")
     )
 
     cli::cli_alert_success(
@@ -115,6 +123,11 @@ deploy_pb <- function(
     cli::cli_text(
       "{if (isTRUE(stage)) 'En attente d’enregistrement' else 'Brouillon'} \\
        {if (!is.null(version)) paste0('/ ', version, ' ') else ''}→ {.url {final_url}}")
+
+    # Resynchronise FTP_STAGING_DIR à partir des mêmes repo_slug/ver_seg que
+    # final_url ci-dessus -- garantit que la variable GitHub et l'URL affichée
+    # ne peuvent jamais diverger, même si la version a été changée à la main.
+    sync_ftp_dir_var(root, "FTP_STAGING_DIR", paste0(repo_slug, "/", ver_seg))
 
     res <- site2branch(
       path        = root,

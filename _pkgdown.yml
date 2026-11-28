@@ -27,6 +27,8 @@ navbar:
         href: articles/previsions.html
       - text: Stager un document en un clic (flash)
         href: articles/flash-render.html
+      - text: Valider un manifeste
+        href: articles/manifestes.html
     github:
       icon: fab fa-github
       href: https://github.com/ofceweb/ofceweb
@@ -118,12 +120,26 @@ reference:
   - render_home
   - publish_home
 
+- title: Manifestes
+  desc: >
+    Contrôle d'un manifeste de contenu (modèle de données v1), unitaire ou
+    collectif, et du journal des déclarations de `contentdb`, avec les
+    schémas JSON Schema livrés dans `inst/schema/` et publiés sur GitHub,
+    puis collecte de la base des contenus.
+  contents:
+  - validate_manifest
+  - check_registry
+  - check_registry_ci
+  - collect_contents
+  - write_contents
+
 - title: Déploiement & utilitaires
   desc: >
     Fonctions de bas niveau partagées entre les différents types de dépôts.
   contents:
     - preview_qmd
     - update_navbar
+    - update_quarto_ife
     - check_fonts
     - download_gh_dir
     - download_gh_file

@@ -206,7 +206,12 @@ publish_wp <- function(
   # avertissement invite à relancer setup_wp() si wp/annee changent ici.
   qyml_path <- fs::path(root, "_quarto.yml")
   wp_before <- if (fs::file_exists(qyml_path))
-    tryCatch(yaml::read_yaml(qyml_path)$wp, error = function(e) NULL) else NULL
+    tryCatch(
+      yaml::read_yaml(qyml_path)$wp,
+      error = function(e) {
+        cli::cli_abort("Erreur lors de la lecture de {.file _quarto.yml} : {e$message}")
+      }
+    ) else NULL
 
   cli::cli_h2("Registre central")
   reg <- tryCatch(sync_wp_registry_state(root), error = function(e) {

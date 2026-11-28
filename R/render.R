@@ -61,7 +61,12 @@ detect_repo_type <- function(root) {
   yml_path <- fs::path(root, "_quarto.yml")
   yml <- NULL
   if(fs::file_exists(yml_path))
-    yml <- tryCatch(yaml::read_yaml(yml_path), error = function(e) NULL)
+    yml <- tryCatch(
+      yaml::read_yaml(yml_path),
+      error = function(e) {
+        cli::cli_abort("Erreur lors de la lecture de {.file _quarto.yml} : {e$message}")
+      }
+    )
 
   is_wp   <- isTRUE(yml$ofce_wp)
   is_prev <- isTRUE(yml$ofce_prev)

@@ -63,7 +63,12 @@ deploy_wp <- function(
   # Manifeste \u00e9crit par render_wp() \u2014 source de v\u00e9rit\u00e9 pour l'\u00e9tat registry
   manifest_path <- fs::path(root, "manifest.json")
   manifest <- if (fs::file_exists(manifest_path)) {
-    tryCatch(jsonlite::read_json(manifest_path), error = function(e) NULL)
+    tryCatch(
+      jsonlite::read_json(manifest_path),
+      error = function(e) {
+        cli::cli_abort("Erreur lors de la lecture de {.file manifest.json} : {e$message}")
+      }
+    )
   } else {
     NULL
   }

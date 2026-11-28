@@ -44,8 +44,12 @@ render_prev <- function(
       "Pas de {.file _quarto.yml} dans {.path {root}}. \\
        Lancer {.run ofceweb::setup_prev()}.")
 
-  yml_top <- tryCatch(yaml::read_yaml(fs::path(root, "_quarto.yml")),
-                      error = function(e) NULL)
+  yml_top <- tryCatch(
+    yaml::read_yaml(fs::path(root, "_quarto.yml")),
+    error = function(e) {
+      cli::cli_abort("Erreur lors de la lecture de {.file _quarto.yml} : {e$message}")
+    }
+  )
   if (!is.null(yml_top) && !isTRUE(yml_top$ofce_prev))
     cli::cli_alert_warning(
       "Le {.file _quarto.yml} ne contient pas {.code ofce_prev: true}. \\

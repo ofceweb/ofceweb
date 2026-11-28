@@ -96,7 +96,12 @@ setup_site <- function(
   # ---- guard : refuser les dépôts WP / prévision ---------------------------
   existing_yml <- fs::path(root, "_quarto.yml")
   if(fs::file_exists(existing_yml)) {
-    yml_check <- tryCatch(yaml::read_yaml(existing_yml), error = function(e) NULL)
+    yml_check <- tryCatch(
+      yaml::read_yaml(existing_yml),
+      error = function(e) {
+        cli::cli_abort("Erreur lors de la lecture de {.file _quarto.yml} : {e$message}")
+      }
+    )
     if(isTRUE(yml_check$ofce_wp))
       cli::cli_abort(c(
         "Ce dépôt est un {.strong document de travail} ({.code ofce_wp: true} dans {.file _quarto.yml}).",

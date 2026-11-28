@@ -30,11 +30,25 @@ jobs:
           r-version: '4.6'
           use-public-rspm: true
 
-      - name: Install system dependencies
+      # Runtime libs only: R packages come as binaries from Posit Package
+      # Manager, so no -dev headers, cmake or compilers are needed.
+      # pandoc is bundled with Quarto.
+      - name: Install system dependencies (cached)
+        uses: awalsh128/cache-apt-pkgs-action@v1
+        with:
+          packages: >-
+            gsfonts fonts-open-sans fonts-croscore
+            libcurl4 libgit2-1.1 libnode72
+            libmagick++-6.q16-8 libudunits2-0
+            libgdal30 libgeos-c1v5 libproj22 proj-data
+            libfribidi0 libharfbuzz0b
+          version: 1
+
+      - name: Configure locale and fonts
         run: |
-          sudo apt-get install -y cmake libcurl4-openssl-dev libgit2-dev pandoc libmagick++-dev libnode-dev locales fonts-open-sans
           sudo locale-gen fr_FR.UTF-8
           sudo update-locale LANG=fr_FR.UTF-8
+          fc-cache -f
 
       - name: Configure git identity
         run: |

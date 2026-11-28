@@ -48,7 +48,12 @@ deploy_pb <- function(
   # Manifeste écrit par render_pb() — source de vérité pour l'état registry
   manifest_path <- fs::path(root, "manifest.json")
   manifest <- if (fs::file_exists(manifest_path)) {
-    tryCatch(jsonlite::read_json(manifest_path), error = function(e) NULL)
+    tryCatch(
+      jsonlite::read_json(manifest_path),
+      error = function(e) {
+        cli::cli_abort("Erreur lors de la lecture de {.file manifest.json} : {e$message}")
+      }
+    )
   } else {
     NULL
   }

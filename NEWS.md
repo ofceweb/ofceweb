@@ -78,6 +78,13 @@
   `image: nofig-{label}` devient `nofig-{label}.png` (`copy_post()`, manifeste),
   et `sync_back_thumbnail()` la régénère dans `posts/` à chaque exécution du
   post au lieu de la figer à la première copie.
+* Correction : `sync_back_thumbnail()` ne dépend plus de `ofce.savegraph` ni
+  du dossier `_sav_graph/` (jamais alimenté sans cette option, donc aucune
+  vignette n'était reportée). L'image présente dans la copie de rendu prouve
+  qu'elle a été générée : elle est copiée dans `posts/` si elle y manque, ou
+  si, nommée `thumbnail*`, `fig-*` ou `nofig-*`, son contenu a changé. Les
+  formats `.svg`, `.jpg` et `.jpeg` sont pris en charge comme `.png`. Le
+  paramètre `savegraph_dir` est supprimé.
 
 ## ofceweb 1.0.6
 

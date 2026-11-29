@@ -1,42 +1,54 @@
 # sync_back_thumbnail() works on paths relative to the blog root
-# ("_fr/fr/...", "_fr/_sav_graph/...", "posts/..."), so tests build that
-# layout in a temp dir and setwd() into it.
-build_thumbnail_layout <- function(dir, name = "2026/mon-article",
-                                   labels = c("fig-a", "fig-b")) {
+# ("_fr/fr/...", "posts/..."), so tests build that layout in a temp dir and
+# setwd() into it. The generated image only exists in the render copy.
+build_thumbnail_layout <- function(dir, image = "fig-a.png",
+                                   name = "2026/mon-article",
+                                   generate = TRUE) {
   origin <- fs::path(dir, "_fr", "fr", name)
   source <- fs::path(dir, "posts", name)
   fs::dir_create(c(origin, source))
-  fs::file_create(fs::path(origin, "image.png"))
-  sav <- fs::path(dir, "_fr", "_sav_graph", "fr-2026")
-  fs::dir_create(sav)
-  for (i in seq_along(labels)) {
-    f <- fs::path(sav, stringr::str_c("mon-article-index-", labels[[i]], ".ggplot"))
-    fs::file_create(f)
-    Sys.setFileTime(f, Sys.time() + i)
-  }
+  if (generate) writeLines("nouvelle", fs::path(origin, image))
   tibble::tibble(
     origin = fs::path("_fr", "fr", name),
     source = fs::path("posts", name),
     name = name,
     from_cache = FALSE,
-    yaml = list(list(image = "image.png")))
+    yaml = list(list(image = image)))
 }
 
-test_that("sync_back_thumbnail() copies a generated image back to posts/ and names the first figure", {
+test_that("sync_back_thumbnail() copies a generated image to posts/ without saved graphs", {
   dir <- withr::local_tempdir()
   cached <- build_thumbnail_layout(dir)
   withr::local_dir(dir)
 
   expect_message(
     n <- sync_back_thumbnail(cached, "fr"),
-    "image créée à partir du #fig-a du document")
+    "fig-a.png.*reportée")
   expect_equal(n, 1L)
-  expect_true(fs::file_exists("posts/2026/mon-article/image.png"))
+  expect_equal(readLines("posts/2026/mon-article/fig-a.png"), "nouvelle")
 })
 
-test_that("sync_back_thumbnail() never overwrites an image already in posts/", {
+test_that("sync_back_thumbnail() handles nofig-, svg and jpg images, and image without extension", {
+  for (image in c("nofig-a.png", "fig-a.svg", "thumbnail.jpg", "fig-a.jpeg")) {
+    dir <- withr::local_tempdir()
+    cached <- build_thumbnail_layout(dir, image)
+    withr::local_dir(dir)
+    expect_equal(suppressMessages(sync_back_thumbnail(cached, "fr")), 1L)
+    expect_true(fs::file_exists(fs::path("posts/2026/mon-article", image)))
+  }
+
+  # `image: fig-a` is published as fig-a.png (cf. post_image_name())
   dir <- withr::local_tempdir()
-  cached <- build_thumbnail_layout(dir)
+  cached <- build_thumbnail_layout(dir, "fig-a.png")
+  cached$yaml <- list(list(image = "fig-a"))
+  withr::local_dir(dir)
+  expect_equal(suppressMessages(sync_back_thumbnail(cached, "fr")), 1L)
+  expect_true(fs::file_exists("posts/2026/mon-article/fig-a.png"))
+})
+
+test_that("sync_back_thumbnail() never overwrites an author image in posts/", {
+  dir <- withr::local_tempdir()
+  cached <- build_thumbnail_layout(dir, "image.png")
   writeLines("auteur", fs::path(dir, "posts/2026/mon-article/image.png"))
   withr::local_dir(dir)
 
@@ -44,53 +56,44 @@ test_that("sync_back_thumbnail() never overwrites an image already in posts/", {
   expect_equal(readLines("posts/2026/mon-article/image.png"), "auteur")
 })
 
-test_that("sync_back_thumbnail() skips posts served from cache or without saved graphs", {
+test_that("sync_back_thumbnail() refreshes a generated-style image only when it changed", {
   dir <- withr::local_tempdir()
-  cached <- build_thumbnail_layout(dir, labels = character())
-  withr::local_dir(dir)
-
-  expect_equal(suppressMessages(sync_back_thumbnail(cached, "fr")), 0L)
-  cached$from_cache <- TRUE
-  expect_equal(suppressMessages(sync_back_thumbnail(cached, "fr")), 0L)
-  expect_false(fs::file_exists("posts/2026/mon-article/image.png"))
-})
-
-test_that("sync_back_thumbnail() uses the chunk chosen by image: fig-{label} and refreshes it", {
-  dir <- withr::local_tempdir()
-  cached <- build_thumbnail_layout(dir)
-  cached$yaml <- list(list(image = "fig-b.png"))
-  fs::file_move(fs::path(dir, "_fr/fr/2026/mon-article/image.png"),
-                fs::path(dir, "_fr/fr/2026/mon-article/fig-b.png"))
-  writeLines("ancienne", fs::path(dir, "posts/2026/mon-article/fig-b.png"))
-  withr::local_dir(dir)
-
-  expect_message(
-    n <- sync_back_thumbnail(cached, "fr"),
-    "image créée à partir du #fig-b du document")
-  expect_equal(n, 1L)
-  expect_false(identical(readLines("posts/2026/mon-article/fig-b.png", warn = FALSE), "ancienne"))
-})
-
-test_that("sync_back_thumbnail() refreshes image: nofig-{label} like fig-{label}", {
-  dir <- withr::local_tempdir()
-  cached <- build_thumbnail_layout(dir, labels = c("nofig-a", "nofig-b"))
-  cached$yaml <- list(list(image = "nofig-b.png"))
-  writeLines("nouvelle", fs::path(dir, "_fr/fr/2026/mon-article/nofig-b.png"))
+  cached <- build_thumbnail_layout(dir, "nofig-b.png")
   writeLines("ancienne", fs::path(dir, "posts/2026/mon-article/nofig-b.png"))
   withr::local_dir(dir)
 
-  expect_message(
-    n <- sync_back_thumbnail(cached, "fr"),
-    "image créée à partir du #nofig-b du document")
-  expect_equal(n, 1L)
-  expect_equal(readLines("posts/2026/mon-article/nofig-b.png", warn = FALSE), "nouvelle")
+  expect_equal(suppressMessages(sync_back_thumbnail(cached, "fr")), 1L)
+  expect_equal(readLines("posts/2026/mon-article/nofig-b.png"), "nouvelle")
+  expect_equal(suppressMessages(sync_back_thumbnail(cached, "fr")), 0L)
 })
 
-test_that("thumbnail_generated() recognises fig-, nofig- and thumbnail names only", {
+test_that("sync_back_thumbnail() skips posts served from cache", {
+  dir <- withr::local_tempdir()
+  cached <- build_thumbnail_layout(dir)
+  cached$from_cache <- TRUE
+  withr::local_dir(dir)
+
+  expect_equal(suppressMessages(sync_back_thumbnail(cached, "fr")), 0L)
+  expect_false(fs::file_exists("posts/2026/mon-article/fig-a.png"))
+})
+
+test_that("sync_back_thumbnail() skips posts that were not re-executed (no image in the render copy)", {
+  dir <- withr::local_tempdir()
+  cached <- build_thumbnail_layout(dir, generate = FALSE)
+  withr::local_dir(dir)
+
+  expect_equal(suppressMessages(sync_back_thumbnail(cached, "fr")), 0L)
+  expect_false(fs::file_exists("posts/2026/mon-article/fig-a.png"))
+})
+
+test_that("thumbnail_generated() recognises fig-, nofig- and thumbnail names in png/svg/jpg", {
   expect_true(thumbnail_generated("fig-a.png"))
   expect_true(thumbnail_generated("nofig-a.png"))
   expect_true(thumbnail_generated("thumbnail.png"))
+  expect_true(thumbnail_generated("nofig-a.jpg"))
+  expect_true(thumbnail_generated("fig-a.svg"))
+  expect_true(thumbnail_generated("fig-a.jpeg"))
   expect_false(thumbnail_generated("nofigure.png"))
-  expect_false(thumbnail_generated("nofig-a.jpg"))
+  expect_false(thumbnail_generated("fig-a.gif"))
   expect_false(thumbnail_generated("image.png"))
 })

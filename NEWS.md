@@ -86,6 +86,14 @@
   formats `.svg`, `.jpg` et `.jpeg` sont pris en charge comme `.png`. Le
   paramètre `savegraph_dir` est supprimé.
 
+### Homepage
+
+* Correction : `render_home()` échouait quand le `pre-render` de `_quarto.yml`
+  était `Rscript -e "ofceweb::update_quarto_ife()"` : la commande était lue
+  comme un nom de fichier à sourcer (`-e "..."`). `Rscript -e "expr"` est
+  désormais évalué dans la session ; `Rscript fichier.R` reste sourcé, et toute
+  autre commande passe par le shell.
+
 ## ofceweb 1.0.6
 
 ### Extension Quarto `quarto-ife`

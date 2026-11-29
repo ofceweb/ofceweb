@@ -154,9 +154,17 @@ deploy_home <- function(path = ".", progress = TRUE, trigger = TRUE, ...) {
   invisible(res)
 }
 
+# Exécute les scripts pre/post-render retirés de `_quarto.yml`. Trois formes :
+# `Rscript -e "expr"` (expression évaluée dans la session), `Rscript fichier.R`
+# (fichier sourcé) et toute autre commande (shell). Le dossier courant est la
+# racine du projet, comme pour Quarto.
 run_render_scripts <- function(scripts) {
   for (cmd in scripts) {
-    if (grepl("^Rscript\\s+", cmd)) {
+    expr <- rscript_expr(cmd)
+    if (!is.null(expr)) {
+      cli::cli_alert_info("Evaluating: {expr}")
+      eval(parse(text = expr), envir = globalenv())
+    } else if (grepl("^Rscript\\s+[^-]", cmd)) {
       script_path <- sub("^Rscript\\s+", "", cmd)
       cli::cli_alert_info("Sourcing {script_path}")
       source(script_path, local = FALSE)
@@ -165,4 +173,14 @@ run_render_scripts <- function(scripts) {
       system(cmd)
     }
   }
+}
+
+# Expression d'une commande `Rscript -e "expr"` (ou `'expr'`), NULL si la
+# commande n'a pas cette forme simple (autres options, plusieurs `-e`...).
+rscript_expr <- function(cmd) {
+  m <- regmatches(
+    cmd,
+    regexec("^Rscript\\s+-e\\s+(?:\"((?:[^\"\\\\]|\\\\.)*)\"|'([^']*)')\\s*$", cmd))[[1]]
+  if (length(m) == 0L) return(NULL)
+  if (nzchar(m[[2]])) gsub("\\\\(.)", "\\1", m[[2]]) else m[[3]]
 }

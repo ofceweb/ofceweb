@@ -70,3 +70,27 @@ test_that("sync_back_thumbnail() uses the chunk chosen by image: fig-{label} and
   expect_equal(n, 1L)
   expect_false(identical(readLines("posts/2026/mon-article/fig-b.png", warn = FALSE), "ancienne"))
 })
+
+test_that("sync_back_thumbnail() refreshes image: nofig-{label} like fig-{label}", {
+  dir <- withr::local_tempdir()
+  cached <- build_thumbnail_layout(dir, labels = c("nofig-a", "nofig-b"))
+  cached$yaml <- list(list(image = "nofig-b.png"))
+  writeLines("nouvelle", fs::path(dir, "_fr/fr/2026/mon-article/nofig-b.png"))
+  writeLines("ancienne", fs::path(dir, "posts/2026/mon-article/nofig-b.png"))
+  withr::local_dir(dir)
+
+  expect_message(
+    n <- sync_back_thumbnail(cached, "fr"),
+    "image créée à partir du #nofig-b du document")
+  expect_equal(n, 1L)
+  expect_equal(readLines("posts/2026/mon-article/nofig-b.png", warn = FALSE), "nouvelle")
+})
+
+test_that("thumbnail_generated() recognises fig-, nofig- and thumbnail names only", {
+  expect_true(thumbnail_generated("fig-a.png"))
+  expect_true(thumbnail_generated("nofig-a.png"))
+  expect_true(thumbnail_generated("thumbnail.png"))
+  expect_false(thumbnail_generated("nofigure.png"))
+  expect_false(thumbnail_generated("nofig-a.jpg"))
+  expect_false(thumbnail_generated("image.png"))
+})

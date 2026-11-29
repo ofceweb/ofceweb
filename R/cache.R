@@ -50,8 +50,9 @@ cache_posts <- function(cached, lang = "fr", root = ".", progress = TRUE) {
     posts_list,
     \(name, hash, lang, origin, source, cache, yaml,...) {
       .f_html <- fs::path_join(c("_site", lang, name))
-      copied <- TRUE
-      if(dir.exists(.f_html))
+      # Pas de HTML rendu (échec de rendu, post filtré) : rien à mettre en cache
+      copied <- dir.exists(.f_html)
+      if(copied)
         fs::dir_copy(.f_html, cache, overwrite = TRUE)
       tibble::tibble(name = name, lang = lang, hash = hash, copied = copied, cache = cache)
     })
@@ -60,14 +61,15 @@ cache_posts <- function(cached, lang = "fr", root = ".", progress = TRUE) {
   files_in_cache <- fs::dir_ls(fs::path_join(c("_posts_cache", lang)),
                                type = "any", recurse = TRUE) |>
     purrr::keep(~stringr::str_detect(.x, pat ))
-  incache <- purrr::map(
-    c(cached |>
-        dplyr::filter(from_cache) |>
-        dplyr::pull(cache),
-      posts$cache),
-    ~ files_in_cache |> stringr::str_starts(.x) )  |>
-    purrr::transpose() |>
-    purrr::map_lgl(any)
+  kept <- c(
+    cached |>
+      dplyr::filter(from_cache) |>
+      dplyr::pull(cache),
+    posts$cache) |>
+    as.character()
+  incache <- purrr::map_lgl(
+    as.character(files_in_cache),
+    \(.f) any(startsWith(.f, kept)))
 
   unlink(files_in_cache[!incache], force = TRUE, recursive = TRUE)
 
@@ -98,9 +100,8 @@ get_from_cache <- function(lang, root, force_freeze = TRUE, progress = TRUE) {
   setwd(root)
   cache_path <- fs::path_join(c("_posts_cache", lang))
 
-  if(!dir.exists(cache_path))
-    return(posts)
-
+  # Un cache absent n'est pas un blog vide : on liste quand même les posts
+  # (from_cache = FALSE) pour que cache_posts() les mette en cache.
   path_html <- fs::path_join(c("_site", lang))
   path_origin <- fs::path_join(c(stringr::str_c("_", lang)))
   path_source <- fs::path_join(c("posts"))

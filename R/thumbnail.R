@@ -7,12 +7,14 @@
 #'
 #' Pour chaque post re-rendu, l'image est reportée si elle a été générée,
 #' c'est-à-dire si des graphes ont été enregistrés dans `_sav_graph/` pour ce
-#' document, et si elle est absente de `posts/` (ou nommée `thumbnail*` ou
-#' `fig-*.png`, donc régénérée à chaque exécution). Une image fournie par
-#' l'auteur n'est jamais écrasée.
+#' document, et si elle est absente de `posts/` (ou nommée `thumbnail*`,
+#' `fig-*.png` ou `nofig-*.png`, donc régénérée à chaque exécution). Une image
+#' fournie par l'auteur n'est jamais écrasée.
 #'
 #' Avec `image: fig-{label}` dans le YAML du post (transformé en
 #' `fig-{label}.png` par [copy_post()]), la vignette vient du chunk `{label}`.
+#' Le préfixe `nofig-` (chunk sans renvoi croisé ni titre de figure) est
+#' traité de la même façon que `fig-`.
 #'
 #' @param cached Data frame renvoyé par [get_from_cache()] (colonnes
 #'   `from_cache`, `origin`, `source`, `name`, `yaml`).
@@ -52,7 +54,7 @@ sync_back_thumbnail <- function(
 thumbnail_generated <- function(image) {
   file <- fs::path_file(image)
   stringr::str_starts(file, "thumbnail") ||
-    stringr::str_detect(file, "^fig-[^.]+\\.png$")
+    stringr::str_detect(file, paste0("^", post_figure_prefix, "[^.]+\\.png$"))
 }
 
 # Label du chunk du graphe utilisé pour la vignette : celui demandé par

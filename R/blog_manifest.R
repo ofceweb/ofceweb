@@ -22,12 +22,19 @@ blog_title <- "Le blog de l'OFCE"
 # minuscules).
 blog_series_labels <- c("écographe", "ecographe", "écograph", "ecograph")
 
-# `image: fig-{label}` désigne la vignette générée à partir du chunk {label}
-# (_utils/thumbnail.R du blog) : le fichier publié est `fig-{label}.png`.
-# Partagée avec copy_post().
+# Préfixe des labels de chunk dont l'image est générée : `fig-` (figure
+# numérotée par Quarto) ou `nofig-` (même chose, sans renvoi croisé ni titre
+# de figure). Les deux sont traités à l'identique pour les images ; partagé
+# avec thumbnail_generated().
+post_figure_prefix <- "(no)?fig-"
+
+# `image: fig-{label}` (ou `nofig-{label}`) désigne la vignette générée à
+# partir du chunk {label} (_utils/thumbnail.R du blog) : le fichier publié est
+# `fig-{label}.png` (resp. `nofig-{label}.png`). Partagée avec copy_post().
 post_image_name <- function(image) {
   if (is.null(image)) return(NULL)
-  if (is.character(image) && length(image) == 1L && grepl("^fig-[^./]+$", image))
+  if (is.character(image) && length(image) == 1L &&
+      grepl(paste0("^", post_figure_prefix, "[^./]+$"), image))
     return(paste0(image, ".png"))
   image
 }

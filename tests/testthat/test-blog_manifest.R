@@ -300,6 +300,13 @@ test_that("post_image_name() complète un nom fig-{label}", {
   expect_null(post_image_name(NULL))
 })
 
+test_that("post_image_name() traite nofig-{label} comme fig-{label}", {
+  expect_equal(post_image_name("nofig-patri"), "nofig-patri.png")
+  expect_equal(post_image_name("nofig-patri.png"), "nofig-patri.png")
+  expect_equal(post_image_name("nofigure"), "nofigure")
+  expect_equal(post_image_name("nofig"), "nofig")
+})
+
 test_that("le PDF d'un fichier x.fr.qmd est celui que le rendu publie", {
   expect_equal(post_pdf_name("2024/20240404_CBFS/20240404_CBFS.fr.qmd", "fr"), "20240404_CBFS.fr.fr.pdf")
   expect_equal(post_pdf_name("2024/20240404_CBFS/20240404_CBFS.en.qmd", "en"), "20240404_CBFS.en.pdf")

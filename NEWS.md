@@ -71,6 +71,14 @@
   invalide est écartée avec un avertissement. Sans `jsonvalidate`, le
   manifeste est écrit sans contrôle. Voir l'article « Valider un manifeste ».
 
+### Vignettes des posts du blog
+
+* Correction : une image `nofig-{label}` (chunk sans renvoi croisé ni titre
+  de figure Quarto) est désormais traitée comme `fig-{label}`.
+  `image: nofig-{label}` devient `nofig-{label}.png` (`copy_post()`, manifeste),
+  et `sync_back_thumbnail()` la régénère dans `posts/` à chaque exécution du
+  post au lieu de la figer à la première copie.
+
 ## ofceweb 1.0.6
 
 ### Extension Quarto `quarto-ife`

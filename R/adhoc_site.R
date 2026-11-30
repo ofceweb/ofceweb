@@ -735,14 +735,13 @@ adhoc_gh_config_hint <- function() {
 #'    rest of the ad-hoc pipeline to work at all (installing the workflow,
 #'    triggering it, pushing via an embedded token), so its absence aborts
 #'    here rather than failing later mid-pipeline.
-#' 2. **The `FTP_SERVER` GitHub Actions secret is visible to this repo**
+#' 2. **The `STAGING_SSH_KEY` GitHub Actions secret is visible to this repo**
 #'    (either set at the repo level, or inherited from an organization-level
-#'    secret). Every FTP deployment workflow this package installs —
-#'    including `ftp_deploy_profile.yml`, used by [deploy_flash()] — reads
-#'    `secrets.FTP_SERVER`; if it isn't visible to the repo, the workflow is
-#'    guaranteed to fail once dispatched (empty FTP host). This is used as a
-#'    proxy for "is this repo authorized to publish to OFCE's FTP
-#'    infrastructure". If the secret is confirmed absent, this aborts; if it
+#'    secret). `ftp_deploy_profile.yml`, the workflow used by
+#'    [deploy_flash()], connects with `secrets.STAGING_SSH_KEY`; if it isn't
+#'    visible to the repo, the workflow is guaranteed to fail once
+#'    dispatched (no SSH key). This is used as a proxy for "is this repo
+#'    authorized to publish to OFCE's hosting". If the secret is confirmed absent, this aborts; if it
 #'    simply can't be checked (no token, GitHub API unreachable), it warns
 #'    and lets the caller proceed rather than blocking on an inconclusive
 #'    check.
@@ -771,7 +770,7 @@ adhoc_gh_config_hint <- function() {
 #' @param progress `[logical(1)]`\cr If `TRUE`, report progress/diagnostics.
 #'
 #' @return Invisibly `TRUE`. Aborts via [cli::cli_abort()] when no GitHub
-#'   token is available, or when `FTP_SERVER` is confirmed missing.
+#'   token is available, or when `STAGING_SSH_KEY` is confirmed missing.
 #' @keywords internal
 #' @noRd
 adhoc_check_deploy_prereqs <- function(repo_root, progress = TRUE) {
@@ -826,28 +825,28 @@ adhoc_check_deploy_prereqs <- function(repo_root, progress = TRUE) {
 
   owner_repo <- strsplit(repo_slug, "/")[[1]]
   ftp_secret_status <- tryCatch(
-    gh_secret_present(owner_repo[1], owner_repo[2], pat, "FTP_SERVER"),
+    gh_secret_present(owner_repo[1], owner_repo[2], pat, "STAGING_SSH_KEY"),
     error = function(e) NA
   )
 
   if (isTRUE(ftp_secret_status)) {
     if (progress)
       cli::cli_alert_success(
-        "Secret {.code FTP_SERVER} accessible \u2014 d\u00e9p\u00f4t autoris\u00e9 \u00e0 publier."
+        "Secret {.code STAGING_SSH_KEY} accessible \u2014 d\u00e9p\u00f4t autoris\u00e9 \u00e0 publier."
       )
   } else if (isFALSE(ftp_secret_status)) {
     cli::cli_abort(c(
-      "Secret {.code FTP_SERVER} introuvable pour {.val {repo_slug}}.",
-      "i" = "Ce d\u00e9p\u00f4t n'est probablement pas autoris\u00e9 \u00e0 publier sur l'infrastructure FTP \\
+      "Secret {.code STAGING_SSH_KEY} introuvable pour {.val {repo_slug}}.",
+      "i" = "Ce d\u00e9p\u00f4t n'est probablement pas autoris\u00e9 \u00e0 publier sur l'h\u00e9bergement \\
              de l'OFCE (secret ni d\u00e9fini au niveau du d\u00e9p\u00f4t, ni h\u00e9rit\u00e9 d'un secret \\
              d'organisation).",
       "i" = "Demandez \u00e0 un administrateur de partager le secret d'organisation \\
-             {.code FTP_SERVER} avec ce d\u00e9p\u00f4t.",
+             {.code STAGING_SSH_KEY} avec ce d\u00e9p\u00f4t.",
       adhoc_gh_config_hint()
     ))
   } else {
     cli::cli_alert_warning(
-      "Impossible de v\u00e9rifier le secret {.code FTP_SERVER} (API GitHub injoignable, ou \\
+      "Impossible de v\u00e9rifier le secret {.code STAGING_SSH_KEY} (API GitHub injoignable, ou \\
        jeton insuffisant) \u2014 poursuite sans garantie que le d\u00e9p\u00f4t soit autoris\u00e9 \u00e0 publier."
     )
   }
@@ -902,10 +901,10 @@ adhoc_check_deploy_prereqs <- function(repo_root, progress = TRUE) {
 #' - Verifies GitHub / FTP prerequisites via an internal check: `gh` CLI
 #'   install/auth and git identity are checked for visibility only (never
 #'   block); a GitHub token (`DEPLOY_PAT`, or `gitcreds` locally) is
-#'   required and aborts if absent; and the `FTP_SERVER` secret must be
+#'   required and aborts if absent; and the `STAGING_SSH_KEY` secret must be
 #'   visible to the repo (repo-level or inherited from an organization
 #'   secret) — used as a proxy for "this repo is authorized to publish to
-#'   OFCE's FTP infrastructure". A confirmed-missing `FTP_SERVER` aborts; an
+#'   OFCE's hosting". A confirmed-missing `STAGING_SSH_KEY` aborts; an
 #'   inconclusive check (e.g. GitHub API unreachable) only warns.
 #' - If `encrypt = FALSE` is requested, checks whether the installed
 #'   `ftp_deploy_profile.yml` workflow supports the `.no-staticrypt` marker
@@ -1030,7 +1029,7 @@ deploy_flash_worker <- function(
     cli::cli_h1("Déploiement du dossier {.path {fs::path_file(target)}}")
 
   # Fail fast on a missing GitHub token or an unauthorized repo (no access
-  # to the FTP_SERVER secret), before pushing anything or touching the
+  # to the STAGING_SSH_KEY secret), before pushing anything or touching the
   # workflow file.
   adhoc_check_deploy_prereqs(repo_root, progress = progress)
 

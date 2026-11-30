@@ -44,8 +44,8 @@ test_that("S2 : un manifeste injoignable reprend l'enregistrement précédent (D
 test_that("S3 : un manifeste injoignable sans base précédente est absent, les autres sont collectés", {
   root <- local_journal(list(declaration("ofce-wp-2026-6-fr"), declaration("ofce-wp-2026-12-fr")))
   local_site(list(
-    "https://www.ofce.fr/test/ofce-wp-2026-12-fr/v0/manifest.json" = manifest("ofce-wp-2026-12-fr"),
-    "https://www.ofce.fr/test/ofce-wp-2026-6-fr/v0/manifest.json" = simpleError("Timeout was reached")
+    "https://ife.eco/ofce/test/ofce-wp-2026-12-fr/v0/manifest.json" = manifest("ofce-wp-2026-12-fr"),
+    "https://ife.eco/ofce/test/ofce-wp-2026-6-fr/v0/manifest.json" = simpleError("Timeout was reached")
   ))
 
   res <- expect_no_error(collect_contents(root))
@@ -59,8 +59,8 @@ test_that("S3 : un manifeste injoignable sans base précédente est absent, les 
 test_that("S4 : un manifeste invalide ou non JSON est traité comme injoignable", {
   root <- local_journal(list(declaration("ofce-wp-2026-6-fr"), declaration("ofce-wp-2026-12-fr")))
   local_site(list(
-    "https://www.ofce.fr/test/ofce-wp-2026-6-fr/v0/manifest.json" = manifest("ofce-wp-2026-6-fr", lang = "de"),
-    "https://www.ofce.fr/test/ofce-wp-2026-12-fr/v0/manifest.json" = "<html>Not found</html>"
+    "https://ife.eco/ofce/test/ofce-wp-2026-6-fr/v0/manifest.json" = manifest("ofce-wp-2026-6-fr", lang = "de"),
+    "https://ife.eco/ofce/test/ofce-wp-2026-12-fr/v0/manifest.json" = "<html>Not found</html>"
   ))
   old <- c(manifest("ofce-wp-2026-6-fr"), list(author_ids = list(), children = list(), status = "published",
                                                manifest_url = murl("ofce-wp-2026-6-fr"), collected_at = "2026-10-01T08:00:00Z"))
@@ -78,8 +78,8 @@ test_that("S4 : un manifeste invalide ou non JSON est traité comme injoignable"
 test_that("S5 : une déclaration refusée par check_registry() est ignorée", {
   root <- local_journal(list(declaration("ofce-wp-2026-6-fr", status = "publie"), declaration("ofce-wp-2026-12-fr")))
   local_site(list(
-    "https://www.ofce.fr/test/ofce-wp-2026-6-fr/v0/manifest.json" = manifest("ofce-wp-2026-6-fr"),
-    "https://www.ofce.fr/test/ofce-wp-2026-12-fr/v0/manifest.json" = manifest("ofce-wp-2026-12-fr")
+    "https://ife.eco/ofce/test/ofce-wp-2026-6-fr/v0/manifest.json" = manifest("ofce-wp-2026-6-fr"),
+    "https://ife.eco/ofce/test/ofce-wp-2026-12-fr/v0/manifest.json" = manifest("ofce-wp-2026-12-fr")
   ))
 
   res <- expect_no_error(collect_contents(root))
@@ -95,7 +95,7 @@ test_that("S5 : un id déclaré dans deux fichiers est ignoré dans les deux", {
     "registry/2025/ofce-wp-2026-6-fr.json" = as_json(d),
     "registry/2026/ofce-wp-2026-6-fr.json" = as_json(d)
   ))
-  local_site(list("https://www.ofce.fr/test/ofce-wp-2026-6-fr/v0/manifest.json" = manifest("ofce-wp-2026-6-fr")))
+  local_site(list("https://ife.eco/ofce/test/ofce-wp-2026-6-fr/v0/manifest.json" = manifest("ofce-wp-2026-6-fr")))
 
   res <- collect_contents(root)
 
@@ -107,7 +107,7 @@ test_that("S5 : un id déclaré dans deux fichiers est ignoré dans les deux", {
 
 test_that("S6 : une déclaration retired dont le manifeste répond est collectée", {
   root <- local_journal(list(declaration("ofce-wp-2026-6-fr", status = "retired")))
-  local_site(list("https://www.ofce.fr/test/ofce-wp-2026-6-fr/v0/manifest.json" = manifest("ofce-wp-2026-6-fr")))
+  local_site(list("https://ife.eco/ofce/test/ofce-wp-2026-6-fr/v0/manifest.json" = manifest("ofce-wp-2026-6-fr")))
 
   res <- collect_contents(root)
 
@@ -208,7 +208,7 @@ test_that("cas limite : le statut de la déclaration du blog s'applique aux post
 
 test_that("S10 : un manifeste dont l'id diffère de la déclaration est invalide", {
   root <- local_journal(list(declaration("ofce-wp-2026-6-fr")))
-  local_site(list("https://www.ofce.fr/test/ofce-wp-2026-6-fr/v0/manifest.json" = manifest("ofce-wp-2026-7-fr")))
+  local_site(list("https://ife.eco/ofce/test/ofce-wp-2026-6-fr/v0/manifest.json" = manifest("ofce-wp-2026-7-fr")))
 
   res <- collect_contents(root)
 
@@ -229,8 +229,8 @@ test_that("S10 : un manifeste collectif sans entrée de l'id déclaré est incoh
 test_that("cas limite : la forme du manifeste est acceptée telle quelle", {
   root <- local_journal(list(declaration("ofce-blog"), declaration("ofce-wp-2026-6-fr")))
   local_site(list(
-    "https://www.ofce.fr/test/ofce-blog/v0/manifest.json" = blog(),
-    "https://www.ofce.fr/test/ofce-wp-2026-6-fr/v0/manifest.json" = list(manifest("ofce-wp-2026-6-fr"))
+    "https://ife.eco/ofce/test/ofce-blog/v0/manifest.json" = blog(),
+    "https://ife.eco/ofce/test/ofce-wp-2026-6-fr/v0/manifest.json" = list(manifest("ofce-wp-2026-6-fr"))
   ))
 
   res <- collect_contents(root)
@@ -244,8 +244,8 @@ test_that("cas limite : la forme du manifeste est acceptée telle quelle", {
 test_that("S11 : un post qui a l'id d'un contenu déclaré est écarté", {
   root <- local_journal(list(declaration("ofce-blog"), declaration("ofce-wp-2026-6-fr")))
   local_site(list(
-    "https://www.ofce.fr/test/ofce-blog/v0/manifest.json" = list(blog(), post("ofce-wp-2026-6-fr", "2026-05-01", title = "Post")),
-    "https://www.ofce.fr/test/ofce-wp-2026-6-fr/v0/manifest.json" = manifest("ofce-wp-2026-6-fr", title = "WP")
+    "https://ife.eco/ofce/test/ofce-blog/v0/manifest.json" = list(blog(), post("ofce-wp-2026-6-fr", "2026-05-01", title = "Post")),
+    "https://ife.eco/ofce/test/ofce-wp-2026-6-fr/v0/manifest.json" = manifest("ofce-wp-2026-6-fr", title = "WP")
   ))
 
   res <- collect_contents(root)
@@ -430,8 +430,8 @@ test_that("S13, CA3 : un enregistrement ne garde que les champs v1 et ceux de l'
 test_that("S14 : deux collectes identiques ne diffèrent que par collected_at", {
   root <- local_journal(list(declaration("ofce-blog"), declaration("ofce-wp-2026-6-fr")))
   pages <- list(
-    "https://www.ofce.fr/test/ofce-blog/v0/manifest.json" = list(blog(), post("ofce-post-2026-1-fr", "2026-05-01")),
-    "https://www.ofce.fr/test/ofce-wp-2026-6-fr/v0/manifest.json" = manifest("ofce-wp-2026-6-fr")
+    "https://ife.eco/ofce/test/ofce-blog/v0/manifest.json" = list(blog(), post("ofce-post-2026-1-fr", "2026-05-01")),
+    "https://ife.eco/ofce/test/ofce-wp-2026-6-fr/v0/manifest.json" = manifest("ofce-wp-2026-6-fr")
   )
   strip <- function(res) lapply(res$contents, function(r) r[names(r) != "collected_at"])
 
@@ -498,8 +498,8 @@ test_that("cas limite : authors vide donne author_ids vide", {
 test_that("CA2 : write_contents() écrit un tableau trié par id, aux tableaux préservés", {
   root <- local_journal(list(declaration("ofce-blog"), declaration("ofce-wp-2026-6-fr")))
   local_site(list(
-    "https://www.ofce.fr/test/ofce-blog/v0/manifest.json" = list(blog(), post("ofce-post-2026-1-fr", "2026-05-01")),
-    "https://www.ofce.fr/test/ofce-wp-2026-6-fr/v0/manifest.json" = manifest("ofce-wp-2026-6-fr", authors = list("Xavier Timbeau"), jel = list("E37"))
+    "https://ife.eco/ofce/test/ofce-blog/v0/manifest.json" = list(blog(), post("ofce-post-2026-1-fr", "2026-05-01")),
+    "https://ife.eco/ofce/test/ofce-wp-2026-6-fr/v0/manifest.json" = manifest("ofce-wp-2026-6-fr", authors = list("Xavier Timbeau"), jel = list("E37"))
   ))
   res <- collect_contents(root)
   path <- withr::local_tempfile(fileext = ".json")

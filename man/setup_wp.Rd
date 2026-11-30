@@ -99,7 +99,7 @@ central (voir [wp_registry_request()]).
 
 Toujours pour les WPs publiés, `citation.issue` (`"{année}-{wp}"`, sans
 zéro de remplissage) et `citation.url`
-(`https://www.ofce.fr/wp/{année}/{wp}/`, l'URL publique stable, sans
+(`https://ife.eco/ofce/wp/{année}/{wp}/`, l'URL publique stable, sans
 segment de version) sont recalculés à chaque appel à partir de
 `annee`/`wp` — ce sont des valeurs dérivées, jamais éditées manuellement.
 

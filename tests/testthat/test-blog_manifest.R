@@ -15,7 +15,7 @@ blog_post <- function(folder, file, yaml, yaml_en = NULL, draft = FALSE,
 local_blog <- function(posts, env = parent.frame()) {
   dir <- withr::local_tempdir(.local_envir = env)
   write_quarto_yml(dir, list(website = list(
-    `site-url` = "https://www.ofce.fr/", `site-path` = "blog2024/"
+    `site-url` = "https://ife.eco/ofce/", `site-path` = "blog2024/"
   )))
   fs::dir_create(fs::path(dir, "posts"))
   writeLines("categories: []", fs::path(dir, "posts", "_metadata.yml"))
@@ -108,7 +108,7 @@ test_that("le manifeste contient l'entrée du blog puis une entrée par fichier 
   expect_equal(blog$lang, "fr")
   expect_null(blog$translation_id)
   expect_null(blog$parent)
-  expect_equal(blog$url, "https://www.ofce.fr/blog2024/")
+  expect_equal(blog$url, "https://ife.eco/ofce/blog2024/")
   expect_equal(blog$date_published, "2023-01-18")
   expect_equal(blog$authors, list())
 
@@ -128,11 +128,11 @@ test_that("un billet traduit donne deux entrées liées (S3)", {
   expect_equal(fr$lang, "fr")
   # La langue vient du nom du fichier, même si l'en-tête dit `lang: fr`.
   expect_equal(en$lang, "en")
-  expect_equal(fr$url, "https://www.ofce.fr/blog2024/fr/2026/20261117_GAMB/")
-  expect_equal(en$url, "https://www.ofce.fr/blog2024/en/2026/20261117_GAMB/")
-  expect_equal(fr$pdf, "https://www.ofce.fr/blog2024/fr/2026/20261117_GAMB/Billet_IFE.fr.pdf")
-  expect_equal(en$pdf, "https://www.ofce.fr/blog2024/en/2026/20261117_GAMB/Billet_IFE.en.pdf")
-  expect_equal(fr$image, "https://www.ofce.fr/blog2024/fr/2026/20261117_GAMB/fig-patri.png")
+  expect_equal(fr$url, "https://ife.eco/ofce/blog2024/fr/2026/20261117_GAMB/")
+  expect_equal(en$url, "https://ife.eco/ofce/blog2024/en/2026/20261117_GAMB/")
+  expect_equal(fr$pdf, "https://ife.eco/ofce/blog2024/fr/2026/20261117_GAMB/Billet_IFE.fr.pdf")
+  expect_equal(en$pdf, "https://ife.eco/ofce/blog2024/en/2026/20261117_GAMB/Billet_IFE.en.pdf")
+  expect_equal(fr$image, "https://ife.eco/ofce/blog2024/fr/2026/20261117_GAMB/fig-patri.png")
   expect_equal(fr$institution, "ofce")
   expect_equal(fr$type, "post")
   expect_equal(fr$media, "html")
@@ -159,8 +159,8 @@ test_that("un Écographe est un gow de l'IFE, sans libellé de série (S4)", {
   expect_equal(e$categories, list("Environnement", "Changement climatique"))
   expect_equal(e$nb, 9L)
   expect_null(e$translation_id)
-  expect_equal(e$image, "https://www.ofce.fr/blog2024/fr/2026/20261124_DG_eg/fig-ecograph.png")
-  expect_equal(e$pdf, "https://www.ofce.fr/blog2024/fr/2026/20261124_DG_eg/20261124_DG_eg.fr.pdf")
+  expect_equal(e$image, "https://ife.eco/ofce/blog2024/fr/2026/20261124_DG_eg/fig-ecograph.png")
+  expect_equal(e$pdf, "https://ife.eco/ofce/blog2024/fr/2026/20261124_DG_eg/20261124_DG_eg.fr.pdf")
 })
 
 test_that("un GoW reste à l'OFCE ; un billet garde la catégorie Écographe (S5)", {
@@ -328,10 +328,10 @@ test_that("le PDF d'un fichier x.fr.qmd est celui que le rendu publie", {
 
   expect_equal(
     entry(res, "ofce-post-2024-20240404-cbfs-fr")$pdf,
-    "https://www.ofce.fr/blog2024/fr/2024/20240404_CBFS/20240404_CBFS.fr.fr.pdf"
+    "https://ife.eco/ofce/blog2024/fr/2024/20240404_CBFS/20240404_CBFS.fr.fr.pdf"
   )
   expect_equal(
     entry(res, "ofce-post-2024-20240404-cbfs-en")$pdf,
-    "https://www.ofce.fr/blog2024/en/2024/20240404_CBFS/20240404_CBFS.en.pdf"
+    "https://ife.eco/ofce/blog2024/en/2024/20240404_CBFS/20240404_CBFS.en.pdf"
   )
 })

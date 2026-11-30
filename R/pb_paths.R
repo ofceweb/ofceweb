@@ -27,7 +27,7 @@ pb_series_params <- function(series, index) {
 #'
 #' Un PB publié n'est plus versionné : son `site-path` est
 #' `{path-prefix}{pb}` (ex. `"ife/12"`, ou `"158"` pour une série sans
-#' préfixe), relatif à `www.ofce.fr/pb/`. Seuls les brouillons (sans numéro)
+#' préfixe), relatif à `ife.eco/ofce/pb/`. Seuls les brouillons (sans numéro)
 #' portent une version, dans leur URL de staging.
 #'
 #' @param params Paramètres de série ([pb_series_params()]).
@@ -42,11 +42,11 @@ pb_site_path <- function(params, pb) {
 #' URL publique d'un PB publié
 #'
 #' @param site_path `site-path` du PB ([pb_site_path()]).
-#' @return `https://www.ofce.fr/pb/{site_path}/`.
+#' @return `https://ife.eco/ofce/pb/{site_path}/`.
 #' @keywords internal
 #' @noRd
 pb_public_url <- function(site_path) {
-  sprintf("https://www.ofce.fr/pb/%s/", sub("/$", "", as.character(site_path)))
+  ofce_public_url(sprintf("pb/%s/", sub("/$", "", as.character(site_path))))
 }
 
 #' Nom du PDF d'un PB

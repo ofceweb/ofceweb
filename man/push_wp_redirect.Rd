@@ -21,7 +21,7 @@ Invisible `NULL`. Appelée pour ses effets de bord.
 Génère un `index.html` de redirection pointant vers la version courante du
 WP (champ `version` de `_quarto.yml`), le pousse sur la branche
 `site-redirect`, puis déclenche le workflow `ftp_redirect.yml` pour le
-déployer à l'URL stable `www.ofce.fr/{site-path-sans-version}/`.
+déployer à l'URL stable `ife.eco/ofce/{site-path-sans-version}/`.
 }
 \details{
 Met également à jour la variable GitHub Actions `FTP_REDIRECT_DIR` avec le

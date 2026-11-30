@@ -6,7 +6,7 @@
 #' \itemize{
 #'   \item **Publié** (`stage: FALSE`) : toujours vers FTP production
 #'     (`ftp_deploy.yml`), quelle que soit la valeur de `stage-target`, à
-#'     l'adresse unique `www.ofce.fr/pb/{site-path}/` (un PB publié n'est pas
+#'     l'adresse unique `ife.eco/ofce/pb/{site-path}/` (un PB publié n'est pas
 #'     versionné, donc pas de page de redirection).
 #'   \item **Non encore publié** (`stage: TRUE` ou `stage` absent) : destination
 #'     lue depuis `stage-target` (`"auto"` réévalué à chaque appel selon le
@@ -78,7 +78,7 @@ deploy_pb <- function(
   # ---- Publié : FTP production (toujours, target ignoré) -------------------
   if (isFALSE(stage)) {
     # Un PB publié n'est pas versionné : une seule adresse,
-    # www.ofce.fr/pb/{site-path}/ (pas de page de redirection) ; une
+    # ife.eco/ofce/pb/{site-path}/ (pas de page de redirection) ; une
     # correction écrase le contenu à la même adresse.
     final_url <- pb_public_url(yml$website$`site-path` %||% as.character(pb))
 

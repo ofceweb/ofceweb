@@ -22,7 +22,7 @@ Génère un `index.html` de redirection pointant vers la prévision publiée
 courante (`/prev/prevYYMM/`, lue depuis le `site-path` de
 `_quarto-publish.yml`), le pousse sur la branche `site-redirect` du dépôt
 de prévision, puis déclenche le workflow `ftp_redirect.yml` pour publier
-la page à l'URL stable `www.ofce.fr/prev/derniere/`.
+la page à l'URL stable `ife.eco/ofce/prev/derniere/`.
 }
 \details{
 Met à jour la variable GitHub Actions `FTP_REDIRECT_DIR` avec `derniere/`

@@ -14,7 +14,7 @@ build_manifest_repo <- function(dir, wp = 1L, annee = 2026L, extra = list()) {
     version = "v0",
     website = list(
       title       = "Un WP",
-      `site-url`  = "https://www.ofce.fr/",
+      `site-url`  = "https://ife.eco/ofce/",
       `site-path` = sprintf("%d/%d/v0", annee, wp)
     )
   )
@@ -54,7 +54,7 @@ test_that("wp_manifest() leaves source-repo unset without an origin remote", {
   expect_null(m$`source-repo`)
 })
 
-test_that("wp_manifest() computes pdf-path relative to www.ofce.fr from the active output-file", {
+test_that("wp_manifest() computes pdf-path relative to ife.eco/ofce from the active output-file", {
   dir <- withr::local_tempdir()
   build_manifest_repo(dir, wp = 5L, annee = 2026L)
   yml <- yaml::read_yaml(fs::path(dir, "_quarto.yml"))
@@ -63,12 +63,12 @@ test_that("wp_manifest() computes pdf-path relative to www.ofce.fr from the acti
 
   m <- wp_manifest(dir, stage = FALSE)
 
-  expect_equal(m$pdf, "https://www.ofce.fr/wp/2026/5/v0/OFCEWP2026-5.pdf")
+  expect_equal(m$pdf, "https://ife.eco/ofce/wp/2026/5/v0/OFCEWP2026-5.pdf")
   expect_equal(m$`pdf-path`, "wp/2026/5/v0/OFCEWP2026-5.pdf")
 
   written <- jsonlite::fromJSON(fs::path(dir, "manifest.json"))
   expect_equal(written$`pdf-path`, "wp/2026/5/v0/OFCEWP2026-5.pdf")
-  expect_equal(written$pdf, "https://www.ofce.fr/wp/2026/5/v0/OFCEWP2026-5.pdf")
+  expect_equal(written$pdf, "https://ife.eco/ofce/wp/2026/5/v0/OFCEWP2026-5.pdf")
 })
 
 test_that("wp_manifest() omits the version segment from pdf-path when there is no version", {
@@ -79,14 +79,14 @@ test_that("wp_manifest() omits the version segment from pdf-path when there is n
     annee   = 2026L,
     lang    = "fr",
     format  = list(`wp-pdf` = list(`output-file` = "OFCEWP2026-5.pdf")),
-    website = list(title = "Un WP", `site-url` = "https://www.ofce.fr/")
+    website = list(title = "Un WP", `site-url` = "https://ife.eco/ofce/")
   ))
   write_qmd(dir, "index.qmd", yaml_lines = "title: Un WP")
 
   m <- wp_manifest(dir, stage = FALSE)
 
   expect_equal(m$`pdf-path`, "wp/2026/5/OFCEWP2026-5.pdf")
-  expect_equal(m$pdf, "https://www.ofce.fr/wp/2026/5/OFCEWP2026-5.pdf")
+  expect_equal(m$pdf, "https://ife.eco/ofce/wp/2026/5/OFCEWP2026-5.pdf")
 })
 
 test_that("wp_manifest() falls back to the wp-typst output-file when wp-pdf is absent", {
@@ -376,7 +376,7 @@ test_that("wp_manifest() keeps the legacy fields read by deploy_wp()/ftp_deploy.
   expect_equal(m$version, "v0")
   expect_false(m$stage)
   expect_true(all(c("source-repo", "pdf-path", "ofceweb-version") %in% names(m)))
-  expect_equal(m$url, "https://www.ofce.fr/wp/2026/6/")
+  expect_equal(m$url, "https://ife.eco/ofce/wp/2026/6/")
 })
 
 test_that("wp_manifest() gives a published WP a stable url without the version, whatever the version", {
@@ -385,9 +385,9 @@ test_that("wp_manifest() gives a published WP a stable url without the version, 
                       extra = list(version = "v2_corr",
                                    website = list(`site-path` = "2026/6/v2_corr")))
 
-  expect_equal(wp_manifest(dir, stage = FALSE)$url, "https://www.ofce.fr/wp/2026/6/")
+  expect_equal(wp_manifest(dir, stage = FALSE)$url, "https://ife.eco/ofce/wp/2026/6/")
   # Appel sans `stage` (wp_version_up()) : même URL stable.
-  expect_equal(wp_manifest(dir)$url, "https://www.ofce.fr/wp/2026/6/")
+  expect_equal(wp_manifest(dir)$url, "https://ife.eco/ofce/wp/2026/6/")
 })
 
 test_that("wp_manifest() keeps the versioned staging url", {
@@ -407,7 +407,7 @@ test_that("wp_manifest() builds pdf-path from site-path, including a custom vers
   m <- wp_manifest(dir, stage = FALSE)
 
   expect_equal(m$`pdf-path`, "wp/2026/5/v2_corr/OFCEWP2026-5.pdf")
-  expect_equal(m$pdf, "https://www.ofce.fr/wp/2026/5/v2_corr/OFCEWP2026-5.pdf")
+  expect_equal(m$pdf, "https://ife.eco/ofce/wp/2026/5/v2_corr/OFCEWP2026-5.pdf")
 })
 
 test_that("wp_manifest() follows an unversioned site-path even if a stale version key remains", {

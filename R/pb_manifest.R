@@ -31,11 +31,11 @@
 #' numéro) et bloquer ce déploiement avant d'écraser le PB existant.
 #'
 #' Un PB publié n'est pas versionné : `url` vaut
-#' `https://www.ofce.fr/pb/{site-path}/` (ex. `.../pb/ife/12/`), sans segment
+#' `https://ife.eco/ofce/pb/{site-path}/` (ex. `.../pb/ife/12/`), sans segment
 #' de version ; seule l'URL de staging d'un brouillon porte la version.
 #'
 #' Inclut aussi un champ `pdf-path` : le chemin du fichier `output-file` du
-#' format `pb-pdf`/`pb-typst` actif, relatif à la racine `www.ofce.fr` (ex.
+#' format `pb-pdf`/`pb-typst` actif, relatif à la racine `ife.eco/ofce` (ex.
 #' `"pb/ife/12/IFEPB12.pdf"`). Calculé dès que `pb` est connu, indépendamment
 #' de `stage`/`url` : c'est l'emplacement de publication final, pas
 #' nécessairement celui où le fichier est déployé au moment de l'appel.
@@ -108,7 +108,7 @@ pb_manifest <- function(path = ".", stage = NULL) {
   if (is.na(source_repo)) source_repo <- NULL
 
   # URL de déploiement. Un PB publié n'est pas versionné : son adresse est
-  # www.ofce.fr/pb/{site-path}/ (site-path = {path-prefix}{pb}, calculé par
+  # ife.eco/ofce/pb/{site-path}/ (site-path = {path-prefix}{pb}, calculé par
   # setup_pb() ; repli sur {pb} si absent). Seul le staging porte la version.
   ver_seg <- if (!is.null(version)) paste0(version, "/") else ""
   published_path <- if (!is.null(pb))
@@ -148,7 +148,7 @@ pb_manifest <- function(path = ".", stage = NULL) {
     }
   }
 
-  # Chemin du PDF relatif à www.ofce.fr (ex. "pb/ife/12/IFEPB12.pdf") --
+  # Chemin du PDF relatif à ife.eco/ofce (ex. "pb/ife/12/IFEPB12.pdf") --
   # emplacement de publication final, calculé indépendamment de `stage`/`url`
   # dès que `pb` est connu (même si le PB n'est pas encore déployé à cet
   # emplacement).
@@ -160,7 +160,7 @@ pb_manifest <- function(path = ".", stage = NULL) {
 
   # URL absolue du PDF (v1) : `null` tant que l'emplacement final est inconnu
   # (le nom de fichier seul est inutilisable sans son chemin).
-  pdf_url <- if (!is.null(pdf_path)) paste0("https://www.ofce.fr/", pdf_path) else NULL
+  pdf_url <- if (!is.null(pdf_path)) ofce_public_url(pdf_path) else NULL
 
   # Assemblage : champs v1, puis champs historiques conservés (consommés par
   # deploy_pb() et ftp_deploy.yml)

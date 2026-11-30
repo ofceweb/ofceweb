@@ -3,7 +3,7 @@
 #' Génère un `index.html` de redirection pointant vers la version courante du
 #' WP (champ `version` de `_quarto.yml`), le pousse sur la branche
 #' `site-redirect`, puis déclenche le workflow `ftp_redirect.yml` pour le
-#' déployer à l'URL stable `www.ofce.fr/{site-path-sans-version}/`.
+#' déployer à l'URL stable `ife.eco/ofce/{site-path-sans-version}/`.
 #'
 #' Met également à jour la variable GitHub Actions `FTP_REDIRECT_DIR` avec le
 #' répertoire parent du `site-path`.
@@ -260,7 +260,7 @@ push_wp_staging_redirect <- function(path = ".", progress = TRUE, trigger = TRUE
 
   # site-url attendue pour un brouillon en staging FTP :
   # "https://staging.ofce.fr/{repo}/{version}/". Rien à faire si elle n'a pas
-  # cette forme (WP publié -> "https://www.ofce.fr/", brouillon GitHub Pages
+  # cette forme (WP publié -> "https://ife.eco/ofce/", brouillon GitHub Pages
   # -> "https://{org}.github.io/{repo}/", ou brouillon sans version encore
   # attribuée).
   m <- regmatches(

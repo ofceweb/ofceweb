@@ -149,3 +149,60 @@ test_that("relative redirect target points to the version subfolder, not the par
   expect_equal(relative_target, "v1/")
   expect_false(identical(relative_target, paste0(redirect_dir, "/")))
 })
+
+# Lance une fonction push_*_redirect() dans un dépôt sans remote et rend les
+# arguments reçus par build_redirect_html().
+capture_redirect_args <- function(fun, root) {
+  args <- NULL
+  testthat::local_mocked_bindings(
+    set_gh_var = function(...) invisible(NULL),
+    build_redirect_html = function(...) { args <<- list(...); "<html></html>" },
+    .package = "ofceweb"
+  )
+  suppressMessages(fun(path = root))
+  args
+}
+
+test_that("build_redirect_html() separates the relative target from the canonical URL", {
+  html <- ofceweb:::build_redirect_html(
+    target = "../prev2703/",
+    title = "Test",
+    link_label = "test",
+    canonical = "https://ife.eco/ofce/prev/prev2703/"
+  )
+  expect_match(html, 'content="0; url=../prev2703/"', fixed = TRUE)
+  expect_match(html, 'window.location.replace("../prev2703/")', fixed = TRUE)
+  expect_match(html, '<link rel="canonical" href="https://ife.eco/ofce/prev/prev2703/">', fixed = TRUE)
+})
+
+test_that("push_prev_redirect() targets the forecast by a relative path", {
+  root <- tempfile()
+  dir.create(root)
+  gert::git_init(path = root)
+  writeLines("ofce_prev: true", file.path(root, "_quarto.yml"))
+  writeLines(c(
+    "website:",
+    "  site-url: \"https://ife.eco/ofce/\"",
+    "  site-path: \"prev/prev2703\""
+  ), file.path(root, "_quarto-publish.yml"))
+
+  args <- capture_redirect_args(push_prev_redirect, root)
+  expect_equal(args$target, "../prev2703/")
+  expect_equal(args$canonical, "https://ife.eco/ofce/prev/prev2703/")
+})
+
+test_that("push_site_redirect() targets the current version by a relative path", {
+  root <- tempfile()
+  dir.create(root)
+  gert::git_init(path = root)
+  writeLines(c(
+    "ofce_host: true",
+    "website:",
+    "  site-url: \"https://ife.eco/ofce/\"",
+    "  site-path: \"threeme/monsite/v2\""
+  ), file.path(root, "_quarto.yml"))
+
+  args <- capture_redirect_args(push_site_redirect, root)
+  expect_equal(args$target, "v2/")
+  expect_equal(args$canonical, "https://ife.eco/ofce/threeme/monsite/v2/")
+})

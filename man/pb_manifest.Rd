@@ -45,11 +45,11 @@ qu'un autre dépôt tente de publier à la même adresse (même série et même
 numéro) et bloquer ce déploiement avant d'écraser le PB existant.
 
 Un PB publié n'est pas versionné : `url` vaut
-`https://www.ofce.fr/pb/{site-path}/` (ex. `.../pb/ife/12/`), sans segment
+`https://ife.eco/ofce/pb/{site-path}/` (ex. `.../pb/ife/12/`), sans segment
 de version ; seule l'URL de staging d'un brouillon porte la version.
 
 Inclut aussi un champ `pdf-path` : le chemin du fichier `output-file` du
-format `pb-pdf`/`pb-typst` actif, relatif à la racine `www.ofce.fr` (ex.
+format `pb-pdf`/`pb-typst` actif, relatif à la racine `ife.eco/ofce` (ex.
 `"pb/ife/12/IFEPB12.pdf"`). Calculé dès que `pb` est connu, indépendamment
 de `stage`/`url` : c'est l'emplacement de publication final, pas
 nécessairement celui où le fichier est déployé au moment de l'appel.

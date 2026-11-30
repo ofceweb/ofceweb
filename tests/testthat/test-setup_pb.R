@@ -36,7 +36,7 @@ build_pb_repo <- function(dir, pb = 3L) {
     version = "v0",
     website = list(
       title       = "Un PB",
-      `site-url`  = "https://www.ofce.fr/",
+      `site-url`  = "https://ife.eco/ofce/",
       `site-path` = sprintf("%d/v0", pb)
     )
   ))
@@ -53,7 +53,7 @@ build_legacy_padded_pb_repo <- function(dir, pb = 7L) {
     version = "v0",
     website = list(
       title       = "Un PB hérité",
-      `site-url`  = "https://www.ofce.fr/",
+      `site-url`  = "https://ife.eco/ofce/",
       `site-path` = sprintf("%03d/v0", pb)
     )
   ))
@@ -81,9 +81,9 @@ test_that("setup_pb() computes citation.issue/citation.url and stable_url for a 
   yml <- yaml::read_yaml(fs::path(dir, "_quarto.yml"))
 
   expect_equal(yml$citation$issue, "5")
-  expect_equal(yml$citation$url, "https://www.ofce.fr/pb/5/")
+  expect_equal(yml$citation$url, "https://ife.eco/ofce/pb/5/")
   # stable_url mirrors citation.url as a top-level key.
-  expect_equal(yml$stable_url, "https://www.ofce.fr/pb/5/")
+  expect_equal(yml$stable_url, "https://ife.eco/ofce/pb/5/")
   # nb: read by the pb extension to tell a published PB from a draft.
   expect_equal(yml$nb, 5L)
 })
@@ -133,7 +133,7 @@ test_that("setup_pb() derives site-path, PDF name, citation and FTP variables fr
   expect_equal(yml$website$`site-path`, "ife/12")
   expect_null(yml$version)
   expect_equal(yml$nb, 12L)
-  expect_equal(yml$citation$url, "https://www.ofce.fr/pb/ife/12/")
+  expect_equal(yml$citation$url, "https://ife.eco/ofce/pb/ife/12/")
   expect_equal(yml$citation$issue, "12")
   expect_equal(yml$citation$`container-title`, "Policy Brief de l'IFE")
   expect_equal(idx_yml$format$`pb-typst`$`output-file`, "IFEPB12.pdf")
@@ -201,7 +201,7 @@ test_that("setup_pb() leaves series-derived fields alone when pb/index.json is u
 
   expect_true(any(grepl("Index des séries PB inaccessible", msgs)))
   expect_equal(yml$website$`site-path`, "ife/12")
-  expect_equal(yml$citation$url, "https://www.ofce.fr/pb/ife/12/")
+  expect_equal(yml$citation$url, "https://ife.eco/ofce/pb/ife/12/")
   expect_equal(idx_yml$format$`pb-typst`$`output-file`, "IFEPB12.pdf")
 })
 
@@ -244,9 +244,9 @@ test_that("setup_pb() rewrites a legacy zero-padded site-path to the unpadded fo
   yml <- yaml::read_yaml(fs::path(dir, "_quarto.yml"))
 
   expect_equal(yml$website$`site-path`, "7")
-  expect_equal(yml$citation$url, "https://www.ofce.fr/pb/7/")
+  expect_equal(yml$citation$url, "https://ife.eco/ofce/pb/7/")
   expect_equal(yml$citation$issue, "7")
-  expect_equal(yml$stable_url, "https://www.ofce.fr/pb/7/")
+  expect_equal(yml$stable_url, "https://ife.eco/ofce/pb/7/")
 })
 
 test_that("setup_pb() computes a missing site-path from an existing pb, without re-passing pb", {
@@ -264,7 +264,7 @@ test_that("setup_pb() computes a missing site-path from an existing pb, without 
   yml <- yaml::read_yaml(fs::path(dir, "_quarto.yml"))
 
   expect_equal(yml$website$`site-path`, "4")
-  expect_equal(yml$website$`site-url`, "https://www.ofce.fr/")
+  expect_equal(yml$website$`site-url`, "https://ife.eco/ofce/")
 })
 
 test_that("setup_pb() warns that the deployment URL changes when the site-path is rewritten", {
@@ -290,7 +290,7 @@ test_that("setup_pb() does not warn when the site-path is already up to date", {
     ofce_pb = TRUE,
     pb      = 7L,
     lang    = "fr",
-    website = list(title = "Un PB", `site-url` = "https://www.ofce.fr/", `site-path` = "7")
+    website = list(title = "Un PB", `site-url` = "https://ife.eco/ofce/", `site-path` = "7")
   ))
   write_qmd(dir, "index.qmd", yaml_lines = "title: Un PB")
 
@@ -356,7 +356,7 @@ test_that("setup_pb() lets a confirmed registry entry override the existing _qua
   expect_false(yml$draft)
   expect_equal(yml$website$`site-path`, "4")
   expect_equal(yml$citation$issue, "4")
-  expect_equal(yml$stable_url, "https://www.ofce.fr/pb/4/")
+  expect_equal(yml$stable_url, "https://ife.eco/ofce/pb/4/")
 })
 
 test_that("setup_pb() does not assume the ofce org when no git remote is configured and gh is not authenticated", {

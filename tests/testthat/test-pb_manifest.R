@@ -10,7 +10,7 @@ build_pb_manifest_repo <- function(dir, pb = 5L, extra = list()) {
     pb_series = "ife",
     website = list(
       title       = "Un PB",
-      `site-url`  = "https://www.ofce.fr/",
+      `site-url`  = "https://ife.eco/ofce/",
       `site-path` = sprintf("ife/%d", pb)
     )
   )
@@ -19,7 +19,7 @@ build_pb_manifest_repo <- function(dir, pb = 5L, extra = list()) {
   invisible(dir)
 }
 
-test_that("pb_manifest() computes pdf-path relative to www.ofce.fr from the active output-file", {
+test_that("pb_manifest() computes pdf-path relative to ife.eco/ofce from the active output-file", {
   dir <- withr::local_tempdir()
   build_pb_manifest_repo(dir, pb = 5L)
   yml <- yaml::read_yaml(fs::path(dir, "_quarto.yml"))
@@ -28,7 +28,7 @@ test_that("pb_manifest() computes pdf-path relative to www.ofce.fr from the acti
 
   m <- pb_manifest(dir, stage = FALSE)
 
-  expect_equal(m$pdf, "https://www.ofce.fr/pb/ife/5/IFEPB5.pdf")
+  expect_equal(m$pdf, "https://ife.eco/ofce/pb/ife/5/IFEPB5.pdf")
   expect_equal(m$`pdf-path`, "pb/ife/5/IFEPB5.pdf")
 
   written <- jsonlite::fromJSON(fs::path(dir, "manifest.json"))
@@ -42,7 +42,7 @@ test_that("pb_manifest() falls back to pb/{pb} for pdf-path when site-path is ab
     pb      = 5L,
     lang    = "fr",
     format  = list(`pb-pdf` = list(`output-file` = "IFEPB5.pdf")),
-    website = list(title = "Un PB", `site-url` = "https://www.ofce.fr/")
+    website = list(title = "Un PB", `site-url` = "https://ife.eco/ofce/")
   ))
   write_qmd(dir, "index.qmd", yaml_lines = "title: Un PB")
 
@@ -187,5 +187,5 @@ test_that("pb_manifest() keeps the legacy fields read by deploy_pb()/ftp_deploy.
   expect_null(m$version)
   expect_false(m$stage)
   expect_true(all(c("source-repo", "pdf-path", "ofceweb-version") %in% names(m)))
-  expect_equal(m$url, "https://www.ofce.fr/pb/ife/5/")
+  expect_equal(m$url, "https://ife.eco/ofce/pb/ife/5/")
 })

@@ -2,7 +2,7 @@ skip_if_not_installed("jsonvalidate")
 
 # Journaux et manifestes d'essai : helper-collect_contents.R.
 
-online_url <- "https://www.ofce.fr/data/contents.json"
+online_url <- "https://ife.eco/ofce/data/contents.json"
 
 # Remplace le téléchargement de la base en ligne : `online` est une liste
 # d'enregistrements (servie en JSON), un texte brut, "404" (absente) ou une

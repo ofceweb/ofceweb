@@ -43,7 +43,7 @@ test_that("push_wp_redirect() strips a purely numeric version segment (v1) from 
     "wp: 3",
     "version: v1",
     "website:",
-    "  site-url: https://www.ofce.fr/",
+    "  site-url: https://ife.eco/ofce/",
     "  site-path: 2026/3/v1"
   ), fs::path(root, "_quarto.yml"))
 
@@ -74,7 +74,7 @@ test_that("push_wp_redirect() strips a custom, non-numeric version segment (v2_c
     "wp: 3",
     "version: v2_corr",
     "website:",
-    "  site-url: https://www.ofce.fr/",
+    "  site-url: https://ife.eco/ofce/",
     "  site-path: 2026/3/v2_corr"
   ), fs::path(root, "_quarto.yml"))
 
@@ -120,7 +120,7 @@ test_that("push_wp_staging_redirect() is a no-op for a published WP (site-url wi
     "ofce_wp: true",
     "wp: 3",
     "website:",
-    "  site-url: https://www.ofce.fr/"
+    "  site-url: https://ife.eco/ofce/"
   ), fs::path(root, "_quarto.yml"))
 
   expect_message(push_wp_staging_redirect(path = root), "non n\u00e9cessaire")

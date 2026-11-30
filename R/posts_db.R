@@ -179,8 +179,8 @@ copy_post <- function(posts, lang = "fr",
       yaml$socialband <- TRUE
       # stable_url : URL canonique du post (pas de notion de version pour le
       # blog) — même base que share$permalink ci-dessous, sans index.html.
-      yaml$stable_url <- glue::glue(
-        "https://ofce.sciences-po.fr/blog2024/{lang}/{post_folder}/"
+      yaml$stable_url <- ofce_public_url(
+        glue::glue("blog2024/{lang}/{post_folder}/")
       )
       yaml$share = list(
         twitter = TRUE,
@@ -194,7 +194,7 @@ copy_post <- function(posts, lang = "fr",
         email = TRUE,
         pdf = pdf_link,
         location = "socialshare",
-        permalink = glue::glue("https://ofce.sciences-po.fr/blog2024/{lang}/{post_folder}/index.html"),
+        permalink = ofce_public_url(glue::glue("blog2024/{lang}/{post_folder}/index.html")),
         description = title)
       # image: fig-{label} -> vignette générée à partir du chunk {label}
       # (cf. _utils/thumbnail.R du blog), il faut un vrai fichier pour le listing

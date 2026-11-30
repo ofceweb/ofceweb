@@ -16,7 +16,7 @@ build_sitemap <- function(root = ".", progress=TRUE, prefix = "") {
   # ── Base URL from _quarto.yml ────────────────────────────────────────────────
   quarto_yml <- yaml::read_yaml("_quarto.yml")
   site_url   <- quarto_yml$website[["site-url"]] %||%
-    "https://www.ofce.sciences-po.fr/blog2024/"
+    ofce_public_url("blog2024/")
   if (!stringr::str_ends(site_url, "/"))
     site_url <- paste0(site_url, "/")
   site_path  <- quarto_yml$website[["site-path"]]

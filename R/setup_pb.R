@@ -37,7 +37,7 @@
 #' **Versions** : seul un brouillon est versionné (clé `version`, URL de
 #' staging `staging.ofce.fr/{repo}/{version}/`). À la publication (`pb`
 #' attribué), la clé `version` est supprimée de `_quarto.yml` et le PB est
-#' déployé sans segment de version à `www.ofce.fr/pb/{path-prefix}{pb}/` ;
+#' déployé sans segment de version à `ife.eco/ofce/pb/{path-prefix}{pb}/` ;
 #' une correction ultérieure se fait en redéployant à la même adresse.
 #' `nb` (numéro lu par l'extension `pb` pour distinguer brouillon et
 #' publié) est écrit à la publication et retiré pour un brouillon.
@@ -576,13 +576,13 @@ setup_pb <- function(
 
   # site-url / site-path : toujours recalculés
   #
-  # Publié (pb non nul)  : site-url = www.ofce.fr,  site-path = {path-prefix}{pb}
+  # Publié (pb non nul)  : site-url = ife.eco/ofce,  site-path = {path-prefix}{pb}
   #                        (pas de version : un PB publié n'est plus versionné)
   # Brouillon gh-pages : site-url = {org}.github.io/{repo}/,       pas de site-path
   # Staging FTP        : site-url = staging.ofce.fr/{repo}/[{version}/], pas de site-path
   if (!is.null(pb)) {
-    yml$website$`site-url`  <- "https://www.ofce.fr/"
-    lines <- yaml_patch_scalar(lines, "website.site-url", "https://www.ofce.fr/")
+    yml$website$`site-url`  <- ofce_public_url()
+    lines <- yaml_patch_scalar(lines, "website.site-url", ofce_public_url())
 
     # Passage en publication : la version de revue n'a plus cours.
     if (!is.null(yml[["version"]])) {
@@ -636,7 +636,7 @@ setup_pb <- function(
 
   # citation.url / citation.issue / nb : valeurs dérivées, toujours mises à
   # jour pour les PBs publiés.
-  # - citation.url  : https://www.ofce.fr/pb/{site-path}/ (URL du PB publié)
+  # - citation.url  : https://ife.eco/ofce/pb/{site-path}/ (URL du PB publié)
   # - citation.issue: "{pb}"
   # - nb            : {pb}, lu par l'extension `pb` (Typst et HTML) pour
   #                   afficher le numéro et distinguer brouillon/publié ;

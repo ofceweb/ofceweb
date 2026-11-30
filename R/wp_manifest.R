@@ -28,10 +28,10 @@
 #' * `categories`, `keywords`, `jel` : listes lues dans `_quarto.yml`, sinon
 #'   dans le frontmatter de `index.qmd`, sinon `[]` ; codes JEL en majuscules.
 #' * `date_published` (clé YAML `date`) et `date_modified`.
-#' * `url` : pour un WP publié, URL **stable** `https://www.ofce.fr/wp/{annee}/{wp}/`,
+#' * `url` : pour un WP publié, URL **stable** `https://ife.eco/ofce/wp/{annee}/{wp}/`,
 #'   sans segment de version (une redirection y mène à la dernière version) ;
 #'   en staging, URL versionnée `staging.ofce.fr/{repo}/{version}/`.
-#' * `pdf` : URL absolue (`https://www.ofce.fr/{pdf-path}`) ou `NULL` tant que
+#' * `pdf` : URL absolue (`https://ife.eco/ofce/{pdf-path}`) ou `NULL` tant que
 #'   `pdf-path` est inconnu.
 #'
 #' Les champs historiques `wp`, `annee`, `version`, `stage`, `pdf-path`,
@@ -45,7 +45,7 @@
 #' `annee`/`wp`) et bloquer ce déploiement avant d'écraser le WP existant.
 #'
 #' Inclut aussi un champ `pdf-path` : le chemin du fichier `output-file` du
-#' format `wp-pdf`/`wp-typst` actif, relatif à la racine `www.ofce.fr` (ex.
+#' format `wp-pdf`/`wp-typst` actif, relatif à la racine `ife.eco/ofce` (ex.
 #' `"wp/2026/5/v1/OFCEWP2026-5.pdf"`, ou sans `v1/` pour un WP non versionné) :
 #' le répertoire est `website.site-path`, donc il porte la version quand il y en
 #' a une. Calculé dès que `wp`/`annee` sont connus,
@@ -126,7 +126,7 @@ wp_manifest <- function(path = ".", stage = NULL) {
   ver_seg <- if (!is.null(version)) paste0(version, "/") else ""
   url <- if (isFALSE(stage) && !is.null(wp) && !is.null(annee)) {
     # Publié : URL stable FTP production, sans version
-    sprintf("https://www.ofce.fr/wp/%d/%d/", annee, wp)
+    ofce_public_url(sprintf("wp/%d/%d/", annee, wp))
   } else if (isTRUE(stage)) {
     # Staging FTP : URL de pré-publication (avant enregistrement dans le registre)
     repo_slug <- if (!is.null(source_repo) && !is.na(source_repo))
@@ -134,7 +134,7 @@ wp_manifest <- function(path = ".", stage = NULL) {
     sprintf("https://staging.ofce.fr/%s/%s", repo_slug, ver_seg)
   } else if (!is.null(wp) && !is.null(annee)) {
     # Compatibilité : stage NULL mais wp renseigné (appels antérieurs sans stage)
-    sprintf("https://www.ofce.fr/wp/%d/%d/", annee, wp)
+    ofce_public_url(sprintf("wp/%d/%d/", annee, wp))
   } else {
     # Brouillon initial : GitHub Pages
     su <- yml$website$`site-url`
@@ -159,7 +159,7 @@ wp_manifest <- function(path = ".", stage = NULL) {
     }
   }
 
-  # Chemin du PDF relatif à www.ofce.fr (ex. "wp/2026/5/OFCEWP2026-5.pdf") --
+  # Chemin du PDF relatif à ife.eco/ofce (ex. "wp/2026/5/OFCEWP2026-5.pdf") --
   # emplacement de publication final, calculé indépendamment de `stage`/`url`
   # dès que `wp`/`annee` sont connus (même si le WP n'est pas encore déployé
   # à cet emplacement). Le répertoire est `website.site-path` (source de vérité
@@ -179,7 +179,7 @@ wp_manifest <- function(path = ".", stage = NULL) {
 
   # URL absolue du PDF (v1) : `null` tant que l'emplacement final est inconnu
   # (le nom de fichier seul est inutilisable sans son chemin).
-  pdf_url <- if (!is.null(pdf_path)) paste0("https://www.ofce.fr/", pdf_path) else NULL
+  pdf_url <- if (!is.null(pdf_path)) ofce_public_url(pdf_path) else NULL
 
   # Assemblage : champs v1, puis champs historiques conservés (consommés par
   # deploy_wp() et ftp_deploy.yml)

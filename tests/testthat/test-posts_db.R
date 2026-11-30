@@ -48,6 +48,6 @@ test_that("copy_post() writes a version-less stable_url into the rendered copy's
   yml <- get_yaml(new_qmd)
   expect_equal(
     yml$stable_url,
-    "https://ofce.sciences-po.fr/blog2024/fr/2026/mon-article/"
+    "https://ife.eco/ofce/blog2024/fr/2026/mon-article/"
   )
 })

@@ -54,7 +54,7 @@ ofceweb : la fonction propose de l'installer au premier appel.
 ex <- system.file("schema", "exemples", "valides", "wp-2025-23.json",
                   package = "ofceweb")
 validate_manifest(ex)
-validate_manifest("https://www.ofce.fr/wp/2025/23/v1/manifest.json")
+validate_manifest("https://ife.eco/ofce/wp/2025/23/v1/manifest.json")
 
 res <- validate_manifest(list(schema_version = "1.0", id = NULL))
 res$valid

@@ -7,7 +7,7 @@
 #'
 #' @param path Chemin vers la racine du dépôt. Défaut `"."`.
 #' @param ofce_host Logique. Si `TRUE` (défaut), le site est hébergé sur les
-#'   serveurs OFCE (`site-url = https://www.ofce.fr/`). Si `FALSE`, le site est
+#'   serveurs OFCE (`site-url = https://ife.eco/ofce/`). Si `FALSE`, le site est
 #'   publié via GitHub Pages et le `site-url` est dérivé du remote `origin`.
 #' @param ofce_server_location Chaîne. Emplacement sur le serveur OFCE,
 #'   utilisé comme préfixe du `site-path`. Valeurs reconnues :
@@ -321,10 +321,12 @@ setup_site <- function(
       ofce_server_location <- "staging"
     }
 
-    # Guard: preserve existing site-url / site-path if already set
-    if(is.null(yml$website$`site-url`) || !nzchar(yml$website$`site-url` %||% "")) {
-      yml$website$`site-url` <- "https://www.ofce.fr/"
-      lines <- yaml_patch_scalar(lines, "website.site-url", "https://www.ofce.fr/")
+    # Guard: preserve existing site-url / site-path if already set. L'ancienne
+    # adresse par défaut est remplacée ; une adresse personnalisée est gardée.
+    if(is.null(yml$website$`site-url`) || !nzchar(yml$website$`site-url` %||% "") ||
+       identical(sub("/?$", "/", yml$website$`site-url`), "https://www.ofce.fr/")) {
+      yml$website$`site-url` <- ofce_public_url()
+      lines <- yaml_patch_scalar(lines, "website.site-url", ofce_public_url())
     }
 
     if(is.null(yml$website$`site-path`) || !nzchar(yml$website$`site-path` %||% "")) {

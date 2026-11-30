@@ -92,7 +92,7 @@ complete_wp <- function(path = ".", verbose = TRUE) {
       list(
         name = "Auteur",
         affiliation = "OFCE, Sciences Po Paris",
-        `affiliation-url` = "https://www.ofce.fr"
+        `affiliation-url` = ofce_public_url()
       )
     )
     completed_fields <- c(completed_fields, "author")

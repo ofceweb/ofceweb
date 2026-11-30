@@ -5,8 +5,8 @@ exemples_decl <- function(...) system.file("schema", "exemples-declaration", ...
 declaration <- function(id = "ofce-wp-2026-6-fr", ...) {
   d <- list(
     id = id,
-    manifest_url = "https://www.ofce.fr/wp/2026/6/v0/manifest.json",
-    pdf_url = "https://www.ofce.fr/wp/2026/6/v0/OFCEWP2026-6.pdf",
+    manifest_url = "https://ife.eco/ofce/wp/2026/6/v0/manifest.json",
+    pdf_url = "https://ife.eco/ofce/wp/2026/6/v0/OFCEWP2026-6.pdf",
     declared_at = "2026-06-15T14:32:00Z",
     declared_by = "xtimbeau",
     status = "published"

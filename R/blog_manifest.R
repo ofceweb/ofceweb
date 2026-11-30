@@ -57,7 +57,7 @@ blog_manifest_can_validate <- function() {
 # (même normalisation que build_sitemap()).
 blog_base_url <- function(root) {
   quarto_yml <- yaml::read_yaml(fs::path(root, "_quarto.yml"))
-  site_url <- quarto_yml$website[["site-url"]] %||% "https://www.ofce.fr/"
+  site_url <- quarto_yml$website[["site-url"]] %||% ofce_public_url()
   if (!endsWith(site_url, "/")) site_url <- paste0(site_url, "/")
   site_path <- quarto_yml$website[["site-path"]]
   if (!is.null(site_path) && nzchar(site_path))

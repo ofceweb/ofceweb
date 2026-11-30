@@ -18,7 +18,7 @@ setup_site(
 \item{path}{Chemin vers la racine du dépôt. Défaut `"."`.}
 
 \item{ofce_host}{Logique. Si `TRUE` (défaut), le site est hébergé sur les
-serveurs OFCE (`site-url = https://www.ofce.fr/`). Si `FALSE`, le site est
+serveurs OFCE (`site-url = https://ife.eco/ofce/`). Si `FALSE`, le site est
 publié via GitHub Pages et le `site-url` est dérivé du remote `origin`.}
 
 \item{ofce_server_location}{Chaîne. Emplacement sur le serveur OFCE,

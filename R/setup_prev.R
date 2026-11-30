@@ -288,8 +288,8 @@ setup_prev <- function(
   if (!is.null(prev))  { yml$prev  <- prev;  lines <- yaml_patch_scalar(lines, "prev", prev) }
   if (!is.na(annee))   { yml$annee <- annee; lines <- yaml_patch_scalar(lines, "annee", annee) }
   if (!is.null(mois))  { yml$mois  <- mois;  lines <- yaml_patch_scalar(lines, "mois", mois) }
-  yml$website$`site-url` <- "https://www.ofce.fr/"
-  lines <- yaml_patch_scalar(lines, "website.site-url", "https://www.ofce.fr/")
+  yml$website$`site-url` <- ofce_public_url()
+  lines <- yaml_patch_scalar(lines, "website.site-url", ofce_public_url())
 
   # repo-url : calculé depuis le remote git ; sinon construit depuis prev id
   remotes <- tryCatch(gert::git_remote_list(repo = root), error = function(e) NULL)

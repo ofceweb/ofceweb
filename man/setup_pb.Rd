@@ -68,7 +68,7 @@ les champs qui en dépendent ne sont pas recalculés.
 **Versions** : seul un brouillon est versionné (clé `version`, URL de
 staging `staging.ofce.fr/{repo}/{version}/`). À la publication (`pb`
 attribué), la clé `version` est supprimée de `_quarto.yml` et le PB est
-déployé sans segment de version à `www.ofce.fr/pb/{path-prefix}{pb}/` ;
+déployé sans segment de version à `ife.eco/ofce/pb/{path-prefix}{pb}/` ;
 une correction ultérieure se fait en redéployant à la même adresse.
 `nb` (numéro lu par l'extension `pb` pour distinguer brouillon et
 publié) est écrit à la publication et retiré pour un brouillon.

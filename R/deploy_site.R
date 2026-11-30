@@ -58,7 +58,7 @@ deploy_site <- function(
 
   # ---- GitHub Pages ----------------------------------------------------------
   # website.site-url dans _quarto.yml n'est pas fiable ici : il décrit
-  # l'hébergement OFCE cible (souvent une URL staging.ofce.fr/www.ofce.fr),
+  # l'hébergement OFCE cible (souvent une URL staging.ofce.fr/ife.eco/ofce),
   # pas l'URL GitHub Pages réellement servie par `quarto publish gh-pages`.
   # On la recalcule donc depuis le remote `origin` du dépôt (même logique
   # que deploy_wp()) plutôt que de faire confiance à une valeur potentiellement
@@ -103,8 +103,9 @@ deploy_site <- function(
 
 # URL publique d'un site hébergé par l'OFCE, déduite de site-url/site-path.
 # Le préfixe "staging/" du site-path correspond au sous-domaine staging.ofce.fr :
-# "https://www.ofce.fr/" + "staging/monsite/v0" est servi sur
-# "https://staging.ofce.fr/monsite/v0/", et non sur www.ofce.fr/staging/.
+# "https://ife.eco/ofce/" + "staging/monsite/v0" est servi sur
+# "https://staging.ofce.fr/monsite/v0/", et non sur ife.eco/ofce/staging/.
+# L'ancienne base "https://www.ofce.fr/" est reconnue de la même façon.
 site_final_url <- function(site_url, site_path = NULL) {
   if(is.null(site_url) || !nzchar(site_url)) return(NULL)
   base <- sub("/?$", "/", site_url)
@@ -112,7 +113,8 @@ site_final_url <- function(site_url, site_path = NULL) {
     sub("^/", "", sub("/?$", "/", site_path))
   else
     ""
-  if(grepl("^https?://(www|staging)\\.ofce\\.fr/$", base) && grepl("^staging/", rel)) {
+  if((identical(base, ofce_public_url()) || grepl("^https?://(www|staging)\\.ofce\\.fr/$", base)) &&
+     grepl("^staging/", rel)) {
     base <- "https://staging.ofce.fr/"
     rel <- sub("^staging/", "", rel)
   }

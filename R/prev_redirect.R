@@ -4,7 +4,7 @@
 #' courante (`/prev/prevYYMM/`, lue depuis le `site-path` de
 #' `_quarto-publish.yml`), le pousse sur la branche `site-redirect` du dépôt
 #' de prévision, puis déclenche le workflow `ftp_redirect.yml` pour publier
-#' la page à l'URL stable `www.ofce.fr/prev/derniere/`.
+#' la page à l'URL stable `ife.eco/ofce/prev/derniere/`.
 #'
 #' Met à jour la variable GitHub Actions `FTP_REDIRECT_DIR` avec `derniere/`
 #' (chemin relatif au répertoire `/prev/` du compte FTP `PREV_USER`, même
@@ -63,10 +63,16 @@ push_prev_redirect <- function(path = ".", progress = TRUE, trigger = TRUE) {
     return(invisible(NULL))
   }
 
-  # ex. "prev/prev2603" -> cible "/prev/prev2603/", id "prev2603"
+  # ex. "prev/prev2603" -> cible "../prev2603/" depuis "prev/derniere/",
+  # id "prev2603". La cible est relative : elle fonctionne quel que soit le
+  # domaine qui sert le site.
   segments <- strsplit(site_path, "/", fixed = TRUE)[[1]]
   prev_id  <- segments[length(segments)]
-  target   <- paste0("/", sub("/?$", "/", site_path))
+  target   <- paste0("../", prev_id, "/")
+  canonical <- paste0(
+    sub("/?$", "/", pub$website$`site-url` %||% ofce_public_url()),
+    sub("^/", "", sub("/?$", "/", site_path))
+  )
 
   # ---- Variable GitHub FTP_REDIRECT_DIR -------------------------------------
   # Chemin relatif au répertoire /prev/ du compte FTP (même convention que
@@ -78,7 +84,8 @@ push_prev_redirect <- function(path = ".", progress = TRUE, trigger = TRUE) {
   redirect_html <- build_redirect_html(
     target     = target,
     title      = glue::glue("Prévision OFCE — redirection"),
-    link_label = glue::glue("la dernière prévision ({prev_id})")
+    link_label = glue::glue("la dernière prévision ({prev_id})"),
+    canonical  = canonical
   )
 
   # ---- Push vers site-redirect ----------------------------------------------
@@ -418,15 +425,17 @@ push_prev_staging_redirect <- function(path = ".", progress = TRUE, trigger = TR
 #'
 #' Helper commun à [push_site_redirect()] et [push_prev_redirect()].
 #'
-#' @param target URL cible de la redirection (chemin absolu-serveur, avec `/`
-#'   final).
+#' @param target Cible de la redirection, relative à la page (avec `/` final),
+#'   pour qu'elle fonctionne quel que soit le domaine qui sert le site.
+#' @param canonical Adresse canonique absolue de la cible. Par défaut `target`.
 #' @param title Contenu de la balise `<title>`.
 #' @param link_label Texte du lien affiché dans le corps de la page.
 #' @param lang Attribut `lang` du document. Défaut `"fr"`.
 #'
 #' @returns Chaîne de caractères : le document HTML complet.
 #' @noRd
-build_redirect_html <- function(target, title, link_label, lang = "fr") {
+build_redirect_html <- function(target, title, link_label, lang = "fr",
+                                canonical = target) {
   sprintf(
 '<!DOCTYPE html>
 <html lang="%s">
@@ -441,6 +450,6 @@ build_redirect_html <- function(target, title, link_label, lang = "fr") {
   <script>window.location.replace("%s");</script>
 </body>
 </html>',
-    lang, target, target, title, target, link_label, target
+    lang, target, canonical, title, target, link_label, target
   )
 }

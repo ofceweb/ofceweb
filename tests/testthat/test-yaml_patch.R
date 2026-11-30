@@ -333,7 +333,7 @@ test_that("a realistic multi-field _quarto.yml patch sequence preserves unrelate
     "# --- website section ---",
     "website:",
     "  title: Old Title",
-    "  site-url: https://www.ofce.fr/",
+    "  site-url: https://ife.eco/ofce/",
     "  site-path: 2026/010/v0",
     ""
   )
@@ -342,7 +342,7 @@ test_that("a realistic multi-field _quarto.yml patch sequence preserves unrelate
   out <- yaml_patch_scalar(out, "website.title", "New Title")
   out <- yaml_patch_scalar(out, "annee", 2027L)
   out <- yaml_patch_scalar(out, "website.site-path", "2026/10/v1")
-  out <- yaml_patch_scalar(out, "citation.url", "https://www.ofce.fr/2026/10/")
+  out <- yaml_patch_scalar(out, "citation.url", "https://ife.eco/ofce/2026/10/")
 
   expect_true(any(grepl("^# Quarto config", out)))
   expect_true(any(grepl("keep hypothesis comments", out)))
@@ -353,6 +353,6 @@ test_that("a realistic multi-field _quarto.yml patch sequence preserves unrelate
   expect_equal(parsed$website$title, "New Title")
   expect_equal(parsed$annee, 2027L)
   expect_equal(parsed$website$`site-path`, "2026/10/v1")
-  expect_equal(parsed$citation$url, "https://www.ofce.fr/2026/10/")
+  expect_equal(parsed$citation$url, "https://ife.eco/ofce/2026/10/")
   expect_true(isTRUE(parsed$comments$hypothesis)) # untouched field still correct
 })

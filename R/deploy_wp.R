@@ -92,7 +92,7 @@ deploy_wp <- function(
   # ---- Publi\u00e9 : FTP production (tou jours, target ignor\u00e9) -------------------
   if (isFALSE(stage)) {
     ver_seg    <- if (!is.null(version)) paste0(version, "/") else ""
-    stable_url <- sprintf("https://www.ofce.fr/wp/%d/%d/", annee, wp)
+    stable_url <- ofce_public_url(sprintf("wp/%d/%d/", annee, wp))
     final_url  <- paste0(stable_url, ver_seg)
 
     # Resynchronise FTP_SERVER_DIR depuis le site-path *actuel* -- au cas o\u00f9
@@ -199,7 +199,7 @@ deploy_wp <- function(
 
   # `website.site-url` dans _quarto.yml n'est pas fiable ici : d\u00e8s que `wp`
   # est assign\u00e9 (m\u00eame provisoirement, tant que `stage: TRUE`), setup_wp()
-  # y \u00e9crit toujours l'URL de production finale ("https://www.ofce.fr/"),
+  # y \u00e9crit toujours l'URL de production finale ("https://ife.eco/ofce/"),
   # pas l'URL GitHub Pages r\u00e9ellement servie par la commande
   # `quarto publish gh-pages` qu'on vient d'ex\u00e9cuter. On la recalcule donc
   # depuis le propri\u00e9taire GitHub *actuel* du d\u00e9p\u00f4t (m\u00eame logique que

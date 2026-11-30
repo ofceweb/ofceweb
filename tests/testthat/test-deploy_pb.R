@@ -29,7 +29,7 @@ test_that("deploy_pb() resyncs FTP_SERVER_DIR from the current site-path before 
   expect_equal(gh_vars[["FTP_SERVER_DIR"]], "ife/5/")
   # Published PB: a single unversioned address, no redirect page.
   expect_null(gh_vars[["FTP_REDIRECT_DIR"]])
-  expect_true(any(grepl("https://www.ofce.fr/pb/ife/5/", msgs, fixed = TRUE)))
+  expect_true(any(grepl("https://ife.eco/ofce/pb/ife/5/", msgs, fixed = TRUE)))
 })
 
 test_that("deploy_pb() resyncs FTP_STAGING_DIR from the current repo/version before an FTP-staging deploy", {

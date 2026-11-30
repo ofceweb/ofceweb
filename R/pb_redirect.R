@@ -56,7 +56,7 @@ push_pb_staging_redirect <- function(path = ".", progress = TRUE, trigger = TRUE
 
   # site-url attendue pour un brouillon en staging FTP :
   # "https://staging.ofce.fr/{repo}/{version}/". Rien à faire si elle n'a pas
-  # cette forme (PB publié -> "https://www.ofce.fr/", brouillon GitHub Pages
+  # cette forme (PB publié -> "https://ife.eco/ofce/", brouillon GitHub Pages
   # -> "https://{org}.github.io/{repo}/", ou brouillon sans version encore
   # attribuée).
   m <- regmatches(

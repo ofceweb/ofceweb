@@ -91,3 +91,33 @@ test_that("deploy_site() gh-pages branch aborts with no URL message when quarto 
     "chec"
   )
 })
+
+test_that("site_final_url() maps the staging/ prefix to staging.ofce.fr from the public base", {
+  expect_equal(
+    ofceweb:::site_final_url("https://ife.eco/ofce/", "staging/monsite/v0"),
+    "https://staging.ofce.fr/monsite/v0/index.html"
+  )
+  # L'ancienne base est reconnue de la même façon.
+  expect_equal(
+    ofceweb:::site_final_url("https://www.ofce.fr/", "staging/monsite/v0"),
+    "https://staging.ofce.fr/monsite/v0/index.html"
+  )
+  expect_equal(
+    ofceweb:::site_final_url("https://ife.eco/ofce/", "threeme/monsite/v0"),
+    "https://ife.eco/ofce/threeme/monsite/v0/index.html"
+  )
+})
+
+test_that("ofce_public_url() is the single production base", {
+  expect_equal(ofceweb:::ofce_public_url(), "https://ife.eco/ofce/")
+  expect_equal(ofceweb:::ofce_public_url("wp/2026/5/"), "https://ife.eco/ofce/wp/2026/5/")
+  # Aucune adresse de production écrite en dur ailleurs dans le code.
+  files <- list.files(testthat::test_path("..", "..", "R"), full.names = TRUE)
+  code <- unlist(lapply(files, function(f) {
+    l <- readLines(f, warn = FALSE)
+    l[!grepl("^\\s*#", l)]
+  }))
+  hard <- grep("https://(www\\.)?ofce\\.(fr|sciences-po\\.fr)/", code, value = TRUE)
+  # Seule exception : setup_site() reconnaît l'ancienne valeur par défaut.
+  expect_equal(length(hard), 1L)
+})

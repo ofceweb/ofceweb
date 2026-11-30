@@ -179,7 +179,7 @@ Les métadonnées du billet sont jointes à ce message.
 
 .blog_base_url <- function(root) {
   web <- yaml::read_yaml(fs::path(root, "_quarto.yml"))$website
-  url <- sub("/?$", "/", web[["site-url"]] %||% "https://www.ofce.fr/")
+  url <- sub("/?$", "/", web[["site-url"]] %||% ofce_public_url())
   if (nzchar(web[["site-path"]] %||% ""))
     url <- paste0(url, sub("^/", "", sub("/?$", "/", web[["site-path"]])))
   url

@@ -78,13 +78,17 @@ push_site_redirect <- function(path = ".", progress = TRUE, trigger = TRUE) {
   else if (!is.null(yml$website$title) && nzchar(yml$website$title))
     yml$website$title
   else ""
-  # URL cible : chemin absolu-serveur vers la version courante
-  target <- paste0("/", sub("/?$", "/", site_path))
+  # Cible relative : la page de redirection est dans le dossier parent de la
+  # version courante, et fonctionne ainsi quel que soit le domaine.
+  target <- paste0(version, "/")
+  final_url <- site_final_url(yml$website$`site-url`, site_path)
+  canonical <- if (is.null(final_url)) target else sub("index\\.html$", "", final_url)
 
   redirect_html <- build_redirect_html(
     target     = target,
     title      = glue::glue("{site_title} \u2014 redirection"),
-    link_label = glue::glue("la derni\u00e8re version ({version})")
+    link_label = glue::glue("la derni\u00e8re version ({version})"),
+    canonical  = canonical
   )
 
   # ---- Push vers site-redirect ----------------------------------------------

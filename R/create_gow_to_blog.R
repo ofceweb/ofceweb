@@ -60,7 +60,7 @@ create_blog_version <- function(issue = 9 , year = 2026){
     '',
     'image: "image.png"',
     '',
-    stringr::str_c('urlblog: "https://www.ofce.sciences-po.fr/blog2024/fr/',year,'/',blog_qmd_file,'"'),
+    stringr::str_c('urlblog: "', ofce_public_url("blog2024/fr/"), year,'/',blog_qmd_file,'"'),
     '',
     'gow: true',
     '---'

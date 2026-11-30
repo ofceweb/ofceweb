@@ -3,13 +3,13 @@
 
 exemples <- function(...) system.file("schema", "exemples", ..., package = "ofceweb")
 
-murl <- function(id, v = "v0") paste0("https://www.ofce.fr/test/", id, "/", v, "/manifest.json")
+murl <- function(id, v = "v0") paste0("https://ife.eco/ofce/test/", id, "/", v, "/manifest.json")
 
 # Manifeste unitaire valide, à partir de l'exemple minimal.
 manifest <- function(id = "ofce-wp-2026-6-fr", ...) {
   m <- jsonlite::read_json(exemples("valides", "minimal.json"))
   m$id <- id
-  m$url <- paste0("https://www.ofce.fr/test/", id, "/")
+  m$url <- paste0("https://ife.eco/ofce/test/", id, "/")
   ch <- list(...)
   for (k in names(ch)) m[k] <- list(ch[[k]])
   m

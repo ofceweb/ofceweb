@@ -214,12 +214,12 @@ test_that("le résultat a la forme attendue", {
 test_that("une URL est lue puis validée telle quelle", {
   txt <- paste(readLines(exemples("valides", "wp-2025-23.json"), encoding = "UTF-8"), collapse = "\n")
   local_mocked_bindings(manifest_read_url = function(url) txt)
-  expect_valid("https://www.ofce.fr/wp/2025/23/v1/manifest.json")
+  expect_valid("https://ife.eco/ofce/wp/2025/23/v1/manifest.json")
 })
 
 test_that("une URL illisible rend un verdict invalide sans erreur R", {
   local_mocked_bindings(manifest_read_url = function(url) stop("HTTP 404 Not Found."))
-  res <- expect_no_error(validate_manifest("https://www.ofce.fr/absent/manifest.json"))
+  res <- expect_no_error(validate_manifest("https://ife.eco/ofce/absent/manifest.json"))
   expect_false(res$valid)
   expect_match(res$errors$message, "lecture impossible")
   expect_true(is.na(res$errors$field))

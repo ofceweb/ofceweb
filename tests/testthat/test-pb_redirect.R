@@ -28,7 +28,7 @@ test_that("push_pb_staging_redirect() is a no-op for a published PB (site-url wi
     "ofce_pb: true",
     "pb: 12",
     "website:",
-    "  site-url: https://www.ofce.fr/"
+    "  site-url: https://ife.eco/ofce/"
   ), fs::path(root, "_quarto.yml"))
 
   expect_message(push_pb_staging_redirect(path = root), "non n\u00e9cessaire")

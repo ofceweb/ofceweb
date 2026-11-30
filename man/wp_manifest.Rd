@@ -42,10 +42,10 @@ Le manifeste suit le schéma v1 (`schema_version: "1.0"`, voir
 * `categories`, `keywords`, `jel` : listes lues dans `_quarto.yml`, sinon
   dans le frontmatter de `index.qmd`, sinon `[]` ; codes JEL en majuscules.
 * `date_published` (clé YAML `date`) et `date_modified`.
-* `url` : pour un WP publié, URL **stable** `https://www.ofce.fr/wp/{annee}/{wp}/`,
+* `url` : pour un WP publié, URL **stable** `https://ife.eco/ofce/wp/{annee}/{wp}/`,
   sans segment de version (une redirection y mène à la dernière version) ;
   en staging, URL versionnée `staging.ofce.fr/{repo}/{version}/`.
-* `pdf` : URL absolue (`https://www.ofce.fr/{pdf-path}`) ou `NULL` tant que
+* `pdf` : URL absolue (`https://ife.eco/ofce/{pdf-path}`) ou `NULL` tant que
   `pdf-path` est inconnu.
 
 Les champs historiques `wp`, `annee`, `version`, `stage`, `pdf-path`,
@@ -59,7 +59,7 @@ qu'un autre dépôt tente de publier sous le même numéro de WP (même
 `annee`/`wp`) et bloquer ce déploiement avant d'écraser le WP existant.
 
 Inclut aussi un champ `pdf-path` : le chemin du fichier `output-file` du
-format `wp-pdf`/`wp-typst` actif, relatif à la racine `www.ofce.fr` (ex.
+format `wp-pdf`/`wp-typst` actif, relatif à la racine `ife.eco/ofce` (ex.
 `"wp/2026/5/v1/OFCEWP2026-5.pdf"`, ou sans `v1/` pour un WP non versionné) :
 le répertoire est `website.site-path`, donc il porte la version quand il y en
 a une. Calculé dès que `wp`/`annee` sont connus,

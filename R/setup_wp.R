@@ -58,7 +58,7 @@
 #'
 #' Toujours pour les WPs publiés, `citation.issue` (`"{année}-{wp}"`, sans
 #' zéro de remplissage) et `citation.url`
-#' (`https://www.ofce.fr/wp/{année}/{wp}/`, l'URL publique stable, sans
+#' (`https://ife.eco/ofce/wp/{année}/{wp}/`, l'URL publique stable, sans
 #' segment de version) sont recalculés à chaque appel à partir de
 #' `annee`/`wp` — ce sont des valeurs dérivées, jamais éditées manuellement.
 #'
@@ -773,15 +773,15 @@ setup_wp <- function(
   # site-url / site-path : toujours recalculés — source de vérité pour les URLs
   # canoniques injectées dans le HTML rendu.
   #
-  # Publié (wp non nul)   : site-url = www.ofce.fr,  site-path = {annee}/{wp}/[{version}/]
+  # Publié (wp non nul)   : site-url = ife.eco/ofce,  site-path = {annee}/{wp}/[{version}/]
   # Brouillon gh-pages : site-url = {org}.github.io/{repo}/,         pas de site-path
   # Staging FTP        : site-url = staging.ofce.fr/{repo}/[{version}/], pas de site-path
   if (!is.null(wp)) {
     # Année effective : yml$annee est déjà à jour.
     effective_annee_sp <- suppressWarnings(as.integer(yml$annee %||% annee))
     if (is.na(effective_annee_sp)) effective_annee_sp <- annee
-    yml$website$`site-url`  <- "https://www.ofce.fr/"
-    lines <- yaml_patch_scalar(lines, "website.site-url", "https://www.ofce.fr/")
+    yml$website$`site-url`  <- ofce_public_url()
+    lines <- yaml_patch_scalar(lines, "website.site-url", ofce_public_url())
     site_path_base <- sprintf("%d/%d", effective_annee_sp, wp)
     if (isTRUE(versionning))
       site_path <- paste0(site_path_base, "/", version)
@@ -838,7 +838,7 @@ setup_wp <- function(
   # mises à jour de version ou de numéro.
   # - citation.url  : URL stable (sans le segment de version), calculée
   #   directement depuis annee/wp — indépendamment de site-path — pour
-  #   toujours pointer vers `www.ofce.fr/wp/{annee}/{wp}/`, l'URL publique
+  #   toujours pointer vers `ife.eco/ofce/wp/{annee}/{wp}/`, l'URL publique
   #   réelle (cf. deploy_wp()'s stable_url).
   # - citation.issue: "{année}-{wp}" (le wp étant un entier, jamais de zéro
   #   de remplissage superflu, contrairement à l'ancien site-path zero-padded).
@@ -846,7 +846,7 @@ setup_wp <- function(
     citation_annee <- suppressWarnings(as.integer(yml$annee))
     citation_wp    <- suppressWarnings(as.integer(yml$wp))
     if (!is.na(citation_annee) && !is.na(citation_wp)) {
-      stable_url <- sprintf("https://www.ofce.fr/wp/%d/%d/", citation_annee, citation_wp)
+      stable_url <- ofce_public_url(sprintf("wp/%d/%d/", citation_annee, citation_wp))
       if (is.null(yml$citation)) yml$citation <- list()
       yml$citation$url <- stable_url
       lines <- yaml_patch_scalar(lines, "citation.url", stable_url)

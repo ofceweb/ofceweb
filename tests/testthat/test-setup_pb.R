@@ -72,6 +72,31 @@ build_draft_pb_repo <- function(dir) {
   invisible(dir)
 }
 
+test_that("setup_pb() replaces the former affiliation-url and nothing else in the authors", {
+  local_stub_pb_side_effects()
+  dir <- local_git_tempdir()
+  authors <- c(
+    "author:",
+    "  # auteur principal",
+    "  - name: \"Jane Doe\"",
+    "    affiliation-url: \"https://www.ofce.fr/\" # OFCE",
+    "    orcid: 0000-0002-6198-5953",
+    "  - name: John Doe",
+    "    affiliation-url: \"https://ife.eco\""
+  )
+  writeLines(c("# Mon document", "ofce_pb: true", "lang: fr", authors,
+               "website:", "  title: Titre"), fs::path(dir, "_quarto.yml"))
+  write_qmd(dir, "index.qmd", yaml_lines = "title: Titre")
+
+  suppressMessages(setup_pb(dir))
+  lines <- readLines(fs::path(dir, "_quarto.yml"))
+
+  expected <- authors
+  expected[4] <- "    affiliation-url: \"https://ife.eco/ofce/\" # OFCE"
+  expect_identical(lines[which(lines == "author:") + seq_along(authors) - 1L], expected)
+  expect_true("# Mon document" %in% lines)
+})
+
 test_that("setup_pb() computes citation.issue/citation.url and stable_url for a published PB", {
   local_stub_pb_side_effects()
   dir <- local_git_tempdir()

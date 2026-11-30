@@ -17,6 +17,10 @@
   workflows continue de publier en FTP.
 * `setup_site()` remplace une `site-url` égale à `https://www.ofce.fr/` et
   garde toute autre adresse.
+* `setup_wp()` et `setup_pb()` remplacent dans `_quarto.yml` une
+  `affiliation-url` égale à l'adresse d'un ancien site de l'OFCE (`ofce.fr`
+  ou `ofce.sciences-po.fr`) par `https://ife.eco/ofce/`, et gardent toute
+  autre adresse.
 * Les pages de redirection de la dernière prévision et de la version
   courante d'un mini-site mènent à une adresse relative (`../prev2703/`,
   `v2/`).

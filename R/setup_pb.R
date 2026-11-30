@@ -655,6 +655,10 @@ setup_pb <- function(
     pdf_output <- NA_character_
   }
 
+  # author : adresse de l'OFCE d'avant ife.eco/ofce, y compris pour les auteurs
+  # remontés de index.qmd.
+  lines <- patch_affiliation_url(lines)
+
   if (!identical(lines_before, lines)) {
     writeLines(lines, dest_yaml)
     cli::cli_alert_success("Mise à jour de {.file _quarto.yml}")

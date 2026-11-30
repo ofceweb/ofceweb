@@ -19,6 +19,45 @@ build_legacy_padded_wp_repo <- function(dir, wp = 7L, annee = 2026L) {
   invisible(dir)
 }
 
+test_that("setup_wp() replaces the former affiliation-url and nothing else in the authors", {
+  local_stub_wp_side_effects()
+  dir <- local_git_tempdir()
+  authors <- c(
+    "author:",
+    "  # auteur principal",
+    "  - name: \"Jane Doe\"",
+    "    affiliation-url: http://www.ofce.fr",
+    "    orcid: 0000-0002-6198-5953",
+    "  - name: John Doe",
+    "    affiliation-url: \"https://exemple.org\" # autre institution"
+  )
+  writeLines(c("# Mon document", "ofce_wp: true", "lang: fr", authors,
+               "website:", "  title: Titre"), fs::path(dir, "_quarto.yml"))
+  write_qmd(dir, "index.qmd", yaml_lines = "title: Titre")
+
+  suppressMessages(setup_wp(dir))
+  lines <- readLines(fs::path(dir, "_quarto.yml"))
+
+  expected <- authors
+  expected[4] <- "    affiliation-url: https://ife.eco/ofce/"
+  expect_identical(lines[which(lines == "author:") + seq_along(authors) - 1L], expected)
+  expect_true("# Mon document" %in% lines)
+})
+
+test_that("setup_wp() replaces the former affiliation-url of authors moved from index.qmd", {
+  local_stub_wp_side_effects()
+  dir <- local_git_tempdir()
+  write_quarto_yml(dir, list(ofce_wp = TRUE, lang = "fr"))
+  write_qmd(dir, "index.qmd", yaml_lines = c(
+    "title: Titre", "author:", "  - name: Jane Doe",
+    "    affiliation-url: https://www.ofce.fr"
+  ))
+
+  suppressMessages(setup_wp(dir))
+  yml <- yaml::read_yaml(fs::path(dir, "_quarto.yml"))
+  expect_equal(yml$author[[1]]$`affiliation-url`, "https://ife.eco/ofce/")
+})
+
 test_that("setup_wp() rewrites a legacy zero-padded site-path to the unpadded form", {
   local_stub_wp_side_effects()
   dir <- local_git_tempdir()

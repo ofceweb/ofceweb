@@ -846,6 +846,10 @@ setup_wp <- function(
     pdf_output <- NA_character_
   }
 
+  # author : adresse de l'OFCE d'avant ife.eco/ofce, y compris pour les auteurs
+  # remontés de index.qmd.
+  lines <- patch_affiliation_url(lines)
+
   # N'écrire le fichier que si le contenu a réellement changé — évite le
   # bruit dans git diff quand rien n'a bougé.
   if (!identical(lines_before, lines)) {

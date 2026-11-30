@@ -70,6 +70,23 @@
   une base en ligne injoignable ou illisible arrête la session en échec,
   sans rien écrire, pour ne jamais publier une base privée de ses reprises.
 
+### Déclaration dans la base au déploiement
+
+* En production, `deploy_wp()` et `deploy_pb()` (et donc `deploy()` et
+  `publish()`) attendent la fin du workflow FTP, puis déclarent le contenu
+  dans le journal de `ofceweb/contentdb`, au nom de la personne qui
+  déploie : un commit sur `registry/{annee}/{id}.json` avec l'adresse du
+  manifeste de la version déployée. Une nouvelle version modifie le fichier
+  existant. Rien n'est déclaré si le FTP échoue ou si le manifeste publié
+  est invalide ; un contenu déjà déclaré à la même adresse ne fait aucun
+  commit ; un contenu retiré n'est pas republié. Une déclaration impossible
+  (pas de droit d'écriture sur `contentdb`, réseau) ne fait pas échouer le
+  déploiement : un avertissement affiche le fichier à committer.
+* `trigger_action()` et `site2branch()` renvoient désormais la référence du
+  run déclenché (classe `ofceweb_workflow_run`) au lieu de `NULL`.
+* `render_wp()` et `render_pb()` avec `site2branch = TRUE` ne déclarent
+  pas un document publié, et le signalent.
+
 ### Manifeste du blog
 
 * `render_blog()` écrit désormais `_site/manifest.json`, le manifeste

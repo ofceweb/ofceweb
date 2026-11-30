@@ -166,6 +166,11 @@ render_pb <- function(
   # ---- 7. déploiement / instruction -----------------------------------------
   if (site2branch) {
     ofceweb::site2branch(root, progress = progress, trigger = trigger)
+    # Seuls deploy_wp()/deploy_pb() déclarent un contenu publié dans la
+    # base des contenus (voir R/declare_content.R).
+    if (isFALSE(stage))
+      cli::cli_alert_info(
+        "Contenu non déclaré dans la base : déployer avec {.run ofceweb::deploy()} ou {.run ofceweb::publish()} pour le déclarer.")
   } else {
     cli::cli_text(
       "Pour déployer, lancer {.run ofceweb::deploy_pb()}"

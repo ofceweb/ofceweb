@@ -107,17 +107,20 @@ deploy_pb <- function(
       ...
     )
 
-    cli::cli_alert_success(
-      "PB disponible après déploiement FTP : {.url {final_url}}")
-
     # Déclaration dans la base des contenus, après la fin du FTP
     # (voir R/declare_content.R). Ne fait jamais échouer le déploiement.
-    if (isTRUE(trigger)) {
+    declaration <- if (isTRUE(trigger)) {
       declare_after_deploy(root, "pb", res, progress = progress)
     } else {
       cli::cli_alert_info(
         "FTP non déclenché : contenu non déclaré dans la base.")
+      NULL
     }
+
+    # L'adresse n'est annoncée qu'une fois le résultat du FTP connu.
+    if (!identical(declaration, "ftp_failed"))
+      cli::cli_alert_success(
+        "PB disponible après déploiement FTP : {.url {final_url}}")
     return(invisible(res))
   }
 

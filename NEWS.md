@@ -81,7 +81,9 @@
   est invalide ; un contenu déjà déclaré à la même adresse ne fait aucun
   commit ; un contenu retiré n'est pas republié. Une déclaration impossible
   (pas de droit d'écriture sur `contentdb`, réseau) ne fait pas échouer le
-  déploiement : un avertissement affiche le fichier à committer.
+  déploiement : un avertissement affiche le fichier à committer. L'adresse
+  du document n'est annoncée qu'une fois le déploiement FTP terminé, et
+  pas s'il a échoué.
 * `trigger_action()` et `site2branch()` renvoient désormais la référence du
   run déclenché (classe `ofceweb_workflow_run`) au lieu de `NULL`.
 * `render_wp()` et `render_pb()` avec `site2branch = TRUE` ne déclarent

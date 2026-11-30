@@ -130,3 +130,44 @@ test_that("deploy_wp() ne déclare jamais un déploiement de staging", {
 
   expect_length(calls(), 0L)
 })
+
+# L'adresse « disponible » ne s'affiche qu'une fois le résultat du FTP connu :
+# après la déclaration, et jamais quand le FTP a échoué.
+
+local_declaration_status <- function(status, env = parent.frame()) {
+  run <- structure(list(id = "1"), class = "ofceweb_workflow_run")
+  local_mocked_bindings(
+    set_gh_var = function(...) invisible(NULL),
+    site2branch = function(...) invisible(run),
+    push_wp_redirect = function(...) invisible(NULL),
+    declare_after_deploy = function(...) {
+      cli::cli_text("[d\u00e9claration]")
+      invisible(status)
+    },
+    .env = env
+  )
+}
+
+test_that("deploy_wp() affiche l'adresse du WP après la déclaration", {
+  dir <- local_wp_deploy_dir(stage = FALSE)
+  local_declaration_status("declared")
+  withr::local_options(cli.width = 300)
+
+  msgs <- capture_messages(deploy_wp(dir, progress = FALSE, trigger = TRUE))
+
+  i_decl <- grep("[d\u00e9claration]", msgs, fixed = TRUE)
+  i_url <- grep("WP disponible", msgs, fixed = TRUE)
+  expect_length(i_url, 1L)
+  expect_lt(i_decl, i_url)
+})
+
+test_that("deploy_wp() n'annonce pas le WP disponible quand le FTP a échoué", {
+  dir <- local_wp_deploy_dir(stage = FALSE)
+  local_declaration_status("ftp_failed")
+  withr::local_options(cli.width = 300)
+
+  msgs <- capture_messages(deploy_wp(dir, progress = FALSE, trigger = TRUE))
+
+  expect_false(any(grepl("disponible", msgs, fixed = TRUE)))
+  expect_false(any(grepl("URL stable", msgs, fixed = TRUE)))
+})

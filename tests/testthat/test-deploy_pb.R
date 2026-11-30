@@ -123,3 +123,30 @@ test_that("deploy_pb() ne déclare jamais un déploiement de staging", {
 
   expect_length(calls(), 0L)
 })
+
+# L'adresse « disponible » ne s'affiche qu'une fois le résultat du FTP connu.
+
+test_that("deploy_pb() affiche l'adresse du PB après la déclaration, et pas si le FTP a échoué", {
+  for (status in c("declared", "ftp_failed")) {
+    dir <- local_pb_deploy_dir(stage = FALSE)
+    local_mocked_bindings(
+      set_gh_var = function(...) invisible(NULL),
+      site2branch = function(...) invisible(NULL),
+      declare_after_deploy = function(...) {
+        cli::cli_text("[d\u00e9claration]")
+        invisible(status)
+      }
+    )
+    withr::local_options(cli.width = 300)
+
+    msgs <- capture_messages(deploy_pb(dir, progress = FALSE, trigger = TRUE))
+
+    i_url <- grep("PB disponible", msgs, fixed = TRUE)
+    if (status == "ftp_failed") {
+      expect_length(i_url, 0L)
+    } else {
+      expect_length(i_url, 1L)
+      expect_lt(grep("[d\u00e9claration]", msgs, fixed = TRUE), i_url)
+    }
+  }
+})

@@ -129,18 +129,22 @@ deploy_wp <- function(
         cli::cli_alert_warning("Redirection stable non mise \u00e0 jour : {e$message}")
     )
 
-    cli::cli_alert_success(
-      "WP disponible apr\u00e8s d\u00e9ploiement FTP : {.url {final_url}}")
-    if (!identical(final_url, stable_url))
-      cli::cli_alert_info("URL stable (redirection vers cette version) : {.url {stable_url}}")
-
     # Déclaration dans la base des contenus, après la fin du FTP
     # (voir R/declare_content.R). Ne fait jamais échouer le déploiement.
-    if (isTRUE(trigger)) {
+    declaration <- if (isTRUE(trigger)) {
       declare_after_deploy(root, "wp", res, progress = progress)
     } else {
       cli::cli_alert_info(
         "FTP non déclenché : contenu non déclaré dans la base.")
+      NULL
+    }
+
+    # L'adresse n'est annoncée qu'une fois le résultat du FTP connu.
+    if (!identical(declaration, "ftp_failed")) {
+      cli::cli_alert_success(
+        "WP disponible apr\u00e8s d\u00e9ploiement FTP : {.url {final_url}}")
+      if (!identical(final_url, stable_url))
+        cli::cli_alert_info("URL stable (redirection vers cette version) : {.url {stable_url}}")
     }
     return(invisible(res))
   }

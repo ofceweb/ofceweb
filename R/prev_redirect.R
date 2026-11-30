@@ -27,7 +27,7 @@
 #' @importFrom fs path_expand path_abs path_norm path file_exists dir_create dir_delete
 #' @importFrom cli cli_h1 cli_alert_success cli_alert_warning cli_abort cli_warn
 #' @importFrom yaml read_yaml
-#' @importFrom gert git_remote_list git_fetch git_init git_add git_commit git_signature_default git_remote_add git_remote_set_url
+#' @importFrom gert git_remote_list git_init git_add git_commit git_signature_default git_remote_add git_remote_set_url
 #' @importFrom glue glue
 #' @keywords internal
 push_prev_redirect <- function(path = ".", progress = TRUE, trigger = TRUE) {
@@ -99,27 +99,10 @@ push_prev_redirect <- function(path = ".", progress = TRUE, trigger = TRUE) {
     return(invisible(NULL))
   }
 
-  # Récupérer l'état FTP incrémental depuis la branche distante (silencieux
-  # au premier run)
-  state_file <- fs::path(root, ".ftp-redirect-sync-state.json")
-  tryCatch({
-    gert::git_fetch(remote = "origin", repo = root, verbose = FALSE)
-    system2(
-      "git",
-      c("-C", shQuote(root), "show",
-        glue::glue("origin/{branch}:.ftp-deploy-sync-state.json")),
-      stdout = as.character(state_file)
-    )
-  }, error = function(e) NULL)
-
   maintenant <- format(Sys.time(), "%Y%m%d-%H%M%S")
   tmp <- fs::path(tempdir(), glue::glue("{branch}-{maintenant}"))
   fs::dir_create(tmp)
   writeLines(redirect_html, fs::path(tmp, "index.html"))
-
-  dest_state <- fs::path(tmp, ".ftp-deploy-sync-state.json")
-  if (fs::file_exists(state_file))
-    fs::file_copy(state_file, dest_state, overwrite = TRUE)
 
   gert::git_init(path = tmp)
   gert::git_add(".", repo = tmp)
@@ -215,7 +198,7 @@ push_prev_redirect <- function(path = ".", progress = TRUE, trigger = TRUE) {
 #' @importFrom fs path_expand path_abs path_norm path file_exists dir_create dir_delete
 #' @importFrom cli cli_h1 cli_alert_success cli_alert_warning cli_alert_info cli_abort cli_warn
 #' @importFrom yaml read_yaml
-#' @importFrom gert git_remote_list git_fetch git_init git_add git_commit git_signature_default git_remote_add git_remote_set_url
+#' @importFrom gert git_remote_list git_init git_add git_commit git_signature_default git_remote_add git_remote_set_url
 #' @importFrom glue glue
 #' @keywords internal
 push_prev_staging_redirect <- function(path = ".", progress = TRUE, trigger = TRUE) {
@@ -331,27 +314,10 @@ push_prev_staging_redirect <- function(path = ".", progress = TRUE, trigger = TR
     return(invisible(NULL))
   }
 
-  # Récupérer l'état FTP incrémental depuis la branche distante (silencieux
-  # au premier run)
-  state_file <- fs::path(root, ".ftp-staging-redirect-sync-state.json")
-  tryCatch({
-    gert::git_fetch(remote = "origin", repo = root, verbose = FALSE)
-    system2(
-      "git",
-      c("-C", shQuote(root), "show",
-        glue::glue("origin/{branch}:.ftp-deploy-sync-state.json")),
-      stdout = as.character(state_file)
-    )
-  }, error = function(e) NULL)
-
   maintenant <- format(Sys.time(), "%Y%m%d-%H%M%S")
   tmp <- fs::path(tempdir(), glue::glue("{branch}-{maintenant}"))
   fs::dir_create(tmp)
   writeLines(redirect_html, fs::path(tmp, "index.html"))
-
-  dest_state <- fs::path(tmp, ".ftp-deploy-sync-state.json")
-  if (fs::file_exists(state_file))
-    fs::file_copy(state_file, dest_state, overwrite = TRUE)
 
   gert::git_init(path = tmp)
   gert::git_add(".", repo = tmp)

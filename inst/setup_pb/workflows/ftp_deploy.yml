@@ -1,4 +1,4 @@
-name: FTP deploy PB from site-deploy branch
+name: SSH deploy PB from site-deploy branch
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
 
     permissions:
-      contents: write
+      contents: read
 
     env:
       STATICRYPT_PASSWORD: ${{ secrets.STATICRYPT_PASSWORD }}
@@ -20,18 +20,13 @@ jobs:
           ref: site-deploy
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Configure git identity
-        run: |
-          git config user.name  "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-
       - name: Vérification anti-collision (numéro de PB déjà publié par un autre dépôt)
         run: |
           if [ -z "${{ vars.FTP_SERVER_DIR }}" ]; then
             echo "FTP_SERVER_DIR non défini — vérification ignorée."
             exit 0
           fi
-          TARGET_URL="https://www.ofce.fr/pb/${{ vars.FTP_SERVER_DIR }}manifest.json"
+          TARGET_URL="https://ife.eco/ofce/pb/${{ vars.FTP_SERVER_DIR }}manifest.json"
           REMOTE_JSON=$(curl -fsSL "$TARGET_URL" || true)
           if [ -z "$REMOTE_JSON" ]; then
             echo "Aucun manifest.json existant à $TARGET_URL — premier déploiement à cet emplacement, ok."
@@ -73,29 +68,15 @@ jobs:
       #       cp -r /tmp/staticrypt_out/. ./
       #     fi
 
-      - name: FTP deploy
-        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+      - name: Publication par SSH
+        uses: ofceweb/ssh-deploy@v1
         with:
-          server:   ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.PB_USER }}
-          password: ${{ secrets.PB_PASSWORD }}
-          port: 21
+          ssh-key: ${{ secrets.PB_SSH_KEY }}
           local-dir: ./
           server-dir: ${{ vars.FTP_SERVER_DIR }}
-          dangerous-clean-slate: false
           exclude: |
-            **/.git*
-            **/.git*/**
-            **/node_modules/**
-            CNAME
-            robots.txt
-
-      - name: Commit FTP state back to site-deploy
-        run: |
-          git add .ftp-deploy-sync-state.json
-          if git diff --staged --quiet; then
-            echo "No FTP state changes"
-          else
-            git commit -m "ftp state ${{ github.run_id }}"
-            git push
-          fi
+            .git*
+            node_modules/
+            /CNAME
+            /robots.txt

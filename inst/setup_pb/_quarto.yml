@@ -79,5 +79,5 @@ citation:
   container-title: "Policy Brief de l'IFE"
   # issue et url sont calculés automatiquement par setup_pb() une fois `pb`
   # attribué par le registre (ex. issue: "12", url:
-  # "https://www.ofce.fr/pb/ife/12/") — ne pas les renseigner manuellement.
+  # "https://ife.eco/ofce/pb/ife/12/") — ne pas les renseigner manuellement.
   # Chaque série est numérotée à partir de 1, indépendamment de l'année.

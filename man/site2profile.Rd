@@ -23,8 +23,8 @@ site2profile(
 \item{trigger}{Logique. Déclenche `ftp_deploy_profile.yml` après le push.
 Défaut `TRUE`.}
 
-\item{full_deploy}{Logique. Si `TRUE`, force la ré-émission complète vers
-le FTP. Défaut `FALSE`.}
+\item{full_deploy}{Logique. Conservé pour compatibilité, sans effet : la publication compare
+chaque fichier à celui du serveur.}
 }
 \value{
 Invisible `NULL`.

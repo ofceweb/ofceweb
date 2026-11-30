@@ -17,7 +17,7 @@ share:
   bluesky: true
   email: true
   location: socialshare
-  permalink: https://www.ofce.fr/prev/prevYYMM/
+  permalink: https://ife.eco/ofce/prev/prevYYMM/
   description: "Perspectives de l'OFCE pour l'économie française, européenne et mondiale"
 
 editors:
@@ -35,7 +35,7 @@ ofce::init_qmd()
 prev <- source_data("/data_pays/data_vars.R")
 ```
 
-[Département Analyse et Prévision](https://www.ofce.fr/ofce/ofce.html)
+[Département Analyse et Prévision](https://ife.eco/ofce/ofce/ofce.html)
 
 ⚠️ *Résumé exécutif à rédiger.*
 
@@ -199,7 +199,7 @@ Nom E. et Nom X. (sous la direction de), Auteur A., Auteur B. (AAAA). "Titre de 
   journal={Revue de l'OFCE},
   number={XXX},
   year={AAAA},
-  url={https://www.ofce.fr/prev/prevYYMM/}}
+  url={https://ife.eco/ofce/prev/prevYYMM/}}
 ```
 
 </details>

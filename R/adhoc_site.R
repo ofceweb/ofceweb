@@ -885,8 +885,8 @@ adhoc_check_deploy_prereqs <- function(repo_root, progress = TRUE) {
 #'   If `TRUE` (default), triggers the FTP deployment workflow via
 #'   `workflow_dispatch` after the git push. Set to `FALSE` to push only.
 #' @param full_deploy `[logical(1)]`\cr
-#'   If `TRUE`, forces the FTP workflow to re-upload all files
-#'   (ignores incremental upload state). Defaults to `FALSE`.
+#'   Kept for compatibility, without effect: the deployment compares
+#'   every file with the server's.
 #' @param as_job `[logical(1)]`\cr
 #'   If `TRUE` and RStudio is available, runs as a background job.
 #'   Defaults to `FALSE` (push+trigger is usually fast enough).

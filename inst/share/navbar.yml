@@ -1,65 +1,65 @@
 # Navbar centralisée des sites OFCE (source unique de vérité).
 #
 # Structure identique à la section `website.navbar` de Quarto (référence :
-# webhome). Toutes les URLs sont absolues avec domaine (https://www.ofce.fr/...) :
+# webhome). Toutes les URLs sont absolues avec domaine (https://ife.eco/ofce/...) :
 # « Prévision France & Monde » pointe vers l'URL stable
-# https://www.ofce.fr/prev/derniere/ (redirigée vers la dernière prévision
+# https://ife.eco/ofce/prev/derniere/ (redirigée vers la dernière prévision
 # publiée).
 #
 # Propagée dans les `_quarto.yml` des sites par `ofceweb::update_navbar()`.
 logo: /www/ifeofce.png
 logo-alt: "logo de l'IFE|OFCE"
-logo-href: https://www.ofce.fr/
+logo-href: https://ife.eco/ofce/
 
 left:
   - text: L'OFCE
     menu:
       - text: À propos
-        href: https://www.ofce.fr/ofce/ofce.html
+        href: https://ife.eco/ofce/ofce/ofce.html
       - text: Rapport d'activité
-        href: https://www.ofce.fr/ofce/rapports.html
+        href: https://ife.eco/ofce/ofce/rapports.html
       - text: Réseaux de recherche
-        href: https://www.ofce.fr/ofce/reseaux.html
+        href: https://ife.eco/ofce/ofce/reseaux.html
       - text: Nous rejoindre
-        href: https://www.ofce.fr/ofce/recrute.html
+        href: https://ife.eco/ofce/ofce/recrute.html
       # Liens temporaires, à déplacer dans le footer commun
       - text: Contact
-        href: https://www.ofce.fr/ofce/contact.html
+        href: https://ife.eco/ofce/ofce/contact.html
       - text: Mentions légales
-        href: https://www.ofce.fr/legal/mentions_legales.html
+        href: https://ife.eco/ofce/legal/mentions_legales.html
       - text: Conditions générales
-        href: https://www.ofce.fr/legal/conditions_generales.html
+        href: https://ife.eco/ofce/legal/conditions_generales.html
       - text: Politique des cookies
-        href: https://www.ofce.fr/legal/cookies.html
+        href: https://ife.eco/ofce/legal/cookies.html
   - text: Blog
-    href: https://www.ofce.fr/blog2024/
+    href: https://ife.eco/ofce/blog2024/
   - text: Publications
     menu:
       - text: Policy Briefs
-        href: https://www.ofce.fr/publications/policy.html
+        href: https://ife.eco/ofce/publications/policy.html
       - text: Documents de travail
-        href: https://www.ofce.fr/publications/working_papers.html
+        href: https://ife.eco/ofce/publications/working_papers.html
       - text: Etudes & Rapports
-        href: https://www.ofce.fr/publications/rapports.html
+        href: https://ife.eco/ofce/publications/rapports.html
       - text: Revue de l'OFCE
-        href: https://www.ofce.fr/publications/revue.html
+        href: https://ife.eco/ofce/publications/revue.html
   - text: Prévisions
     menu:
       # À séparer en deux liens France / International
       - text: Prévision France & Monde
-        href: https://www.ofce.fr/prev/derniere/
+        href: https://ife.eco/ofce/prev/derniere/
       - text: Nowcast
-        href: https://www.ofce.fr/nowcast/
+        href: https://ife.eco/ofce/nowcast/
       - text: Anciennes prévisions
-        href: https://www.ofce.fr/indic_prev/prevision.html
+        href: https://ife.eco/ofce/indic_prev/prevision.html
   - text: Outils & Ressources
     menu:
       - text: DEBTWATCH
         href: https://ofce.shinyapps.io/debtwatchr/
       - text: Modèle ThreeME
-        href: https://www.ofce.fr/recherche/threeme.html
+        href: https://ife.eco/ofce/recherche/threeme.html
       - text: Modèle Evamodi
-        href: https://www.ofce.fr/recherche/evamodi.html
+        href: https://ife.eco/ofce/recherche/evamodi.html
 # Il faudra mettre les menus dans les _quarto.fr.yml, _quarto.en.yml pointant vers "index.html" ou "index.en.html"
 # sur le modèle de ce qui est fait dans le blog
 # right:

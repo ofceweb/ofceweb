@@ -600,53 +600,6 @@ setup_wp <- function(
       cli::cli_alert_success("Mise à jour de {n_updated} workflow{?s} vers {.path .github/workflows/}")
   }
 
-  # ---- 10b. migration server-dir → ${{ vars.FTP_SERVER_DIR }} ---------------
-  # Idempotent : remplace la ligne codée en dur dans les workflows existants
-  # par la référence à la variable GitHub. N'écrase pas un fichier déjà migré.
-  ftp_wf <- fs::path(dest_wf, "ftp_deploy.yml")
-  if (fs::file_exists(ftp_wf)) {
-    wf_lines <- readLines(ftp_wf, warn = FALSE)
-    needs_migration <- any(grepl("server-dir:", wf_lines)) &&
-      !any(grepl("vars\\.FTP_SERVER_DIR", wf_lines))
-    if (needs_migration) {
-      wf_lines <- sub(
-        "^(\\s*)server-dir:.*$",
-        "\\1server-dir: ${{ vars.FTP_SERVER_DIR }}",
-        wf_lines
-      )
-      writeLines(wf_lines, ftp_wf)
-      cli::cli_alert_success(
-        "{.file .github/workflows/ftp_deploy.yml} migré vers {.code {{vars.FTP_SERVER_DIR}}}"
-      )
-    }
-  }
-
-  # ---- 10c. migration : ajout de la vérification anti-collision ------------
-  # Idempotent : injecte l'étape de vérification de propriété (manifest.json
-  # distant vs. github.repository) dans un ftp_deploy.yml existant qui ne
-  # l'a pas encore, en la recopiant depuis le gabarit du package.
-  if (fs::file_exists(ftp_wf)) {
-    wf_lines <- readLines(ftp_wf, warn = FALSE)
-    collision_step_name <- "Vérification anti-collision"
-    if (!any(grepl(collision_step_name, wf_lines, fixed = TRUE))) {
-      src_ftp_wf <- fs::path(src_wf, "ftp_deploy.yml")
-      if (fs::file_exists(src_ftp_wf)) {
-        tpl_lines <- readLines(src_ftp_wf, warn = FALSE)
-        step_start <- which(grepl(collision_step_name, tpl_lines, fixed = TRUE)) - 1L
-        step_end   <- which(grepl("Chiffrement staticrypt", tpl_lines, fixed = TRUE)) - 1L
-        anchor <- which(grepl("Chiffrement staticrypt", wf_lines, fixed = TRUE))
-        if (length(step_start) == 1L && length(step_end) == 1L && length(anchor) == 1L) {
-          collision_step <- tpl_lines[step_start:step_end]
-          wf_lines <- append(wf_lines, collision_step, after = anchor - 1L)
-          writeLines(wf_lines, ftp_wf)
-          cli::cli_alert_success(
-            "{.file .github/workflows/ftp_deploy.yml} : ajout de la v\u00e9rification anti-collision."
-          )
-        }
-      }
-    }
-  }
-
   # ---- 10d. registre central (source de vérité pour wp/annee/draft) --------
   # Consulte ofce/wp-registry (sync_wp_registry_state(), partagée avec
   # publish_wp()) pour que _quarto.yml soit déjà correct et cohérent après

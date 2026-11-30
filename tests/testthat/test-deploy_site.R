@@ -121,3 +121,30 @@ test_that("ofce_public_url() is the single production base", {
   # Seule exception : setup_site() reconnaît l'ancienne valeur par défaut.
   expect_equal(length(hard), 1L)
 })
+
+# setup_site() : l'ancienne adresse par défaut est remplacée, une adresse
+# personnalisée est gardée.
+run_setup_site_with_url <- function(site_url) {
+  local_stub_wp_side_effects()
+  local_mocked_bindings(
+    check_quarto_version = function(...) invisible(TRUE),
+    check_fonts          = function(...) invisible(TRUE),
+    check_stray_ofce_extensions = function(...) invisible(NULL)
+  )
+  dir <- local_git_tempdir()
+  write_quarto_yml(dir, list(
+    project = list(type = "website"),
+    website = list(title = "Un site", `site-url` = site_url, `site-path` = "staging/un-site/v0")
+  ))
+  write_qmd(dir, "index.qmd", yaml_lines = "title: Un site")
+  suppressMessages(suppressWarnings(setup_site(dir)))
+  yaml::read_yaml(fs::path(dir, "_quarto.yml"))$website$`site-url`
+}
+
+test_that("setup_site() replaces the former default site-url", {
+  expect_equal(run_setup_site_with_url("https://www.ofce.fr/"), "https://ife.eco/ofce/")
+})
+
+test_that("setup_site() keeps a custom site-url", {
+  expect_equal(run_setup_site_with_url("https://exemple.org/"), "https://exemple.org/")
+})

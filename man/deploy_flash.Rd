@@ -37,8 +37,8 @@ If `TRUE` (default), triggers the FTP deployment workflow via
 `workflow_dispatch` after the git push. Set to `FALSE` to push only.}
 
 \item{full_deploy}{`[logical(1)]`\cr
-If `TRUE`, forces the FTP workflow to re-upload all files
-(ignores incremental upload state). Defaults to `FALSE`.}
+Kept for compatibility, without effect: the deployment compares
+every file with the server's.}
 
 \item{as_job}{`[logical(1)]`\cr
 If `TRUE` and RStudio is available, runs as a background job.

@@ -33,11 +33,8 @@
 #' @param workflow `[character(1)]`\cr
 #'   nom du workflow à déclencher
 #' @param full_deploy `[logical(1)]`\cr
-#'   Si `FALSE` (défaut), le fichier `.ftp-deploy-sync-state.json` est
-#'   reporté depuis la branche distante afin que l'upload FTP reste
-#'   incrémental. Mettre `TRUE` pour remettre à zéro chaque hash du fichier
-#'   d'état avant le push, ce qui pousse ftp-deploy à re-uploader tous les
-#'   fichiers sans rien supprimer d'autre sur le serveur FTP.
+#'   Conservé pour compatibilité, sans effet : la publication compare
+#'   chaque fichier à celui du serveur.
 #' @param inputs `[list()]`\cr
 #'   Liste nommée d'entrées de workflow transmises à [trigger_action()] en
 #'   tant qu'entrées `workflow_dispatch` (ex. `list(profile = "review")`).
@@ -52,9 +49,6 @@
 #'
 #' # Pousser seulement, sans déclencher le workflow en aval
 #' site2branch(trigger = FALSE)
-#'
-#' # Forcer un re-upload complet (ignorer l'état incrémental)
-#' site2branch(full_deploy = TRUE)
 #' }
 #'
 site2branch <- function(
@@ -68,7 +62,6 @@ site2branch <- function(
     inputs = list()) {
   root <- path
   site_dir   <- fs::path(root, source)
-  state_file <- fs::path(root, ".ftp-deploy-sync-state.json")
 
   if (!fs::dir_exists(site_dir)) {
     cli::cli_warn("{source} introuvable — push vers {branch} ignoré.")
@@ -83,38 +76,12 @@ site2branch <- function(
 
   cli::cli_h1("Push de {source} vers la branche {.emph {branch}}")
 
-  # Always fetch the FTP state from the remote branch so we have the latest copy
-  # (the workflow commits it back after each deploy). Silently ignored on first run.
-  tryCatch({
-    gert::git_fetch(remote = "origin", repo = root, verbose = FALSE)
-    system2(
-      "git",
-      c("-C", shQuote(root), "show",
-        "origin/{branch}:.ftp-deploy-sync-state.json" |> glue::glue()),
-      stdout = as.character(state_file)
-    )
-  }, error = function(e) NULL)
-
   maintenant <- ofce::date_jour_heure(lubridate::now(), short=TRUE)
-  # Copy _site/ contents + state into a fresh temp directory.
-  # full_deploy = FALSE: carry forward state as-is for an incremental upload.
-  # full_deploy = TRUE:  zero every hash so ftp-deploy sees all files as changed
-  #                      and re-uploads everything without wiping the FTP server.
+  # Copy _site/ contents into a fresh temp directory.
   tmp <- fs::path(tempdir(), glue::glue("{branch}-{maintenant}"))
   fs::dir_copy(site_dir, tmp)
   if (dir.exists(fs::path(tmp, ".git")))
     fs::dir_delete(fs::path(tmp, ".git"))
-
-  dest_state <- fs::path(tmp, ".ftp-deploy-sync-state.json")
-  if (fs::file_exists(state_file)) {
-    if (!full_deploy) {
-      fs::file_copy(state_file, dest_state, overwrite = TRUE)
-    } else {
-      state <- jsonlite::read_json(state_file)
-      state$data <- lapply(state$data, function(e) { e$hash <- ""; e })
-      jsonlite::write_json(state, dest_state, auto_unbox = TRUE, pretty = TRUE)
-    }
-  }
 
   # Init a fresh repo, make a single orphan-style commit, force-push
   gert::git_init(path = tmp)
@@ -229,8 +196,7 @@ site2branch <- function(
 #'   capturés et signalés comme des avertissements sans annuler le push.
 #'   Généralement, un push sur site-deploy va déclencher le déploiement.
 #' @param full_deploy `[logical(1)]`\cr
-#'   Transmis à [site2branch()]. Mettre `TRUE` pour forcer un re-upload
-#'   complet.
+#'   Transmis à [site2branch()], où il est sans effet.
 #'
 #' @return Renvoie invisiblement `NULL`. Appelée pour ses effets de bord.
 #' @keywords internal

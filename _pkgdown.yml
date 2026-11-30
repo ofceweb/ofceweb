@@ -131,6 +131,7 @@ reference:
   - check_registry
   - check_registry_ci
   - collect_contents
+  - collect_contents_ci
   - write_contents
 
 - title: Déploiement & utilitaires

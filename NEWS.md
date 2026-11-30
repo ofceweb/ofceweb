@@ -61,6 +61,15 @@
 * L'article « Valider un manifeste » explique comment collecter la base et
   lire les anomalies.
 
+### Collecte en CI et `collect_contents_ci()`
+
+* Nouvelle fonction `collect_contents_ci()`, point d'entrée du workflow de
+  collecte de `contentdb` : elle télécharge la base en ligne, s'en sert
+  comme base précédente, collecte le journal et écrit `contents.json`. Une
+  base en ligne absente (404) donne une collecte sans base précédente ;
+  une base en ligne injoignable ou illisible arrête la session en échec,
+  sans rien écrire, pour ne jamais publier une base privée de ses reprises.
+
 ### Manifeste du blog
 
 * `render_blog()` écrit désormais `_site/manifest.json`, le manifeste

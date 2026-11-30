@@ -250,6 +250,104 @@ write_contents <- function(x, path = "contents.json") {
   invisible(path)
 }
 
+#' Point d'entrée de la CI de collecte de `contentdb`
+#'
+#' Collecte la base des contenus pour la publier : c'est la seule fonction
+#' qu'appelle le workflow de collecte de `ofceweb/contentdb`
+#' (`.github/workflows/collect.yml`), qui envoie ensuite le fichier écrit sur
+#' le FTP. Le dépôt ne contient aucune logique.
+#'
+#' 1. La base en ligne, à `previous_url`, est téléchargée (délai de 60
+#'    secondes) et sert de base précédente à [collect_contents()]. Une réponse
+#'    404 signifie qu'aucune base n'est encore publiée : la collecte se fait
+#'    sans base précédente. Toute autre erreur (5xx, délai dépassé, réseau)
+#'    termine la session R avec le code de sortie 1, sans collecter : publier
+#'    sans base précédente ferait disparaître tout contenu dont le manifeste
+#'    ne répond pas au même moment.
+#' 2. [collect_contents()] collecte tout le journal, et le résultat est
+#'    affiché, anomalies comprises.
+#' 3. Si la base en ligne est illisible (anomalie `previous_invalid`), la
+#'    session se termine avec le code de sortie 1 et `path` n'est pas écrit :
+#'    la base en ligne reste inchangée. Si elle est réellement corrompue, la
+#'    supprimer du FTP débloque la collecte : le passage suivant la reconstruit
+#'    sans base précédente.
+#' 4. Sinon, la base est écrite dans `path` par [write_contents()]. Les autres
+#'    anomalies ne changent pas le code de sortie.
+#'
+#' Si `root` n'existe pas ou n'a pas de dossier `registry/`, l'erreur de
+#' [check_registry()] arrête la session, `Rscript` sort en échec, et `path`
+#' n'est pas écrit.
+#'
+#' @param root Racine du dépôt, qui doit contenir le dossier `registry/`.
+#' @param previous_url Adresse publique de la base en ligne. `NULL` ou `""` :
+#'   collecte sans base précédente.
+#' @param path Fichier où écrire la nouvelle base.
+#'
+#' @returns Le résultat de [collect_contents()], invisible, quand la base a été
+#'   écrite.
+#'
+#' @seealso [collect_contents()], [write_contents()], [check_registry_ci()].
+#'
+#' @examples
+#' \dontrun{
+#' # Dans le workflow de collecte de contentdb
+#' ofceweb::collect_contents_ci(".", Sys.getenv("CONTENTS_URL"), "contents.json")
+#' }
+#' @export
+collect_contents_ci <- function(root = ".", previous_url = NULL, path = "contents.json") {
+  previous <- NULL
+  if (!is.null(previous_url) && nzchar(previous_url)) {
+    dest <- tempfile(fileext = ".json")
+    on.exit(unlink(dest), add = TRUE)
+    got <- collect_fetch_previous(previous_url, dest)
+    if (!is.null(got$error)) {
+      cause <- got$error
+      cli::cli_alert_danger(
+        "Base en ligne injoignable à {previous_url} ({cause}) : collecte non lancée, nouvelle base non publiée."
+      )
+      return(collect_ci_exit(1L))
+    }
+    previous <- got$path
+  }
+
+  res <- collect_contents(root, previous = previous)
+  print(res)
+
+  if ("previous_invalid" %in% res$anomalies$type) {
+    cli::cli_alert_danger(paste0(
+      "Base en ligne illisible à {previous_url} : nouvelle base non publiée. ",
+      "Si elle est corrompue, supprimez-la du FTP : le passage suivant la reconstruira (voir le README de contentdb)."
+    ))
+    return(collect_ci_exit(1L))
+  }
+
+  write_contents(res, path)
+  invisible(res)
+}
+
+# Télécharge la base en ligne dans `dest`. Rend list(path = dest), ou
+# list(absent = TRUE) sur une réponse 404, ou list(error = <message>).
+collect_fetch_previous <- function(url, dest) {
+  resp <- tryCatch(
+    httr2::request(url) |>
+      httr2::req_timeout(60) |>
+      httr2::req_error(is_error = function(resp) FALSE) |>
+      httr2::req_perform(),
+    error = function(e) e
+  )
+  if (inherits(resp, "error")) {
+    return(list(error = trimws(gsub("\\s+", " ", conditionMessage(resp)))))
+  }
+  status <- httr2::resp_status(resp)
+  if (status == 404L) return(list(absent = TRUE))
+  if (status != 200L) return(list(error = paste("HTTP", status, httr2::resp_status_desc(resp))))
+  writeBin(httr2::resp_body_raw(resp), dest)
+  list(path = dest)
+}
+
+# Fin de session de la CI, remplacée dans les tests.
+collect_ci_exit <- function(status) quit(save = "no", status = status)
+
 #' @export
 print.ofceweb_contents_collection <- function(x, ...) {
   n <- length(x$contents)

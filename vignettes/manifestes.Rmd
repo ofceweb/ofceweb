@@ -293,3 +293,15 @@ du contenu, `file` (le fichier de déclaration) et `message`, en français.
 
 Le message des trois types qui portent sur un manifeste dit si
 l'enregistrement précédent a été repris.
+
+### En production
+
+La base publiée est collectée par le workflow de collecte de `contentdb`,
+qui appelle `collect_contents_ci()`. Cette fonction télécharge la base en
+ligne et s'en sert comme base précédente, puis écrit la nouvelle base,
+que le workflow envoie sur le FTP. Quand la base en ligne n'existe pas
+encore, la collecte se fait sans base précédente. Quand elle ne répond pas
+ou est illisible, rien n'est écrit et la base en ligne reste inchangée :
+sans elle, un manifeste qui ne répond pas au même moment ferait
+disparaître son contenu de la base publiée. Le README de `contentdb` dit
+quand la collecte se lance et comment la débloquer.

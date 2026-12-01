@@ -134,7 +134,7 @@ modèle.
 |---|---|
 | `schema_version` | `"1.0"` |
 | `id` | l'identifiant ci-dessus |
-| `translation_id` | l'`id` sans la langue s'il existe une traduction, sinon `null` |
+| `translation_id` | s'il existe une traduction, l'`id` de la version française sans `-fr` (voir « Cas particuliers »), sinon `null` |
 | `institution` | `"ofce"`, `"cepii"` ou `"ife"` ; l'`id` commence par cette valeur |
 | `type` | `"report"`, `"working-paper"`, `"policy-brief"`, `"revue"` ou `"revue-article"` |
 | `media` | `"pdf"` |
@@ -266,11 +266,20 @@ rien demander de plus dans le manifeste.
 
 ### Publication en français et en anglais
 
-Deux PDF donnent deux manifestes, chacun avec son `id` et sa langue, et
-le même `translation_id` : l'`id` sans la langue. Par exemple
-`ofce-wp-2019-12-fr` et `ofce-wp-2019-12-en` ont tous deux
-`translation_id: "ofce-wp-2019-12"`. Chaque manifeste se déclare à part.
-Une publication en une seule langue a `translation_id: null`.
+Deux PDF donnent deux manifestes, chacun avec son `id` et sa langue.
+Chaque version garde l'identifiant tiré de son propre PDF, et les deux
+ont le même `translation_id` : l'`id` de la version française sans son
+suffixe `-fr`.
+
+| PDF | `id` | `translation_id` |
+|---|---|---|
+| `EtudeOFCE-05-2025.pdf` | `ofce-report-2025-etudeofce-05-2025-fr` | `ofce-report-2025-etudeofce-05-2025` |
+| `EtudeOFCE-05-2025-EN.pdf` | `ofce-report-2025-etudeofce-05-2025-en-en` | `ofce-report-2025-etudeofce-05-2025` |
+| Document de travail en français | `ofce-wp-2019-12-fr` | `ofce-wp-2019-12` |
+| Document de travail en anglais | `ofce-wp-2019-12-en` | `ofce-wp-2019-12` |
+
+Chaque manifeste se déclare à part. Une publication en une seule langue
+a `translation_id: null`.
 
 ### PDF corrigé après publication
 

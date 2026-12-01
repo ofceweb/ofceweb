@@ -1,5 +1,16 @@
 ## ofceweb (development version)
 
+### Publications en PDF seul
+
+* Nouvel article « Décrire une publication en PDF seul »
+  (`vignette("pdf-seul")`) : adresse et identifiant du manifeste d'une
+  étude et rapport ou d'une archive PDF, champs à remplir, validation et
+  déclaration dans `contentdb`, cas particuliers. Il remplace l'outil de
+  saisie prévu au départ.
+* Nouveaux exemples valides : le manifeste d'une étude publiée en PDF
+  seul (`exemples/valides/rapport-pdf.json`) et sa déclaration
+  (`exemples-declaration/valides/rapport-pdf.json`).
+
 ### Extension Quarto `quarto-ife`
 
 * Correction : sous Windows, `update_quarto_ife()` ne trouvait jamais la

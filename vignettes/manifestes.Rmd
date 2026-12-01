@@ -21,8 +21,9 @@ prévision…) est décrit par un fichier `manifest.json`, écrit par son
 dépôt source. La base des contenus est construite à partir de ces
 manifestes. `wp_manifest()` et `pb_manifest()` les produisent pour les
 documents de travail et les policy briefs ; d'autres producteurs (le
-blog, l'outil de saisie des PDF, la migration de l'existant) écrivent le
-même format.
+blog, la migration de l'existant) écrivent le même format, et une
+publication en PDF seul se décrit à la main (voir
+`vignette("pdf-seul")`).
 
 Le format v1 est fixé par un schéma
 [JSON Schema](https://json-schema.org/) (draft-07), qui fait foi pour la
@@ -184,8 +185,8 @@ system.file("schema", "exemples", package = "ofceweb")
 ```
 
 - `valides/` : un manifeste minimal, un manifeste complet, un manifeste
-  de PDF, le manifeste réel d'un document de travail en ligne et le
-  manifeste collectif d'un blog ;
+  de PDF, le manifeste réel d'un document de travail en ligne, celui
+  d'une étude publiée en PDF seul et le manifeste collectif d'un blog ;
 - `invalides/` : un fichier par règle ;
 - `invalides.yml` : pour chaque fichier invalide, le champ et l'erreur
   attendus.

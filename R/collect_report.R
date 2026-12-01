@@ -28,10 +28,18 @@
 #'   donne pas de commentaire.
 #' * Plus aucun problème : un commentaire le dit et l'issue est fermée ; un
 #'   problème qui revient la rouvre.
+#' * Issue fermée à la main alors qu'il reste des problèmes : elle reste
+#'   fermée tant que le rapport ne change pas, puis est rouverte et mise à
+#'   jour, avec un commentaire seulement s'il y a des problèmes nouveaux.
 #' * Base non publiée (`published = FALSE`) : signalée comme un problème, une
 #'   seule fois tant que l'échec dure ; la description garde le lien du
 #'   dernier passage. Sans fichier `report` (collecte qui n'a pas abouti), les
 #'   problèmes du passage précédent sont repris tels quels.
+#'
+#' Le commentaire est envoyé avant que les clés ne soient écrites dans la
+#' description : s'il échoue, ses problèmes restent nouveaux et le passage
+#' suivant le renvoie. Il est tronqué, comme la description, sous la limite
+#' de GitHub.
 #'
 #' Une erreur de l'API GitHub termine la session R avec le code de sortie 1 :
 #' seul le rapport est en cause, la base a été traitée par les étapes
@@ -110,27 +118,33 @@ collect_report_ci <- function(report = "collect-report.json",
   hash <- digest::digest(md$sections, algo = "md5")
   collect_report_summary(summary, md, logins)
 
+  # Toujours comparé à l'état enregistré, issue ouverte ou fermée : une issue
+  # fermée par le rapport a un état sans clés, une issue fermée à la main garde
+  # les siennes et reste fermée tant que le rapport ne change pas.
   open <- !is.null(issue) && identical(issue$state, "open")
-  prev_keys <- if (open) state$keys else character()
-  new <- setdiff(keys, prev_keys)
+  new <- setdiff(keys, state$keys)
+  changed <- !setequal(keys, state$keys) || !identical(hash, state$hash) || "unpublished" %in% keys
   body <- collect_report_issue_body(md, keys, hash)
   at <- paste0("[passage](", run_url, ")")
   mention <- if (length(logins)) paste0(paste0("@", logins, collapse = " "), "\n\n") else ""
-
-  comment <- function(number, text) {
-    out <- api("POST", paste0("/issues/", number, "/comments"), list(body = paste0(mention, text)))
-    if (!ok(out)) fail("commentaire de l'issue", out) else invisible(NULL)
+  # Texte calculé avant tout appel : une erreur ici n'est pas une panne de GitHub.
+  text <- if (length(keys)) {
+    collect_report_new_text(new, rep$problems, at)
+  } else {
+    paste0("Plus aucun problème au ", at, " : l'issue est fermée.")
   }
-  new_text <- function() {
-    lines <- vapply(new, function(k) {
-      if (k == "unpublished") return(paste0("- **Base non publiée** : voir le ", at, "."))
-      p <- rep$problems[[match(k, vapply(rep$problems, function(p) p$key, ""))]]
-      paste0("- **", collect_report_titles[[p$section]], "** : ", sub("^- ", "", collect_report_line(p)))
-    }, "")
-    paste0(
-      "Nouveaux problèmes au ", at, " :\n\n", paste(lines, collapse = "\n"),
-      "\n\nLe rapport complet est dans la description de cette issue."
-    )
+
+  # Le commentaire part avant que l'état ne soit écrit dans la description :
+  # s'il échoue, ses problèmes restent nouveaux au passage suivant.
+  comment <- function(number) {
+    out <- api("POST", paste0("/issues/", number, "/comments"), list(body = paste0(mention, text)))
+    if (!ok(out)) fail("commentaire de l'issue", out)
+    ok(out)
+  }
+  update <- function(number, state, what) {
+    out <- api("PATCH", paste0("/issues/", number), list(body = body, state = state))
+    if (!ok(out)) fail(what, out)
+    invisible(NULL)
   }
 
   if (is.null(issue)) {
@@ -140,25 +154,49 @@ collect_report_ci <- function(report = "collect-report.json",
       description = "Rapport de la collecte de la base des contenus"
     ))
     if (!ok(label, accept = 422L)) return(fail("création de l'étiquette", label))
-    created <- api("POST", "/issues", list(title = "Rapport de collecte", body = body, labels = list("rapport-de-collecte")))
+    # Créée avec un état sans clés, remplacé une fois le commentaire envoyé.
+    created <- api("POST", "/issues", list(
+      title = "Rapport de collecte", body = collect_report_issue_body(md, character(), ""),
+      labels = list("rapport-de-collecte")
+    ))
     if (!ok(created)) return(fail("création de l'issue", created))
-    return(comment(created$body$number, new_text()))
+    if (!comment(created$body$number)) return(invisible(NULL))
+    return(update(created$body$number, "open", "mise à jour de l'issue"))
   }
 
   if (!length(keys)) {
-    if (!open) return(invisible(NULL))
-    out <- api("PATCH", paste0("/issues/", issue$number), list(body = body, state = "closed"))
-    if (!ok(out)) return(fail("fermeture de l'issue", out))
-    return(comment(issue$number, paste0("Plus aucun problème au ", at, " : l'issue est fermée.")))
+    if (!changed) return(invisible(NULL))
+    # Fermée à la main, et ses problèmes ont disparu : l'état est remis à zéro.
+    if (!open) return(update(issue$number, "closed", "mise à jour de l'issue"))
+    if (!comment(issue$number)) return(invisible(NULL))
+    return(update(issue$number, "closed", "fermeture de l'issue"))
   }
 
-  changed <- !open || !setequal(keys, state$keys) || !identical(hash, state$hash) || "unpublished" %in% keys
-  if (changed) {
-    out <- api("PATCH", paste0("/issues/", issue$number), list(body = body, state = "open"))
-    if (!ok(out)) return(fail("mise à jour de l'issue", out))
+  if (!changed) return(invisible(NULL))
+  if (length(new) && !comment(issue$number)) return(invisible(NULL))
+  update(issue$number, "open", "mise à jour de l'issue")
+}
+
+# Commentaire des problèmes nouveaux, tronqué sous la limite de GitHub
+# (65 536 caractères) comme la description.
+collect_report_new_text <- function(new, problems, at, max_chars = 60000) {
+  problem_keys <- vapply(problems, function(p) p$key, "")
+  lines <- vapply(new, function(k) {
+    if (k == "unpublished") return(paste0("- **Base non publiée** : voir le ", at, "."))
+    p <- problems[[match(k, problem_keys)]]
+    paste0("- **", collect_report_titles[[p$section]], "** : ", sub("^- ", "", collect_report_line(p)))
+  }, "", USE.NAMES = FALSE)
+  keep <- sum(cumsum(nchar(lines) + 1L) <= max_chars)
+  if (keep < length(lines)) {
+    lines <- c(
+      lines[seq_len(keep)],
+      sprintf("- … et %d autres, voir la description de l'issue et la page du passage.", length(lines) - keep)
+    )
   }
-  if (length(new)) comment(issue$number, new_text())
-  invisible(NULL)
+  paste0(
+    "Nouveaux problèmes au ", at, " :\n\n", paste(lines, collapse = "\n"),
+    "\n\nLe rapport complet est dans la description de cette issue."
+  )
 }
 
 # --- Rapport -------------------------------------------------------------------

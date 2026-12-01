@@ -6,13 +6,15 @@ repo <- "ofceweb/contentdb"
 run_url <- function(n = 1) paste0("https://github.com/ofceweb/contentdb/actions/runs/", n)
 
 # Faux GitHub en mémoire : issues, commentaires et étiquettes du dépôt.
-# `gh$down` à TRUE : chaque appel répond 503.
+# `gh$down` à TRUE : chaque appel répond 503 ; `gh$comments_down` : seuls les
+# commentaires répondent 503.
 local_github <- function(env = parent.frame()) {
   gh <- new.env()
   gh$issues <- list()
   gh$comments <- list()
   gh$labels <- character()
   gh$down <- FALSE
+  gh$comments_down <- FALSE
   gh$calls <- 0L
   issue_out <- function(i) i[c("number", "state", "title", "body", "labels")]
   local_mocked_bindings(
@@ -48,6 +50,7 @@ local_github <- function(env = parent.frame()) {
           return(list(status = 200L, body = issue_out(gh$issues[[n]])))
         }
         if (method == "POST" && m[3] == "/comments") {
+          if (gh$comments_down) return(list(status = 503L, body = NULL))
           gh$comments[[n]] <- c(gh$comments[[n]], body$body)
           return(list(status = 201L, body = list(id = 1L)))
         }
@@ -416,6 +419,130 @@ test_that("CA7 : GitHub en panne fait sortir en 1 en disant que la base n'est pa
   ))
   expect_equal(exit$status, 1L)
   expect_match(paste(msgs, collapse = "\n"), "base n'est pas en cause", fixed = TRUE)
+})
+
+test_that("cas limite : un commentaire en échec est renvoyé au passage suivant", {
+  gh <- local_github()
+  exit <- local_report_env()
+  root <- journal_two()
+  gh$comments_down <- TRUE
+  run_report(write_report(root), n = 1)
+  expect_equal(exit$status, 1L)
+  expect_length(gh$comments[[1]], 0L)
+
+  exit$status <- NULL
+  gh$comments_down <- FALSE
+  run_report(write_report(root), n = 2)
+  expect_null(exit$status)
+  com <- gh$comments[[1]]
+  expect_length(com, 1L)
+  expect_match(com[1], "Jeanne Inconnue", fixed = TRUE)
+  expect_match(com[1], "ofce-wp-2026-6-fr", fixed = TRUE)
+  expect_match(the_issue(gh)$body, "Jeanne Inconnue", fixed = TRUE)
+
+  # Une fois l'état écrit, rien n'est plus nouveau.
+  run_report(write_report(root), n = 3)
+  expect_length(gh$comments[[1]], 1L)
+})
+
+test_that("cas limite : un commentaire en échec avant une mise à jour est renvoyé", {
+  gh <- local_github()
+  exit <- local_report_env()
+  root <- journal_two()
+  run_report(write_report(root), n = 1)
+  body <- the_issue(gh)$body
+
+  writeLines(as_json(declaration("ofce-wp-2026-13-fr")), file.path(root, "registry", "2026", "ofce-wp-2026-13-fr.json"))
+  gh$comments_down <- TRUE
+  run_report(write_report(root), n = 2)
+  expect_equal(exit$status, 1L)
+  expect_equal(the_issue(gh)$body, body)
+
+  gh$comments_down <- FALSE
+  run_report(write_report(root), n = 3)
+  com <- gh$comments[[1]]
+  expect_length(com, 2L)
+  expect_match(com[2], "ofce-wp-2026-13-fr", fixed = TRUE)
+})
+
+test_that("cas limite : un commentaire trop long est tronqué", {
+  new <- paste0("manifest_unreachable|ofce-wp-2026-", 1:600, "-fr|f")
+  problems <- lapply(seq_along(new), function(i) list(
+    key = new[i], section = "manifestes", type = "manifest_unreachable",
+    id = paste0("ofce-wp-2026-", i, "-fr"), file = paste0("registry/2026/ofce-wp-2026-", i, "-fr.json"),
+    detail = paste0(strrep("x", 150), " : Timeout was reached")
+  ))
+  text <- collect_report_new_text(new, problems, "[passage](https://exemple.fr)")
+  expect_lt(nchar(text), 65536)
+  expect_match(text, "et [0-9]+ autres, voir la description de l'issue")
+})
+
+test_that("cas limite : une issue fermée à la main reste fermée tant que le rapport ne change pas", {
+  gh <- local_github()
+  local_report_env()
+  root <- journal_two()
+  run_report(write_report(root), n = 1)
+  gh$issues[[1]]$state <- "closed"
+  body <- the_issue(gh)$body
+
+  # Rapport inchangé : rien.
+  run_report(write_report(root), n = 2)
+  expect_equal(the_issue(gh)$state, "closed")
+  expect_equal(the_issue(gh)$body, body)
+  expect_length(gh$comments[[1]], 1L)
+
+  # Un problème résolu : rouverte et mise à jour, sans commentaire.
+  writeLines(paste0(authors_yml, "- id: jeanne-inconnue\n  name: Jeanne Inconnue\n"), file.path(root, "authors.yml"))
+  run_report(write_report(root), n = 3)
+  expect_equal(the_issue(gh)$state, "open")
+  expect_no_match(the_issue(gh)$body, "Jeanne Inconnue", fixed = TRUE)
+  expect_length(gh$comments[[1]], 1L)
+
+  # Fermée à la main de nouveau, puis un problème nouveau : rouverte et commentée.
+  gh$issues[[1]]$state <- "closed"
+  writeLines(as_json(declaration("ofce-wp-2026-13-fr")), file.path(root, "registry", "2026", "ofce-wp-2026-13-fr.json"))
+  run_report(write_report(root), n = 4)
+  expect_equal(the_issue(gh)$state, "open")
+  com <- gh$comments[[1]]
+  expect_length(com, 2L)
+  expect_match(com[2], "ofce-wp-2026-13-fr", fixed = TRUE)
+  expect_no_match(com[2], "ofce-wp-2026-6-fr", fixed = TRUE)
+})
+
+test_that("cas limite : issue fermée à la main, collecte sans rapport : seule la base non publiée est nouvelle", {
+  gh <- local_github()
+  exit <- local_report_env()
+  root <- journal_two()
+  run_report(write_report(root), n = 1)
+  gh$issues[[1]]$state <- "closed"
+
+  run_report(file.path(root, "absent.json"), published = FALSE, n = 2)
+  expect_null(exit$status)
+  expect_equal(the_issue(gh)$state, "open")
+  com <- gh$comments[[1]]
+  expect_length(com, 2L)
+  expect_match(com[2], "Base non publiée", fixed = TRUE)
+  expect_no_match(com[2], "Jeanne Inconnue", fixed = TRUE)
+})
+
+test_that("cas limite : issue fermée à la main dont les problèmes ont disparu reste fermée, sans commentaire", {
+  gh <- local_github()
+  local_report_env()
+  root <- local_journal(list(declaration("ofce-wp-2026-6-fr")))
+  local_site(list())
+  run_report(write_report(root), n = 1)
+  gh$issues[[1]]$state <- "closed"
+
+  local_site(list("https://www.ofce.fr/test/ofce-wp-2026-6-fr/v0/manifest.json" = manifest(categories = list("Emploi"))))
+  run_report(write_report(root), n = 2)
+  expect_equal(the_issue(gh)$state, "closed")
+  expect_length(gh$comments[[1]], 1L)
+
+  # Un problème qui revient ensuite est nouveau.
+  local_site(list())
+  run_report(write_report(root), n = 3)
+  expect_equal(the_issue(gh)$state, "open")
+  expect_length(gh$comments[[1]], 2L)
 })
 
 test_that("CA7 : le rapport ne change pas la base écrite", {

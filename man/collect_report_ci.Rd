@@ -66,10 +66,18 @@ pour un auteur non reconnu), pas à son message.
   donne pas de commentaire.
 * Plus aucun problème : un commentaire le dit et l'issue est fermée ; un
   problème qui revient la rouvre.
+* Issue fermée à la main alors qu'il reste des problèmes : elle reste
+  fermée tant que le rapport ne change pas, puis est rouverte et mise à
+  jour, avec un commentaire seulement s'il y a des problèmes nouveaux.
 * Base non publiée (`published = FALSE`) : signalée comme un problème, une
   seule fois tant que l'échec dure ; la description garde le lien du
   dernier passage. Sans fichier `report` (collecte qui n'a pas abouti), les
   problèmes du passage précédent sont repris tels quels.
+
+Le commentaire est envoyé avant que les clés ne soient écrites dans la
+description : s'il échoue, ses problèmes restent nouveaux et le passage
+suivant le renvoie. Il est tronqué, comme la description, sous la limite
+de GitHub.
 
 Une erreur de l'API GitHub termine la session R avec le code de sortie 1 :
 seul le rapport est en cause, la base a été traitée par les étapes

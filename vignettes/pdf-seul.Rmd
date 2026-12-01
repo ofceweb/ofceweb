@@ -202,9 +202,12 @@ system.file("schema", "exemples", "valides", "rapport-pdf.json",
             package = "ofceweb")
 ```
 
-Écrit depuis R, un manifeste passe par `jsonlite::write_json()` avec
-`auto_unbox = TRUE`, et ses listes (`authors`, `categories`…) s'écrivent
-avec `list()`, pour rester des tableaux JSON même avec un seul élément.
+Écrit depuis R, un manifeste passe par
+`jsonlite::write_json(manifeste, fichier, auto_unbox = TRUE, null = "null")`,
+et ses listes (`authors`, `categories`…) s'écrivent avec `list()`, pour
+rester des tableaux JSON même avec un seul élément. Sans
+`null = "null"`, un champ `NULL` (par exemple `translation_id`) s'écrit
+`{}` au lieu de `null`, ce qui rend le manifeste invalide.
 
 ## Valider
 

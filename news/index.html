@@ -45,6 +45,15 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="ofceweb-development-version">ofceweb (development version)<a class="anchor" aria-label="anchor" href="#ofceweb-development-version"></a></h2>
 <div class="section level3">
+<h3 id="référentiel-des-auteurs-development-version">Référentiel des auteurs<a class="anchor" aria-label="anchor" href="#r%C3%A9f%C3%A9rentiel-des-auteurs-development-version"></a></h3>
+<ul><li>Nouveau schéma JSON Schema (draft-07) du référentiel des auteurs, <code>inst/schema/authors-1.0.json</code> : le fichier <code>authors.yml</code> de <code>ofceweb/contentdb</code>, une liste de fiches <code>id</code> (format <code>prenom-nom</code>), <code>name</code>, <code>aliases</code> et <code>orcid</code> facultatifs, aucun champ inconnu.</li>
+<li>Nouvelle fonction <code><a href="../reference/check_authors.html">check_authors()</a></code> : contrôle le référentiel (schéma, <code>id</code> unique, nom ou alias qui ne désigne qu’une fiche une fois normalisé, aucun <code>id</code> supprimé ou renommé par rapport à la version précédente) et rend toutes les erreurs en français. <code><a href="../reference/check_authors_ci.html">check_authors_ci()</a></code> est le point d’entrée de la CI de <code>contentdb</code>.</li>
+<li>Exemples valides et invalides dans <code>inst/schema/exemples-authors/</code>, avec les erreurs attendues dans <code>invalides.yml</code>.</li>
+<li>
+<code><a href="../reference/collect_contents.html">collect_contents()</a></code> remplit <code>author_ids</code> : chaque nom de <code>authors</code> est rapproché d’une fiche par son <code>name</code> ou ses <code>aliases</code>, casse, accents et ponctuation ignorés. Un nom non reconnu donne <code>null</code> et une anomalie <code>author_unknown</code>. Un référentiel absent ou invalide n’arrête pas la collecte : les <code>author_ids</code> d’un contenu aux auteurs inchangés sont repris de la base précédente, et une seule anomalie <code>authors_invalid</code> est signalée. Nouvel argument <code>authors</code>, le chemin du référentiel.</li>
+<li>L’article « Valider un manifeste » décrit le référentiel des auteurs.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="publications-en-pdf-seul-development-version">Publications en PDF seul<a class="anchor" aria-label="anchor" href="#publications-en-pdf-seul-development-version"></a></h3>
 <ul><li>Nouvel article « Décrire une publication en PDF seul » (<code><a href="../articles/pdf-seul.html">vignette("pdf-seul")</a></code>) : adresse et identifiant du manifeste d’une étude et rapport ou d’une archive PDF, champs à remplir, validation et déclaration dans <code>contentdb</code>, cas particuliers. Il remplace l’outil de saisie prévu au départ.</li>
 <li>Nouveaux exemples valides : le manifeste d’une étude publiée en PDF seul (<code>exemples/valides/rapport-pdf.json</code>) et sa déclaration (<code>exemples-declaration/valides/rapport-pdf.json</code>).</li>

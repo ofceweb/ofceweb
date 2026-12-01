@@ -267,7 +267,7 @@ dans l’ordre du schéma ; les champs historiques ou inconnus (`wp`,
 
 | Champ | Contenu |
 |----|----|
-| `author_ids` | une liste de `null`, de la longueur de `authors` : le rapprochement avec le référentiel des auteurs n’est pas encore fait |
+| `author_ids` | de même longueur et dans le même ordre que `authors` : l’`id` de la fiche du référentiel des auteurs qui porte ce nom, ou `null` si le nom n’est pas reconnu (voir « Le référentiel des auteurs ») |
 | `children` | les `id` des contenus dont le `parent` désigne celui-ci, triés par `date_published` puis par `id` ; `[]` si aucun |
 | `status` | `published` ou `retired`, celui de la déclaration (celle d’`ofce-blog` pour un post du blog) |
 | `manifest_url` | l’adresse du manifeste qui a produit l’enregistrement |
@@ -294,6 +294,55 @@ reprend son seul enregistrement, et le reste du blog vient du manifeste
 du blog. Une entrée téléchargée passe toujours avant une entrée reprise,
 et un manifeste téléchargé remplace tout ce qui venait de lui.
 
+### Le référentiel des auteurs
+
+Les noms de `authors` sont saisis librement dans les manifestes. La
+collecte les rapproche du référentiel des auteurs, le fichier
+`authors.yml` de `contentdb` : une fiche par auteur, personne, signature
+collective ou pseudonyme.
+
+``` yaml
+- id: herve-peleraux
+  name: Hervé Péléraux
+  aliases: [Hervé Péléreaux]
+- id: xavier-timbeau
+  name: Xavier Timbeau
+  orcid: "0000-0002-6198-5953"
+```
+
+- `id` : obligatoire, au format `prenom-nom` (minuscules sans accents,
+  lettres et chiffres, tirets), suffixé `-2` pour un homonyme. Il ne
+  change jamais : la base d’équipe et les pages d’auteur le reprennent.
+- `name` : obligatoire, le nom d’affichage actuel. Après un changement
+  de nom, l’ancien passe dans `aliases`.
+- `aliases` : facultatif, les autres graphies rencontrées.
+- `orcid` : facultatif.
+
+Un nom est reconnu quand il est égal au `name` ou à un alias d’une
+fiche, une fois les deux normalisés : casse, accents et ponctuation
+ignorés, espaces en trop supprimés. « Guillaume Allégre » ou « GUILLAUME
+ALLEGRE » sont reconnus par la fiche « Guillaume Allègre » sans alias ;
+« Hervé Péléreaux » demande un alias. Il n’y a pas de rapprochement
+approché. Le rapprochement est refait à chaque collecte, sur toute la
+base : ajouter un alias suffit, sans toucher au manifeste.
+
+[`check_authors()`](https://ofceweb.github.io/ofceweb/reference/check_authors.md)
+contrôle le référentiel : le schéma `authors-1.0.json`, publié à
+<https://raw.githubusercontent.com/ofceweb/ofceweb/main/inst/schema/authors-1.0.json>,
+un `id` par fiche, un nom ou un alias qui ne désigne qu’une fiche une
+fois normalisé et, si on lui passe la version précédente, aucun `id`
+supprimé ou renommé. La CI de `contentdb` le lance à chaque modification
+de `authors.yml` :
+
+``` r
+
+check_authors("authors.yml")
+```
+
+Si le référentiel est absent ou invalide au moment de la collecte, elle
+continue : un enregistrement dont les auteurs n’ont pas changé reprend
+ses `author_ids` de la base précédente, les autres reçoivent des `null`.
+
 ### Lire les anomalies
 
 `res$anomalies` est un tableau à une ligne par anomalie : `type`, `id`
@@ -309,6 +358,8 @@ français.
 | `duplicate_id` | entrée d’un manifeste collectif écartée : son `id` est déjà pris par un contenu déclaré ou par une entrée précédente |
 | `parent_unresolved` | `parent` qui ne désigne aucun contenu de la base ; l’enregistrement est gardé |
 | `previous_invalid` | base précédente illisible : la collecte s’est faite sans elle |
+| `author_unknown` | nom d’auteur absent du référentiel : une anomalie par nom et par contenu ; ajouter le nom en alias d’une fiche, ou créer sa fiche |
+| `authors_invalid` | référentiel des auteurs absent ou invalide : une seule anomalie, qui reprend ses erreurs ; aucune anomalie `author_unknown` dans ce cas |
 
 Le message des trois types qui portent sur un manifeste dit si
 l’enregistrement précédent a été repris.

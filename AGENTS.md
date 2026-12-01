@@ -422,6 +422,42 @@
   `wait_workflow_run()` then picks the oldest `workflow_dispatch` run of
   that workflow created since `dispatched_at` minus 60 s.
 
+## Authors reference (`check_authors()`)
+
+- The authors reference is `authors.yml` in `ofceweb/contentdb`: a YAML
+  list of records `id` (`prenom-nom`, immutable), `name`, optional
+  `aliases` and `orcid`, defined by `inst/schema/authors-1.0.json`
+  (draft-07, same `$id` convention as the manifest schema). Person data
+  (email, status, department, photo) lives in the institute’s team base,
+  which reuses the same `id`: do not add those fields here.
+- [`check_authors()`](https://ofceweb.github.io/ofceweb/reference/check_authors.md)
+  (`R/check_authors.R`) reads the YAML with a `seq` handler that keeps
+  every sequence a list (`aliases: [x]` must stay a JSON array),
+  validates it with ajv, translates errors with
+  `manifest_translate_one()` (paths `/k/field` are mapped to record k +
+  1; a new pattern message goes into `manifest_pattern_message()`), then
+  checks what the schema cannot: duplicate `id`, a normalized
+  `name`/alias pointing to two records, a name with no letter or digit,
+  and every `id` of `previous` still present (a rename counts as a
+  deletion). Missing, empty or unreadable file: one error, never an R
+  error.
+- `author_key()` is the only normalization
+  (`stringi::stri_trans_general(x, "Latin-ASCII")`, lowercase,
+  punctuation → space, `str_squish()`): never
+  `iconv(..., "ASCII//TRANSLIT")`, which depends on the platform. No
+  fuzzy matching.
+- [`check_authors_ci()`](https://ofceweb.github.io/ofceweb/reference/check_authors_ci.md)
+  is the only entry point of `contentdb`’s
+  `.github/workflows/check-authors.yml`, which writes the previous
+  version (`git show <before>:authors.yml`) to `authors-before.yml`.
+  Changing its signature breaks that workflow.
+- `inst/schema/exemples-authors/invalides.yml` is the only list of
+  invalid reference cases; `tests/testthat/test-check_authors.R` loops
+  over it.
+- A change to the reference schema must be mirrored in the examples, in
+  the `contentdb` README, in `vignettes/manifestes.Rmd` and in `webdocs`
+  (`architecture-base-contenus.qmd` §3.3, `modele-donnees-v1.qmd`).
+
 ## Content collection (`collect_contents()`)
 
 - [`collect_contents()`](https://ofceweb.github.io/ofceweb/reference/collect_contents.md)
@@ -471,14 +507,29 @@
   [`write_contents()`](https://ofceweb.github.io/ofceweb/reference/write_contents.md)
   writes them as JSON arrays even with one element. Sorts use
   `method = "radix"` (locale-independent) for a reproducible base.
+- **Author matching** (step 6, after the hierarchy, on the whole base
+  including reused records): `authors` (default `{root}/authors.yml`) is
+  checked by
+  [`check_authors()`](https://ofceweb.github.io/ofceweb/reference/check_authors.md).
+  Valid: each name maps through `authors_index()` (`author_key()` of
+  every `name` and alias → `id`), else `NULL` plus one `author_unknown`
+  anomaly per name and record, in record `id` order. Absent or invalid:
+  the run goes on and still publishes; a record whose `authors` is
+  [`identical()`](https://rdrr.io/r/base/identical.html) to the previous
+  record’s reuses its `author_ids`, others get `NULL`s; one single
+  `authors_invalid` anomaly (`id` `NA`, `file` `"authors.yml"`), no
+  `author_unknown`.
 - Anomaly `type` codes (`declaration_invalid`, `manifest_unreachable`,
   `manifest_invalid`, `id_mismatch`, `duplicate_id`,
-  `parent_unresolved`, `previous_invalid`) are a contract with the
-  collection report: renaming one breaks it.
+  `parent_unresolved`, `previous_invalid`, `author_unknown`,
+  `authors_invalid`) are a contract with the collection report: renaming
+  one breaks it.
 - Tests mock `manifest_read_url()` and `collect_now()` with
   `local_mocked_bindings()`: no network call. The shared
   journal/manifest fixtures live in
-  `tests/testthat/helper-collect_contents.R`.
+  `tests/testthat/helper-collect_contents.R`; `local_journal()` writes a
+  one-author `authors.yml` by default (`authors = NULL` for none), so a
+  test without it would see an `authors_invalid` anomaly.
 - [`collect_contents_ci()`](https://ofceweb.github.io/ofceweb/reference/collect_contents_ci.md)
   is the only entry point of `contentdb`’s
   `.github/workflows/collect.yml` (which then uploads the file to the

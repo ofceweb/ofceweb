@@ -375,9 +375,10 @@ historiques ou inconnus (<code>wp</code>, <code>stage</code>,
 <tbody>
 <tr class="odd">
 <td><code>author_ids</code></td>
-<td>une liste de <code>null</code>, de la longueur de
-<code>authors</code> : le rapprochement avec le référentiel des auteurs
-n’est pas encore fait</td>
+<td>de même longueur et dans le même ordre que <code>authors</code> :
+l’<code>id</code> de la fiche du référentiel des auteurs qui porte ce
+nom, ou <code>null</code> si le nom n’est pas reconnu (voir « Le
+référentiel des auteurs »)</td>
 </tr>
 <tr class="even">
 <td><code>children</code></td>
@@ -423,6 +424,56 @@ d’une autre : un post du blog déclaré à part dont le manifeste échoue
 reprend son seul enregistrement, et le reste du blog vient du manifeste
 du blog. Une entrée téléchargée passe toujours avant une entrée reprise,
 et un manifeste téléchargé remplace tout ce qui venait de lui.</p>
+</div>
+<div class="section level3">
+<h3 id="le-référentiel-des-auteurs">Le référentiel des auteurs<a class="anchor" aria-label="anchor" href="#le-r%C3%A9f%C3%A9rentiel-des-auteurs"></a>
+</h3>
+<p>Les noms de <code>authors</code> sont saisis librement dans les
+manifestes. La collecte les rapproche du référentiel des auteurs, le
+fichier <code>authors.yml</code> de <code>contentdb</code> : une fiche
+par auteur, personne, signature collective ou pseudonyme.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="kw">-</span><span class="at"> </span><span class="fu">id</span><span class="kw">:</span><span class="at"> herve-peleraux</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="at">  </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Hervé Péléraux</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="at">  </span><span class="fu">aliases</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">Hervé Péléreaux</span><span class="kw">]</span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="kw">-</span><span class="at"> </span><span class="fu">id</span><span class="kw">:</span><span class="at"> xavier-timbeau</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="at">  </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Xavier Timbeau</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="at">  </span><span class="fu">orcid</span><span class="kw">:</span><span class="at"> </span><span class="st">"0000-0002-6198-5953"</span></span></code></pre></div>
+<ul>
+<li>
+<code>id</code> : obligatoire, au format <code>prenom-nom</code>
+(minuscules sans accents, lettres et chiffres, tirets), suffixé
+<code>-2</code> pour un homonyme. Il ne change jamais : la base d’équipe
+et les pages d’auteur le reprennent.</li>
+<li>
+<code>name</code> : obligatoire, le nom d’affichage actuel. Après un
+changement de nom, l’ancien passe dans <code>aliases</code>.</li>
+<li>
+<code>aliases</code> : facultatif, les autres graphies
+rencontrées.</li>
+<li>
+<code>orcid</code> : facultatif.</li>
+</ul>
+<p>Un nom est reconnu quand il est égal au <code>name</code> ou à un
+alias d’une fiche, une fois les deux normalisés : casse, accents et
+ponctuation ignorés, espaces en trop supprimés. « Guillaume Allégre » ou
+« GUILLAUME ALLEGRE » sont reconnus par la fiche « Guillaume Allègre »
+sans alias ; « Hervé Péléreaux » demande un alias. Il n’y a pas de
+rapprochement approché. Le rapprochement est refait à chaque collecte,
+sur toute la base : ajouter un alias suffit, sans toucher au
+manifeste.</p>
+<p><code><a href="../reference/check_authors.html">check_authors()</a></code> contrôle le référentiel : le schéma
+<code>authors-1.0.json</code>, publié à <a href="https://raw.githubusercontent.com/ofceweb/ofceweb/main/inst/schema/authors-1.0.json" class="external-link uri">https://raw.githubusercontent.com/ofceweb/ofceweb/main/inst/schema/authors-1.0.json</a>,
+un <code>id</code> par fiche, un nom ou un alias qui ne désigne qu’une
+fiche une fois normalisé et, si on lui passe la version précédente,
+aucun <code>id</code> supprimé ou renommé. La CI de
+<code>contentdb</code> le lance à chaque modification de
+<code>authors.yml</code> :</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/check_authors.html">check_authors</a></span><span class="op">(</span><span class="st">"authors.yml"</span><span class="op">)</span></span></code></pre></div>
+<p>Si le référentiel est absent ou invalide au moment de la collecte,
+elle continue : un enregistrement dont les auteurs n’ont pas changé
+reprend ses <code>author_ids</code> de la base précédente, les autres
+reçoivent des <code>null</code>.</p>
 </div>
 <div class="section level3">
 <h3 id="lire-les-anomalies">Lire les anomalies<a class="anchor" aria-label="anchor" href="#lire-les-anomalies"></a>
@@ -471,6 +522,17 @@ l’enregistrement est gardé</td>
 <tr class="odd">
 <td><code>previous_invalid</code></td>
 <td>base précédente illisible : la collecte s’est faite sans elle</td>
+</tr>
+<tr class="even">
+<td><code>author_unknown</code></td>
+<td>nom d’auteur absent du référentiel : une anomalie par nom et par
+contenu ; ajouter le nom en alias d’une fiche, ou créer sa fiche</td>
+</tr>
+<tr class="odd">
+<td><code>authors_invalid</code></td>
+<td>référentiel des auteurs absent ou invalide : une seule anomalie, qui
+reprend ses erreurs ; aucune anomalie <code>author_unknown</code> dans
+ce cas</td>
 </tr>
 </tbody>
 </table>

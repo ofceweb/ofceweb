@@ -144,6 +144,7 @@ reference:
     - update_navbar
     - update_quarto_ife
     - check_fonts
+    - check_packages
     - download_gh_dir
     - download_gh_file
     - site2branch

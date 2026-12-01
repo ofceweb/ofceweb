@@ -31,6 +31,7 @@ FTP). Ceci est appelé automatiquement par [site2branch()] sauf si
     <li><a class="dropdown-item" href="../articles/previsions.html">Faire une prévision</a></li>
     <li><a class="dropdown-item" href="../articles/flash-render.html">Stager un document en un clic (flash)</a></li>
     <li><a class="dropdown-item" href="../articles/manifestes.html">Valider un manifeste</a></li>
+    <li><a class="dropdown-item" href="../articles/pdf-seul.html">Décrire une publication en PDF seul</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -97,7 +98,11 @@ vide (pas d'entrée).</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>Renvoie invisiblement `NULL`. Appelée pour ses effets de bord.</p>
+    <p>Renvoie invisiblement une référence au run déclenché, une liste de
+  classe `ofceweb_workflow_run` : `id` (identifiant du run, `NULL` quand
+  GitHub ne le renvoie pas), `owner`, `repo`, `workflow` et `dispatched_at`
+  (heure du déclenchement). [deploy_wp()] et [deploy_pb()] s'en servent pour
+  attendre la fin du déploiement FTP avant de déclarer le contenu.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

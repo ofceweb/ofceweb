@@ -46,7 +46,10 @@ inconnue. Le champ \`institut\` (logos Typst) n'est pas lu. \* \`type =
 \`categories\`, \`keywords\`, \`jel\` : listes lues dans
 \`\_quarto.yml\`, sinon dans le frontmatter de \`index.qmd\`, sinon
 \`\[\]\` ; codes JEL en majuscules. \* \`date_published\` (clé YAML
-\`date\`) et \`date_modified\`. \* \`pdf\` : URL absolue
+\`date\`) et \`date_modified\`. \* \`url\` : pour un WP publié, URL
+\*\*stable\*\* \`https://www.ofce.fr/wp/annee/wp/\`, sans segment de
+version (une redirection y mène à la dernière version) ; en staging, URL
+versionnée \`staging.ofce.fr/repo/version/\`. \* \`pdf\` : URL absolue
 (\`https://www.ofce.fr/pdf-path\`) ou \`NULL\` tant que \`pdf-path\` est
 inconnu.
 
@@ -64,8 +67,10 @@ existant.
 
 Inclut aussi un champ \`pdf-path\` : le chemin du fichier
 \`output-file\` du format \`wp-pdf\`/\`wp-typst\` actif, relatif à la
-racine \`www.ofce.fr\` (ex. \`"wp/2026/5/OFCEWP2026-5.pdf"\`). Calculé
-dès que \`wp\`/\`annee\` sont connus, indépendamment de
+racine \`www.ofce.fr\` (ex. \`"wp/2026/5/v1/OFCEWP2026-5.pdf"\`, ou sans
+\`v1/\` pour un WP non versionné) : le répertoire est
+\`website.site-path\`, donc il porte la version quand il y en a une.
+Calculé dès que \`wp\`/\`annee\` sont connus, indépendamment de
 \`stage\`/\`url\` : c'est l'emplacement de publication final, pas
 nécessairement celui où le fichier est déployé au moment de l'appel.
 \`NULL\` si \`wp\`/\`annee\` ou le fichier PDF/Typst ne sont pas encore

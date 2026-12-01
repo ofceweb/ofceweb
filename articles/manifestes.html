@@ -47,6 +47,7 @@
     <li><a class="dropdown-item" href="../articles/previsions.html">Faire une prévision</a></li>
     <li><a class="dropdown-item" href="../articles/flash-render.html">Stager un document en un clic (flash)</a></li>
     <li><a class="dropdown-item" href="../articles/manifestes.html">Valider un manifeste</a></li>
+    <li><a class="dropdown-item" href="../articles/pdf-seul.html">Décrire une publication en PDF seul</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -85,8 +86,9 @@ blog, prévision…) est décrit par un fichier <code>manifest.json</code>,
 écrit par son dépôt source. La base des contenus est construite à partir
 de ces manifestes. <code><a href="../reference/wp_manifest.html">wp_manifest()</a></code> et
 <code><a href="../reference/pb_manifest.html">pb_manifest()</a></code> les produisent pour les documents de travail
-et les policy briefs ; d’autres producteurs (le blog, l’outil de saisie
-des PDF, la migration de l’existant) écrivent le même format.</p>
+et les policy briefs ; d’autres producteurs (le blog, la migration de
+l’existant) écrivent le même format, et une publication en PDF seul se
+décrit à la main (voir <code><a href="../articles/pdf-seul.html">vignette("pdf-seul")</a></code>).</p>
 <p>Le format v1 est fixé par un schéma <a href="https://json-schema.org/" class="external-link">JSON Schema</a> (draft-07), qui fait foi
 pour la liste des champs, leur caractère obligatoire et leurs valeurs
 admises. Chaque champ y porte une description. L’explication du modèle
@@ -287,8 +289,9 @@ sont ceux de l’outil, en anglais.</p>
 <ul>
 <li>
 <code>valides/</code> : un manifeste minimal, un manifeste complet,
-un manifeste de PDF, le manifeste réel d’un document de travail en ligne
-et le manifeste collectif d’un blog ;</li>
+un manifeste de PDF, le manifeste réel d’un document de travail en
+ligne, celui d’une étude publiée en PDF seul et le manifeste collectif
+d’un blog ;</li>
 <li>
 <code>invalides/</code> : un fichier par règle ;</li>
 <li>
@@ -306,6 +309,15 @@ donne l’adresse du manifeste, celle du PDF, la date, l’auteur et l’état
 de la dernière déclaration (<code>published</code> ou
 <code>retired</code>). Le README de <code>contentdb</code> explique
 comment déclarer, retirer ou republier un contenu.</p>
+<p>Un document de travail ou un policy brief se déclare de lui-même
+quand on le déploie en production avec <code><a href="../reference/deploy.html">deploy()</a></code> ou
+<code><a href="../reference/publish.html">publish()</a></code> : une fois le déploiement FTP terminé et le
+manifeste publié validé, la déclaration est committée dans
+<code>contentdb</code> au nom de la personne qui déploie. Si elle ne
+peut pas se faire, par exemple faute de droit d’écriture sur
+<code>contentdb</code>, le déploiement reste fait et un avertissement
+affiche le fichier qu’un admin n’a plus qu’à committer ; redéployer
+rattrape aussi la déclaration.</p>
 <p>Le format d’une déclaration est fixé par le schéma
 <code>declaration-1.0.json</code>, livré avec le package et publié à <a href="https://raw.githubusercontent.com/ofceweb/ofceweb/main/inst/schema/declaration-1.0.json" class="external-link uri">https://raw.githubusercontent.com/ofceweb/ofceweb/main/inst/schema/declaration-1.0.json</a>.
 <code><a href="../reference/check_registry.html">check_registry()</a></code> contrôle tout le journal : le schéma de
@@ -464,6 +476,20 @@ l’enregistrement est gardé</td>
 </table>
 <p>Le message des trois types qui portent sur un manifeste dit si
 l’enregistrement précédent a été repris.</p>
+</div>
+<div class="section level3">
+<h3 id="en-production">En production<a class="anchor" aria-label="anchor" href="#en-production"></a>
+</h3>
+<p>La base publiée est collectée par le workflow de collecte de
+<code>contentdb</code>, qui appelle <code><a href="../reference/collect_contents_ci.html">collect_contents_ci()</a></code>.
+Cette fonction télécharge la base en ligne et s’en sert comme base
+précédente, puis écrit la nouvelle base, que le workflow envoie sur le
+FTP. Quand la base en ligne n’existe pas encore, la collecte se fait
+sans base précédente. Quand elle ne répond pas ou est illisible, rien
+n’est écrit et la base en ligne reste inchangée : sans elle, un
+manifeste qui ne répond pas au même moment ferait disparaître son
+contenu de la base publiée. Le README de <code>contentdb</code> dit
+quand la collecte se lance et comment la débloquer.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

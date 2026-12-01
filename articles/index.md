@@ -8,6 +8,8 @@
   flash)](https://ofceweb.github.io/ofceweb/articles/flash-render.md):
 - [Valider un
   manifeste](https://ofceweb.github.io/ofceweb/articles/manifestes.md):
+- [Décrire une publication en PDF
+  seul](https://ofceweb.github.io/ofceweb/articles/pdf-seul.md):
 - [Policy briefs
   (PB)](https://ofceweb.github.io/ofceweb/articles/policy-briefs.md):
 - [Pré-requis : PAT GitHub, gh CLI, variables

@@ -129,6 +129,8 @@ puis collecte de la base des contenus.
   : Point d'entrée de la CI de \`contentdb\`
 - [`collect_contents()`](https://ofceweb.github.io/ofceweb/reference/collect_contents.md)
   : Collecte la base des contenus depuis le journal des déclarations
+- [`collect_contents_ci()`](https://ofceweb.github.io/ofceweb/reference/collect_contents_ci.md)
+  : Point d'entrée de la CI de collecte de \`contentdb\`
 - [`write_contents()`](https://ofceweb.github.io/ofceweb/reference/write_contents.md)
   : Écrit la base des contenus dans \`contents.json\`
 
@@ -146,6 +148,9 @@ Fonctions de bas niveau partagées entre les différents types de dépôts.
 - [`check_fonts()`](https://ofceweb.github.io/ofceweb/reference/check_fonts.md)
   : Vérifie (et installe) les polices Google utilisées par les thèmes
   OFCE
+- [`check_packages()`](https://ofceweb.github.io/ofceweb/reference/check_packages.md)
+  : Vérifie (et propose d'installer) les packages R utilisés par un
+  dépôt
 - [`download_gh_dir()`](https://ofceweb.github.io/ofceweb/reference/download_gh_dir.md)
   : Download a directory from a GitHub repository
 - [`download_gh_file()`](https://ofceweb.github.io/ofceweb/reference/download_gh_file.md)

@@ -5,6 +5,7 @@
 <url><loc>https://ofceweb.github.io/ofceweb/articles/flash-render.html</loc></url>
 <url><loc>https://ofceweb.github.io/ofceweb/articles/index.html</loc></url>
 <url><loc>https://ofceweb.github.io/ofceweb/articles/manifestes.html</loc></url>
+<url><loc>https://ofceweb.github.io/ofceweb/articles/pdf-seul.html</loc></url>
 <url><loc>https://ofceweb.github.io/ofceweb/articles/policy-briefs.html</loc></url>
 <url><loc>https://ofceweb.github.io/ofceweb/articles/prerequisites.html</loc></url>
 <url><loc>https://ofceweb.github.io/ofceweb/articles/previsions.html</loc></url>
@@ -26,6 +27,7 @@
 <url><loc>https://ofceweb.github.io/ofceweb/reference/check_blog.html</loc></url>
 <url><loc>https://ofceweb.github.io/ofceweb/reference/check_fonts.html</loc></url>
 <url><loc>https://ofceweb.github.io/ofceweb/reference/check_ofce_version.html</loc></url>
+<url><loc>https://ofceweb.github.io/ofceweb/reference/check_packages.html</loc></url>
 <url><loc>https://ofceweb.github.io/ofceweb/reference/check_pb.html</loc></url>
 <url><loc>https://ofceweb.github.io/ofceweb/reference/check_prev.html</loc></url>
 <url><loc>https://ofceweb.github.io/ofceweb/reference/check_quarto_version.html</loc></url>
@@ -35,6 +37,7 @@
 <url><loc>https://ofceweb.github.io/ofceweb/reference/check_stray_ofce_extensions.html</loc></url>
 <url><loc>https://ofceweb.github.io/ofceweb/reference/check_wp.html</loc></url>
 <url><loc>https://ofceweb.github.io/ofceweb/reference/collect_contents.html</loc></url>
+<url><loc>https://ofceweb.github.io/ofceweb/reference/collect_contents_ci.html</loc></url>
 <url><loc>https://ofceweb.github.io/ofceweb/reference/complete_pb_yaml.html</loc></url>
 <url><loc>https://ofceweb.github.io/ofceweb/reference/complete_wp.html</loc></url>
 <url><loc>https://ofceweb.github.io/ofceweb/reference/copy_font_files.html</loc></url>

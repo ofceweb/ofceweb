@@ -25,6 +25,7 @@
     <li><a class="dropdown-item" href="../articles/previsions.html">Faire une prévision</a></li>
     <li><a class="dropdown-item" href="../articles/flash-render.html">Stager un document en un clic (flash)</a></li>
     <li><a class="dropdown-item" href="../articles/manifestes.html">Valider un manifeste</a></li>
+    <li><a class="dropdown-item" href="../articles/pdf-seul.html">Décrire une publication en PDF seul</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -43,6 +44,11 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="ofceweb-development-version">ofceweb (development version)<a class="anchor" aria-label="anchor" href="#ofceweb-development-version"></a></h2>
+<div class="section level3">
+<h3 id="publications-en-pdf-seul-development-version">Publications en PDF seul<a class="anchor" aria-label="anchor" href="#publications-en-pdf-seul-development-version"></a></h3>
+<ul><li>Nouvel article « Décrire une publication en PDF seul » (<code><a href="../articles/pdf-seul.html">vignette("pdf-seul")</a></code>) : adresse et identifiant du manifeste d’une étude et rapport ou d’une archive PDF, champs à remplir, validation et déclaration dans <code>contentdb</code>, cas particuliers. Il remplace l’outil de saisie prévu au départ.</li>
+<li>Nouveaux exemples valides : le manifeste d’une étude publiée en PDF seul (<code>exemples/valides/rapport-pdf.json</code>) et sa déclaration (<code>exemples-declaration/valides/rapport-pdf.json</code>).</li>
+</ul></div>
 <div class="section level3">
 <h3 id="extension-quarto-quarto-ife-development-version">Extension Quarto <code>quarto-ife</code>
 <a class="anchor" aria-label="anchor" href="#extension-quarto-quarto-ife-development-version"></a></h3>
@@ -76,9 +82,31 @@
 <li>L’article « Valider un manifeste » explique comment collecter la base et lire les anomalies.</li>
 </ul></div>
 <div class="section level3">
+<h3 id="collecte-en-ci-et-collect_contents_ci-development-version">Collecte en CI et <code>collect_contents_ci()</code>
+<a class="anchor" aria-label="anchor" href="#collecte-en-ci-et-collect_contents_ci-development-version"></a></h3>
+<ul><li>Nouvelle fonction <code><a href="../reference/collect_contents_ci.html">collect_contents_ci()</a></code>, point d’entrée du workflow de collecte de <code>contentdb</code> : elle télécharge la base en ligne, s’en sert comme base précédente, collecte le journal et écrit <code>contents.json</code>. Une base en ligne absente (404) donne une collecte sans base précédente ; une base en ligne injoignable ou illisible arrête la session en échec, sans rien écrire, pour ne jamais publier une base privée de ses reprises.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="déclaration-dans-la-base-au-déploiement-development-version">Déclaration dans la base au déploiement<a class="anchor" aria-label="anchor" href="#d%C3%A9claration-dans-la-base-au-d%C3%A9ploiement-development-version"></a></h3>
+<ul><li>En production, <code><a href="../reference/deploy_wp.html">deploy_wp()</a></code> et <code><a href="../reference/deploy_pb.html">deploy_pb()</a></code> (et donc <code><a href="../reference/deploy.html">deploy()</a></code> et <code><a href="../reference/publish.html">publish()</a></code>) attendent la fin du workflow FTP, puis déclarent le contenu dans le journal de <code>ofceweb/contentdb</code>, au nom de la personne qui déploie : un commit sur <code>registry/{annee}/{id}.json</code> avec l’adresse du manifeste de la version déployée. Une nouvelle version modifie le fichier existant. Rien n’est déclaré si le FTP échoue ou si le manifeste publié est invalide ; un contenu déjà déclaré à la même adresse ne fait aucun commit ; un contenu retiré n’est pas republié. Une déclaration impossible (pas de droit d’écriture sur <code>contentdb</code>, réseau) ne fait pas échouer le déploiement : un avertissement affiche le fichier à committer. L’adresse du document n’est annoncée qu’une fois le déploiement FTP terminé, et pas s’il a échoué.</li>
+<li>
+<code><a href="../reference/trigger_action.html">trigger_action()</a></code> et <code><a href="../reference/site2branch.html">site2branch()</a></code> renvoient désormais la référence du run déclenché (classe <code>ofceweb_workflow_run</code>) au lieu de <code>NULL</code>.</li>
+<li>
+<code><a href="../reference/render_wp.html">render_wp()</a></code> et <code><a href="../reference/render_pb.html">render_pb()</a></code> avec <code>site2branch = TRUE</code> ne déclarent pas un document publié, et le signalent.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="manifeste-du-blog-development-version">Manifeste du blog<a class="anchor" aria-label="anchor" href="#manifeste-du-blog-development-version"></a></h3>
 <ul><li>
 <code><a href="../reference/render_blog.html">render_blog()</a></code> écrit désormais <code>_site/manifest.json</code>, le manifeste collectif du blog (modèle de données v1) : une entrée pour le blog (<code>ofce-blog</code>), puis une entrée par post publié. Billets en <code>type: post</code>, graphiques de la semaine et Écographes en <code>type: gow</code>, Écographes à <code>institution: ife</code>. Chaque entrée est contrôlée au rendu ; une entrée invalide est écartée avec un avertissement. Sans <code>jsonvalidate</code>, le manifeste est écrit sans contrôle. Voir l’article « Valider un manifeste ».</li>
+</ul></div>
+<div class="section level3">
+<h3 id="vignettes-des-posts-du-blog-development-version">Vignettes des posts du blog<a class="anchor" aria-label="anchor" href="#vignettes-des-posts-du-blog-development-version"></a></h3>
+<ul><li>Correction : une image <code>nofig-{label}</code> (chunk sans renvoi croisé ni titre de figure Quarto) est désormais traitée comme <code>fig-{label}</code>. <code>image: nofig-{label}</code> devient <code>nofig-{label}.png</code> (<code>copy_post()</code>, manifeste), et <code><a href="../reference/sync_back_thumbnail.html">sync_back_thumbnail()</a></code> la régénère dans <code>posts/</code> à chaque exécution du post au lieu de la figer à la première copie.</li>
+<li>Correction : <code><a href="../reference/sync_back_thumbnail.html">sync_back_thumbnail()</a></code> ne dépend plus de <code>ofce.savegraph</code> ni du dossier <code>_sav_graph/</code> (jamais alimenté sans cette option, donc aucune vignette n’était reportée). L’image présente dans la copie de rendu prouve qu’elle a été générée : elle est copiée dans <code>posts/</code> si elle y manque, ou si, nommée <code>thumbnail*</code>, <code>fig-*</code> ou <code>nofig-*</code>, son contenu a changé. Les formats <code>.svg</code>, <code>.jpg</code> et <code>.jpeg</code> sont pris en charge comme <code>.png</code>. Le paramètre <code>savegraph_dir</code> est supprimé.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="homepage-development-version">Homepage<a class="anchor" aria-label="anchor" href="#homepage-development-version"></a></h3>
+<ul><li>Correction : <code><a href="../reference/render_home.html">render_home()</a></code> échouait quand le <code>pre-render</code> de <code>_quarto.yml</code> était <code>Rscript -e "ofceweb::update_quarto_ife()"</code> : la commande était lue comme un nom de fichier à sourcer (<code>-e "..."</code>). <code>Rscript -e "expr"</code> est désormais évalué dans la session ; <code>Rscript fichier.R</code> reste sourcé, et toute autre commande passe par le shell.</li>
 </ul></div>
 </div>
     <div class="section level2">

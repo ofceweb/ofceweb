@@ -372,8 +372,55 @@
   invalid declaration cases; `tests/testthat/test-check_registry.R`
   loops over it.
 - A change to the declaration schema must be mirrored in the examples,
-  in the `contentdb` README, and in `webdocs`
-  (`architecture-base-contenus.qmd` §4.2).
+  in the `contentdb` README, in `webdocs`
+  (`architecture-base-contenus.qmd` §4.2), and in
+  `declaration_build()`/`declaration_json()` (`R/declare_content.R`).
+
+## Declaration at deploy time (`declare_after_deploy()`)
+
+- Only the production branches of
+  [`deploy_wp()`](https://ofceweb.github.io/ofceweb/reference/deploy_wp.md)/[`deploy_pb()`](https://ofceweb.github.io/ofceweb/reference/deploy_pb.md)
+  call `declare_after_deploy()` (`R/declare_content.R`), and only with
+  `trigger = TRUE`. Staging, gh-pages,
+  [`render_wp()`](https://ofceweb.github.io/ofceweb/reference/render_wp.md)/[`render_pb()`](https://ofceweb.github.io/ofceweb/reference/render_pb.md)
+  with `site2branch = TRUE` (they print a line pointing to
+  [`deploy()`](https://ofceweb.github.io/ofceweb/reference/deploy.md))
+  and the `render_and_deploy.yml` workflow never declare.
+- Order of the rules: wait for the FTP run (`wait_workflow_run()`, 10 s
+  polling, 15 min max) → nothing if it failed or did not finish; read
+  the published manifest at
+  `https://www.ofce.fr/wp/{site-path}/manifest.json` (PB:
+  `pb_public_url()` + `manifest.json`) and validate it with
+  `manifest_validate_text()` → nothing if invalid or if `jsonvalidate`
+  is missing; then in `contentdb`: `status: retired` → left as is, with
+  a warning; same `manifest_url` and `pdf_url` → no commit; otherwise a
+  `PUT` on the existing file (year folder never changes) or on
+  `registry/{year of date_published}/{id}.json`, one retry after a
+  409/422.
+- [`deploy_wp()`](https://ofceweb.github.io/ofceweb/reference/deploy_wp.md)/[`deploy_pb()`](https://ofceweb.github.io/ofceweb/reference/deploy_pb.md)
+  print the “disponible” URL only after the declaration, once the FTP
+  result is known, and not at all when `declare_after_deploy()` returns
+  `"ftp_failed"`.
+- It never raises an R error and never fails the deploy: any failure
+  goes through `declaration_warn()`, which prints the path and the full
+  JSON to commit (login placeholder `<votre-login-github>` when the
+  GitHub login is unknown).
+- Read manifest fields with `[[ ]]`, never `$`: `manifest$pdf` partially
+  matches `pdf-path` when `pdf` is absent.
+- `contentdb_api()` is the only HTTP call to `api.github.com` (user’s
+  token from `github_token()`, shared with
+  [`trigger_action()`](https://ofceweb.github.io/ofceweb/reference/trigger_action.md));
+  tests mock it, with `wait_workflow_run()`, `manifest_read_url()`,
+  `github_token()` and `declaration_can_validate()`
+  (`tests/testthat/test-declare_content.R`).
+- [`trigger_action()`](https://ofceweb.github.io/ofceweb/reference/trigger_action.md)
+  and
+  [`site2branch()`](https://ofceweb.github.io/ofceweb/reference/site2branch.md)
+  return an `ofceweb_workflow_run` reference (`id`, `owner`, `repo`,
+  `workflow`, `dispatched_at`). `id` comes from `workflow_run_id` in a
+  200 response of the dispatch API, and is `NULL` on a 204;
+  `wait_workflow_run()` then picks the oldest `workflow_dispatch` run of
+  that workflow created since `dispatched_at` minus 60 s.
 
 ## Content collection (`collect_contents()`)
 
@@ -429,7 +476,18 @@
   `parent_unresolved`, `previous_invalid`) are a contract with the
   collection report: renaming one breaks it.
 - Tests mock `manifest_read_url()` and `collect_now()` with
-  `local_mocked_bindings()`: no network call.
+  `local_mocked_bindings()`: no network call. The shared
+  journal/manifest fixtures live in
+  `tests/testthat/helper-collect_contents.R`.
+- [`collect_contents_ci()`](https://ofceweb.github.io/ofceweb/reference/collect_contents_ci.md)
+  is the only entry point of `contentdb`’s
+  `.github/workflows/collect.yml` (which then uploads the file to the
+  FTP): a 404 on the online base means no previous base; any other
+  download error, or a `previous_invalid` anomaly, exits 1 without
+  writing `path`, so the online base is never replaced by a base
+  stripped of its reused records. `collect_fetch_previous()` and
+  `collect_ci_exit()` are mocked in tests. Changing its signature breaks
+  that workflow.
 
 ## Blog manifest (`write_blog_manifest()`)
 

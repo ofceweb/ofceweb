@@ -76,7 +76,11 @@ site2branch(
 
 ## Value
 
-Renvoie invisiblement \`NULL\`. Appelée pour ses effets de bord.
+Renvoie invisiblement la référence au run déclenché, telle que renvoyée
+par \[trigger_action()\] (classe \`ofceweb_workflow_run\`), ou \`NULL\`
+quand aucun workflow n'est déclenché (\`trigger = FALSE\`, pas de
+dossier \`source\`, pas de remote \`origin\`). Appelée pour ses effets
+de bord.
 
 ## Details
 

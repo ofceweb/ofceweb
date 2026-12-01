@@ -69,6 +69,7 @@
     <li><a class="dropdown-item" href="../articles/previsions.html">Faire une prévision</a></li>
     <li><a class="dropdown-item" href="../articles/flash-render.html">Stager un document en un clic (flash)</a></li>
     <li><a class="dropdown-item" href="../articles/manifestes.html">Valider un manifeste</a></li>
+    <li><a class="dropdown-item" href="../articles/pdf-seul.html">Décrire une publication en PDF seul</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -146,7 +147,9 @@ D le workflow GitHub Actions FTP. D `TRUE`.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>Invisible `NULL`.</p>
+    <p>En production ou en staging FTP, invisiblement la valeur de
+  [site2branch()] (référence au run FTP déclenché, ou `NULL`) ; sinon
+  invisiblement `NULL`.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -156,6 +159,17 @@ D le workflow GitHub Actions FTP. D `TRUE`.</p></dd>
 [sync_ftp_dir_var()]), pour rester correcte m si `version`/
 `website.site-path` a 9 modifi9 en dehors de [wp_version_up()]/
 [setup_wp()] depuis le dernier d.</p>
+<p>En production, avec `trigger = TRUE`, `deploy_wp()` attend ensuite la fin
+du workflow FTP (15 minutes au plus) et déclare le WP dans le journal de
+la base des contenus (`ofceweb/contentdb`), au nom de la personne qui
+déploie : un commit sur le fichier du WP dans `registry/`, avec l'adresse
+du manifeste de la version déployée. Rien n'est déclaré si le FTP échoue
+ou si le manifeste publié est invalide ; un WP déjà déclaré avec la même
+adresse ne fait aucun commit ; un WP retiré (`status: retired`) n'est pas
+republié. Si la déclaration est impossible (pas de droit d'écriture sur
+`contentdb`, réseau), le déploiement reste fait et un avertissement
+affiche le fichier à committer par un admin. Avec `trigger = FALSE`, rien
+n'est déclaré. Le staging et GitHub Pages ne sont jamais déclarés.</p>
     </div>
     <div class="section level2">
     <h2 id="working-paper-wp-users">Working Paper (WP) Users<a class="anchor" aria-label="anchor" href="#working-paper-wp-users"></a></h2>

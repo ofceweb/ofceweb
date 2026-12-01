@@ -2,6 +2,18 @@
 
 ## ofceweb (development version)
 
+### Publications en PDF seul
+
+- Nouvel article « Décrire une publication en PDF seul »
+  ([`vignette("pdf-seul")`](https://ofceweb.github.io/ofceweb/articles/pdf-seul.md))
+  : adresse et identifiant du manifeste d’une étude et rapport ou d’une
+  archive PDF, champs à remplir, validation et déclaration dans
+  `contentdb`, cas particuliers. Il remplace l’outil de saisie prévu au
+  départ.
+- Nouveaux exemples valides : le manifeste d’une étude publiée en PDF
+  seul (`exemples/valides/rapport-pdf.json`) et sa déclaration
+  (`exemples-declaration/valides/rapport-pdf.json`).
+
 ### Extension Quarto `quarto-ife`
 
 - Correction : sous Windows,
@@ -76,6 +88,48 @@
 - L’article « Valider un manifeste » explique comment collecter la base
   et lire les anomalies.
 
+### Collecte en CI et `collect_contents_ci()`
+
+- Nouvelle fonction
+  [`collect_contents_ci()`](https://ofceweb.github.io/ofceweb/reference/collect_contents_ci.md),
+  point d’entrée du workflow de collecte de `contentdb` : elle
+  télécharge la base en ligne, s’en sert comme base précédente, collecte
+  le journal et écrit `contents.json`. Une base en ligne absente (404)
+  donne une collecte sans base précédente ; une base en ligne
+  injoignable ou illisible arrête la session en échec, sans rien écrire,
+  pour ne jamais publier une base privée de ses reprises.
+
+### Déclaration dans la base au déploiement
+
+- En production,
+  [`deploy_wp()`](https://ofceweb.github.io/ofceweb/reference/deploy_wp.md)
+  et
+  [`deploy_pb()`](https://ofceweb.github.io/ofceweb/reference/deploy_pb.md)
+  (et donc
+  [`deploy()`](https://ofceweb.github.io/ofceweb/reference/deploy.md) et
+  [`publish()`](https://ofceweb.github.io/ofceweb/reference/publish.md))
+  attendent la fin du workflow FTP, puis déclarent le contenu dans le
+  journal de `ofceweb/contentdb`, au nom de la personne qui déploie : un
+  commit sur `registry/{annee}/{id}.json` avec l’adresse du manifeste de
+  la version déployée. Une nouvelle version modifie le fichier existant.
+  Rien n’est déclaré si le FTP échoue ou si le manifeste publié est
+  invalide ; un contenu déjà déclaré à la même adresse ne fait aucun
+  commit ; un contenu retiré n’est pas republié. Une déclaration
+  impossible (pas de droit d’écriture sur `contentdb`, réseau) ne fait
+  pas échouer le déploiement : un avertissement affiche le fichier à
+  committer. L’adresse du document n’est annoncée qu’une fois le
+  déploiement FTP terminé, et pas s’il a échoué.
+- [`trigger_action()`](https://ofceweb.github.io/ofceweb/reference/trigger_action.md)
+  et
+  [`site2branch()`](https://ofceweb.github.io/ofceweb/reference/site2branch.md)
+  renvoient désormais la référence du run déclenché (classe
+  `ofceweb_workflow_run`) au lieu de `NULL`.
+- [`render_wp()`](https://ofceweb.github.io/ofceweb/reference/render_wp.md)
+  et
+  [`render_pb()`](https://ofceweb.github.io/ofceweb/reference/render_pb.md)
+  avec `site2branch = TRUE` ne déclarent pas un document publié, et le
+  signalent.
+
 ### Manifeste du blog
 
 - [`render_blog()`](https://ofceweb.github.io/ofceweb/reference/render_blog.md)
@@ -86,6 +140,35 @@
   Chaque entrée est contrôlée au rendu ; une entrée invalide est écartée
   avec un avertissement. Sans `jsonvalidate`, le manifeste est écrit
   sans contrôle. Voir l’article « Valider un manifeste ».
+
+### Vignettes des posts du blog
+
+- Correction : une image `nofig-{label}` (chunk sans renvoi croisé ni
+  titre de figure Quarto) est désormais traitée comme `fig-{label}`.
+  `image: nofig-{label}` devient `nofig-{label}.png` (`copy_post()`,
+  manifeste), et
+  [`sync_back_thumbnail()`](https://ofceweb.github.io/ofceweb/reference/sync_back_thumbnail.md)
+  la régénère dans `posts/` à chaque exécution du post au lieu de la
+  figer à la première copie.
+- Correction :
+  [`sync_back_thumbnail()`](https://ofceweb.github.io/ofceweb/reference/sync_back_thumbnail.md)
+  ne dépend plus de `ofce.savegraph` ni du dossier `_sav_graph/` (jamais
+  alimenté sans cette option, donc aucune vignette n’était reportée).
+  L’image présente dans la copie de rendu prouve qu’elle a été générée :
+  elle est copiée dans `posts/` si elle y manque, ou si, nommée
+  `thumbnail*`, `fig-*` ou `nofig-*`, son contenu a changé. Les formats
+  `.svg`, `.jpg` et `.jpeg` sont pris en charge comme `.png`. Le
+  paramètre `savegraph_dir` est supprimé.
+
+### Homepage
+
+- Correction :
+  [`render_home()`](https://ofceweb.github.io/ofceweb/reference/render_home.md)
+  échouait quand le `pre-render` de `_quarto.yml` était
+  `Rscript -e "ofceweb::update_quarto_ife()"` : la commande était lue
+  comme un nom de fichier à sourcer (`-e "..."`). `Rscript -e "expr"`
+  est désormais évalué dans la session ; `Rscript fichier.R` reste
+  sourcé, et toute autre commande passe par le shell.
 
 ## ofceweb 1.0.6
 

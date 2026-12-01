@@ -31,6 +31,7 @@ normalisé et l'écrit à la racine du dépôt (pour être commité) et dans
     <li><a class="dropdown-item" href="../articles/previsions.html">Faire une prévision</a></li>
     <li><a class="dropdown-item" href="../articles/flash-render.html">Stager un document en un clic (flash)</a></li>
     <li><a class="dropdown-item" href="../articles/manifestes.html">Valider un manifeste</a></li>
+    <li><a class="dropdown-item" href="../articles/pdf-seul.html">Décrire une publication en PDF seul</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -94,6 +95,9 @@ l'index des documents de travail OFCE.</p>
 * `categories`, `keywords`, `jel` : listes lues dans `_quarto.yml`, sinon
   dans le frontmatter de `index.qmd`, sinon `[]` ; codes JEL en majuscules.
 * `date_published` (clé YAML `date`) et `date_modified`.
+* `url` : pour un WP publié, URL **stable** `https://www.ofce.fr/wp/annee/wp/`,
+  sans segment de version (une redirection y mène à la dernière version) ;
+  en staging, URL versionnée `staging.ofce.fr/repo/version/`.
 * `pdf` : URL absolue (`https://www.ofce.fr/pdf-path`) ou `NULL` tant que
   `pdf-path` est inconnu.</p>
 <p>Les champs historiques `wp`, `annee`, `version`, `stage`, `pdf-path`,
@@ -106,7 +110,9 @@ qu'un autre dépôt tente de publier sous le même numéro de WP (même
 `annee`/`wp`) et bloquer ce déploiement avant d'écraser le WP existant.</p>
 <p>Inclut aussi un champ `pdf-path` : le chemin du fichier `output-file` du
 format `wp-pdf`/`wp-typst` actif, relatif à la racine `www.ofce.fr` (ex.
-`"wp/2026/5/OFCEWP2026-5.pdf"`). Calculé dès que `wp`/`annee` sont connus,
+`"wp/2026/5/v1/OFCEWP2026-5.pdf"`, ou sans `v1/` pour un WP non versionné) :
+le répertoire est `website.site-path`, donc il porte la version quand il y en
+a une. Calculé dès que `wp`/`annee` sont connus,
 indépendamment de `stage`/`url` : c'est l'emplacement de publication final,
 pas nécessairement celui où le fichier est déployé au moment de l'appel.
 `NULL` si `wp`/`annee` ou le fichier PDF/Typst ne sont pas encore connus.</p>

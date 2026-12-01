@@ -10,8 +10,9 @@ manifestes.
 et
 [`pb_manifest()`](https://ofceweb.github.io/ofceweb/reference/pb_manifest.md)
 les produisent pour les documents de travail et les policy briefs ;
-d’autres producteurs (le blog, l’outil de saisie des PDF, la migration
-de l’existant) écrivent le même format.
+d’autres producteurs (le blog, la migration de l’existant) écrivent le
+même format, et une publication en PDF seul se décrit à la main (voir
+[`vignette("pdf-seul")`](https://ofceweb.github.io/ofceweb/articles/pdf-seul.md)).
 
 Le format v1 est fixé par un schéma [JSON
 Schema](https://json-schema.org/) (draft-07), qui fait foi pour la liste
@@ -183,8 +184,8 @@ system.file("schema", "exemples", package = "ofceweb")
 ```
 
 - `valides/` : un manifeste minimal, un manifeste complet, un manifeste
-  de PDF, le manifeste réel d’un document de travail en ligne et le
-  manifeste collectif d’un blog ;
+  de PDF, le manifeste réel d’un document de travail en ligne, celui
+  d’une étude publiée en PDF seul et le manifeste collectif d’un blog ;
 - `invalides/` : un fichier par règle ;
 - `invalides.yml` : pour chaque fichier invalide, le champ et l’erreur
   attendus.
@@ -198,6 +199,17 @@ Un manifeste publié n’entre dans la base des contenus qu’une fois
 manifeste, celle du PDF, la date, l’auteur et l’état de la dernière
 déclaration (`published` ou `retired`). Le README de `contentdb`
 explique comment déclarer, retirer ou republier un contenu.
+
+Un document de travail ou un policy brief se déclare de lui-même quand
+on le déploie en production avec
+[`deploy()`](https://ofceweb.github.io/ofceweb/reference/deploy.md) ou
+[`publish()`](https://ofceweb.github.io/ofceweb/reference/publish.md) :
+une fois le déploiement FTP terminé et le manifeste publié validé, la
+déclaration est committée dans `contentdb` au nom de la personne qui
+déploie. Si elle ne peut pas se faire, par exemple faute de droit
+d’écriture sur `contentdb`, le déploiement reste fait et un
+avertissement affiche le fichier qu’un admin n’a plus qu’à committer ;
+redéployer rattrape aussi la déclaration.
 
 Le format d’une déclaration est fixé par le schéma
 `declaration-1.0.json`, livré avec le package et publié à
@@ -300,3 +312,17 @@ français.
 
 Le message des trois types qui portent sur un manifeste dit si
 l’enregistrement précédent a été repris.
+
+### En production
+
+La base publiée est collectée par le workflow de collecte de
+`contentdb`, qui appelle
+[`collect_contents_ci()`](https://ofceweb.github.io/ofceweb/reference/collect_contents_ci.md).
+Cette fonction télécharge la base en ligne et s’en sert comme base
+précédente, puis écrit la nouvelle base, que le workflow envoie sur le
+FTP. Quand la base en ligne n’existe pas encore, la collecte se fait
+sans base précédente. Quand elle ne répond pas ou est illisible, rien
+n’est écrit et la base en ligne reste inchangée : sans elle, un
+manifeste qui ne répond pas au même moment ferait disparaître son
+contenu de la base publiée. Le README de `contentdb` dit quand la
+collecte se lance et comment la débloquer.

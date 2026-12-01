@@ -83,19 +83,37 @@ et `{lang}` la langue du PDF, `fr` ou `en`.
 | Numéro de la Revue | `ofce-revue-{annee}-{numéro}-{lang}` | `ofce-revue-2026-194-fr` |
 | Article de la Revue | `ofce-revue-article-{annee}-{numéro}-{rang}-{lang}` | `ofce-revue-article-2026-194-1-fr` |
 
-Pour une étude et rapport, le **nom du PDF** se transforme ainsi : on
-retire `.pdf`, on passe en minuscules, on remplace chaque suite de
-caractères autres qu'une lettre non accentuée ou un chiffre par un seul
-tiret, puis on retire les tirets du début et de la fin.
-`RTP-DRIC-2025-OFCE.pdf` donne `rtp-dric-2025-ofce`, et
-`OFCE RA 2018-2019.pdf` donne `ofce-ra-2018-2019`. En R :
+Pour une étude et rapport, le **nom du PDF** se transforme ainsi, dans
+cet ordre :
+
+1. décoder le nom s'il est encodé comme dans une adresse (`%20`
+   devient une espace) ;
+2. retirer `.pdf` ;
+3. retirer les accents (`é` devient `e`, `œ` devient `oe`) ;
+4. passer en minuscules ;
+5. remplacer chaque suite de caractères autres que `a-z` et `0-9` par
+   un seul tiret ;
+6. retirer les tirets du début et de la fin.
+
+| Nom du PDF | Nom normalisé |
+|---|---|
+| `RTP-DRIC-2025-OFCE.pdf` | `rtp-dric-2025-ofce` |
+| `OFCE RA 2018-2019.pdf` | `ofce-ra-2018-2019` |
+| `Étude prévisions 2024.pdf` | `etude-previsions-2024` |
+| `OFCE%20February%202024_final.pdf` | `ofce-february-2024-final` |
+| `rapport_œuvre.pdf` | `rapport-oeuvre` |
+
+En R, le résultat est le même sur tous les systèmes :
 
 ```{r}
-nom <- tools::file_path_sans_ext("OFCE RA 2018-2019.pdf")
-nom <- tolower(iconv(nom, to = "ASCII//TRANSLIT"))
-nom <- gsub("^-|-$", "", gsub("[^a-z0-9]+", "-", nom))
-nom
-#> [1] "ofce-ra-2018-2019"
+normaliser_nom_pdf <- function(fichier) {
+  nom <- utils::URLdecode(fichier)
+  nom <- tools::file_path_sans_ext(nom)
+  nom <- tolower(stringi::stri_trans_general(nom, "Latin-ASCII"))
+  gsub("^-|-$", "", gsub("[^a-z0-9]+", "-", nom))
+}
+normaliser_nom_pdf("OFCE%20February%202024_final.pdf")
+#> [1] "ofce-february-2024-final"
 ```
 
 Pour un article de la Revue, le **rang** est celui de l'article dans le

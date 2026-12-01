@@ -112,16 +112,17 @@ collect_report_ci <- function(report = "collect-report.json",
   state <- collect_report_state(issue$body)
 
   # Problèmes du passage.
-  if (!is.null(rep)) {
-    keys <- unique(vapply(rep$problems, function(p) p$key, ""))
-    md <- collect_report_markdown(rep, published, run_url)
-  } else {
-    keys <- setdiff(state$keys, "unpublished")
-    md <- collect_report_markdown(list(problems = list(), stock = list()), published, run_url, carried = state$sections)
-  }
+  keys <- if (!is.null(rep)) unique(vapply(rep$problems, function(p) p$key, "")) else setdiff(state$keys, "unpublished")
   if (!published) keys <- c(keys, "unpublished")
+  report_md <- function(reserve = 0) {
+    if (!is.null(rep)) return(collect_report_markdown(rep, published, run_url, reserve = reserve))
+    collect_report_markdown(list(problems = list(), stock = list()), published, run_url, carried = state$sections)
+  }
+  collect_report_summary(summary, report_md(), logins)
+  # Description de l'issue : sections raccourcies pour que l'état caché y
+  # tienne aussi, sous la limite de GitHub.
+  md <- report_md(reserve = nchar(collect_report_state_text(keys, strrep("0", 32))))
   hash <- digest::digest(md$sections, algo = "md5")
-  collect_report_summary(summary, md, logins)
 
   # Toujours comparé à l'état enregistré, issue ouverte ou fermée : une issue
   # fermée par le rapport a un état sans clés, une issue fermée à la main garde
@@ -255,13 +256,16 @@ collect_problem_section <- function(type) {
 
 # Clé d'un problème : son type et son contenu, jamais son message, sauf pour un
 # auteur non reconnu, dont le message ne contient que le nom et un texte fixe.
+# Gardée en empreinte courte : l'état de l'issue contient une clé par problème
+# et doit tenir dans sa description, même avec des milliers de problèmes.
 collect_problem_key <- function(type, id, file, message) {
-  switch(type,
+  key <- switch(type,
     author_unknown = paste(type, id, message, sep = "|"),
     authors_invalid = , previous_invalid = type,
     categories_missing = paste(type, id, sep = "|"),
     paste(type, id, file, sep = "|")
   )
+  substr(digest::digest(key, algo = "md5", serialize = FALSE), 1, 10)
 }
 
 collect_problem <- function(type, id, file, detail) {
@@ -354,8 +358,9 @@ collect_report_sections <- function(problems, stock, max_lines = Inf) {
 }
 
 # Rend list(header, unpublished, sections). `carried` : sections reprises
-# telles quelles, quand la collecte n'a pas produit de rapport.
-collect_report_markdown <- function(report, published, run_url, carried = NULL) {
+# telles quelles, quand la collecte n'a pas produit de rapport. `reserve` :
+# caractères à laisser, en plus des sections, à l'état caché de l'issue.
+collect_report_markdown <- function(report, published, run_url, carried = NULL, reserve = 0) {
   when <- sub("^(\\d{4}-\\d{2}-\\d{2})T(\\d{2}:\\d{2}).*$", "\\1 à \\2 UTC", collect_now())
   n <- report$n_records
   header <- paste0(
@@ -375,7 +380,7 @@ collect_report_markdown <- function(report, published, run_url, carried = NULL) 
     max_lines <- Inf
     repeat {
       sections <- collect_report_sections(report$problems, report$stock, max_lines)
-      if (nchar(sections) < 55000 || max_lines < 1) break
+      if (nchar(sections) + reserve < 55000 || max_lines < 1) break
       max_lines <- if (is.infinite(max_lines)) 200 else floor(max_lines / 2)
     }
     sections
@@ -387,14 +392,17 @@ collect_report_display <- function(md) {
   paste(c(md$header, md$unpublished, if (nzchar(md$sections)) md$sections else "Aucune anomalie."), collapse = "\n\n")
 }
 
+collect_report_state_text <- function(keys, hash) {
+  paste0("<!-- ofceweb-collect-report ", jsonlite::toJSON(list(keys = I(keys), hash = hash), auto_unbox = TRUE), " -->")
+}
+
 collect_report_issue_body <- function(md, keys, hash) {
-  state <- jsonlite::toJSON(list(keys = I(keys), hash = hash), auto_unbox = TRUE)
   paste0(
     md$header, "\n\n",
     if (!is.null(md$unpublished)) paste0(md$unpublished, "\n\n"),
     if (!nzchar(md$sections)) "Aucune anomalie.\n\n",
     "<!-- sections -->\n", md$sections, "\n<!-- /sections -->\n\n",
-    "<!-- ofceweb-collect-report ", state, " -->"
+    collect_report_state_text(keys, hash)
   )
 }
 

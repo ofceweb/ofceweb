@@ -21,6 +21,8 @@ local_github <- function(env = parent.frame()) {
     contentdb_api = function(method, endpoint, body = NULL, token) {
       gh$calls <- gh$calls + 1L
       if (gh$down) return(list(status = 503L, body = NULL))
+      # Limite de GitHub sur le texte d'une issue ou d'un commentaire.
+      if (nchar(body$body %||% "") > 65536L) return(list(status = 422L, body = list(message = "body is too long")))
       path <- sub("\\?.*$", "", endpoint)
       base <- paste0("/repos/", repo)
       if (method == "GET" && path == paste0(base, "/issues")) {
@@ -615,6 +617,34 @@ test_that("cas limite : une description trop longue est tronquée", {
   md <- collect_report_markdown(rep, published = TRUE, run_url = run_url())
   expect_lt(nchar(md$sections), 60000)
   expect_match(md$sections, "et [0-9]+ autres, voir la page du passage")
+})
+
+test_that("cas limite : 2 400 problèmes tiennent dans la description, état compris", {
+  gh <- local_github()
+  exit <- local_report_env()
+  problems <- lapply(1:2400, function(i) {
+    id <- paste0("ofce-wp-2026-", i, "-fr")
+    collect_problem("manifest_unreachable", id, paste0("registry/2026/", id, ".json"), paste0(
+      "manifeste injoignable (https://www.ofce.fr/wp/2026/", id, "/v0/manifest.json) : Timeout was reached ; ",
+      "contenu absent de la base : aucun enregistrement précédent."
+    ))
+  })
+  report <- tempfile(fileext = ".json")
+  collect_report_write(list(n_records = 2400L, problems = problems, stock = list()), report)
+
+  run_report(report, n = 1)
+  expect_null(exit$status)
+  body <- the_issue(gh)$body
+  expect_lt(nchar(body), 65536)
+  expect_length(collect_report_state(body)$keys, 2400L)
+  expect_match(body, "et [0-9]+ autres, voir la page du passage")
+  expect_length(gh$comments[[1]], 1L)
+
+  # Passage suivant identique : ni commentaire ni modification.
+  run_report(report, n = 2)
+  expect_null(exit$status)
+  expect_equal(the_issue(gh)$body, body)
+  expect_length(gh$comments[[1]], 1L)
 })
 
 test_that("cas limite : une issue au même titre sans l'étiquette est ignorée", {

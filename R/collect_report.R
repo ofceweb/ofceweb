@@ -35,6 +35,11 @@
 #'   seule fois tant que l'échec dure ; la description garde le lien du
 #'   dernier passage. Sans fichier `report` (collecte qui n'a pas abouti), les
 #'   problèmes du passage précédent sont repris tels quels.
+#' * Description marquée par l'étape de secours du workflow
+#'   (`<!-- ofceweb-collect-fallback -->`, passage échoué avant R) : traitée
+#'   comme un rapport changé. La description est réécrite sans le marqueur,
+#'   ce qui réarme l'étape de secours, et l'issue rouverte par elle est
+#'   fermée s'il ne reste aucun problème.
 #'
 #' Le commentaire est envoyé avant que les clés ne soient écrites dans la
 #' description : s'il échoue, ses problèmes restent nouveaux et le passage
@@ -123,7 +128,8 @@ collect_report_ci <- function(report = "collect-report.json",
   # les siennes et reste fermée tant que le rapport ne change pas.
   open <- !is.null(issue) && identical(issue$state, "open")
   new <- setdiff(keys, state$keys)
-  changed <- !setequal(keys, state$keys) || !identical(hash, state$hash) || "unpublished" %in% keys
+  changed <- !setequal(keys, state$keys) || !identical(hash, state$hash) || "unpublished" %in% keys ||
+    state$fallback
   body <- collect_report_issue_body(md, keys, hash)
   at <- paste0("[passage](", run_url, ")")
   mention <- if (length(logins)) paste0(paste0("@", logins, collapse = " "), "\n\n") else ""
@@ -392,7 +398,8 @@ collect_report_issue_body <- function(md, keys, hash) {
   )
 }
 
-# État gardé dans la description de l'issue : clés, empreinte et sections.
+# État gardé dans la description de l'issue : clés, empreinte et sections ;
+# `fallback` : marqueur posé par l'étape de secours de collect.yml.
 collect_report_state <- function(body) {
   body <- body %||% ""
   m <- regmatches(body, regexec("<!-- ofceweb-collect-report (.*?) -->", body, perl = TRUE))[[1]]
@@ -401,7 +408,8 @@ collect_report_state <- function(body) {
   list(
     keys = as.character(unlist(st$keys)),
     hash = st$hash %||% "",
-    sections = if (length(sec)) sec[2] else ""
+    sections = if (length(sec)) sec[2] else "",
+    fallback = grepl("<!-- ofceweb-collect-fallback -->", body, fixed = TRUE)
   )
 }
 

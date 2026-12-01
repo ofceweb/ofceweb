@@ -73,6 +73,11 @@ pour un auteur non reconnu), pas à son message.
   seule fois tant que l'échec dure ; la description garde le lien du
   dernier passage. Sans fichier `report` (collecte qui n'a pas abouti), les
   problèmes du passage précédent sont repris tels quels.
+* Description marquée par l'étape de secours du workflow
+  (`<!-- ofceweb-collect-fallback -->`, passage échoué avant R) : traitée
+  comme un rapport changé. La description est réécrite sans le marqueur,
+  ce qui réarme l'étape de secours, et l'issue rouverte par elle est
+  fermée s'il ne reste aucun problème.
 
 Le commentaire est envoyé avant que les clés ne soient écrites dans la
 description : s'il échoue, ses problèmes restent nouveaux et le passage

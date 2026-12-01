@@ -545,6 +545,52 @@ test_that("cas limite : issue fermée à la main dont les problèmes ont disparu
   expect_length(gh$comments[[1]], 2L)
 })
 
+# Ce que fait l'étape de secours de collect.yml : rouvre, commente, puis pose
+# son marqueur à la fin de la description.
+fallback_step <- function(gh, n = 1L) {
+  gh$issues[[n]]$state <- "open"
+  gh$comments[[n]] <- c(gh$comments[[n]], "Passage échoué avant le rapport")
+  gh$issues[[n]]$body <- paste0(gh$issues[[n]]$body, "\n\n<!-- ofceweb-collect-fallback -->\n")
+}
+
+test_that("CA4, D11 : après le secours, un passage sans problème commente, ferme et retire le marqueur", {
+  gh <- local_github()
+  local_report_env()
+  root <- local_journal(list(declaration("ofce-wp-2026-6-fr")))
+  local_site(list())
+  run_report(write_report(root), n = 1)
+  local_site(list("https://www.ofce.fr/test/ofce-wp-2026-6-fr/v0/manifest.json" = manifest(categories = list("Emploi"))))
+  run_report(write_report(root), n = 2)
+  expect_equal(the_issue(gh)$state, "closed")
+
+  fallback_step(gh)
+  run_report(write_report(root), n = 3)
+
+  issue <- the_issue(gh)
+  expect_equal(issue$state, "closed")
+  expect_no_match(issue$body, "ofceweb-collect-fallback", fixed = TRUE)
+  com <- gh$comments[[1]]
+  expect_length(com, 4L)
+  expect_match(com[4], "Plus aucun problème", fixed = TRUE)
+})
+
+test_that("CA4, D11 : après le secours, les mêmes problèmes réécrivent la description sans commentaire", {
+  gh <- local_github()
+  local_report_env()
+  root <- journal_two()
+  run_report(write_report(root), n = 1)
+  before <- the_issue(gh)$body
+
+  fallback_step(gh)
+  run_report(write_report(root), n = 2)
+
+  issue <- the_issue(gh)
+  expect_equal(issue$state, "open")
+  expect_no_match(issue$body, "ofceweb-collect-fallback", fixed = TRUE)
+  expect_equal(collect_report_state(issue$body)$keys, collect_report_state(before)$keys)
+  expect_length(gh$comments[[1]], 2L)
+})
+
 test_that("CA7 : le rapport ne change pas la base écrite", {
   root <- journal_two()
   local_report_env()

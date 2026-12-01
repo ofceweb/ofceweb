@@ -87,7 +87,17 @@
 - Its only R error: a missing `root` or a `root` without `registry/` aborts with class `ofceweb_registry_not_found`, naming the folder (an empty `registry/` stays valid, printed "Journal vide"). `collect_contents()` relies on it so that a wrong folder never builds an empty base.
 - `check_registry_ci()` is the only entry point of the `contentdb` workflow (`.github/workflows/check-registry.yml`), which computes deleted files with `git diff --no-renames --diff-filter=D` and installs ofceweb from GitHub: `contentdb` holds no logic. Changing its signature breaks that workflow.
 - `inst/schema/exemples-declaration/invalides.yml` is the only list of invalid declaration cases; `tests/testthat/test-check_registry.R` loops over it.
-- A change to the declaration schema must be mirrored in the examples, in the `contentdb` README, and in `webdocs` (`architecture-base-contenus.qmd` §4.2).
+- A change to the declaration schema must be mirrored in the examples, in the `contentdb` README, in `webdocs` (`architecture-base-contenus.qmd` §4.2), and in `declaration_build()`/`declaration_json()` (`R/declare_content.R`).
+
+## Declaration at deploy time (`declare_after_deploy()`)
+
+- Only the production branches of `deploy_wp()`/`deploy_pb()` call `declare_after_deploy()` (`R/declare_content.R`), and only with `trigger = TRUE`. Staging, gh-pages, `render_wp()`/`render_pb()` with `site2branch = TRUE` (they print a line pointing to `deploy()`) and the `render_and_deploy.yml` workflow never declare.
+- Order of the rules: wait for the FTP run (`wait_workflow_run()`, 10 s polling, 15 min max) → nothing if it failed or did not finish; read the published manifest at `https://www.ofce.fr/wp/{site-path}/manifest.json` (PB: `pb_public_url()` + `manifest.json`) and validate it with `manifest_validate_text()` → nothing if invalid or if `jsonvalidate` is missing; then in `contentdb`: `status: retired` → left as is, with a warning; same `manifest_url` and `pdf_url` → no commit; otherwise a `PUT` on the existing file (year folder never changes) or on `registry/{year of date_published}/{id}.json`, one retry after a 409/422.
+- `deploy_wp()`/`deploy_pb()` print the "disponible" URL only after the declaration, once the FTP result is known, and not at all when `declare_after_deploy()` returns `"ftp_failed"`.
+- It never raises an R error and never fails the deploy: any failure goes through `declaration_warn()`, which prints the path and the full JSON to commit (login placeholder `<votre-login-github>` when the GitHub login is unknown).
+- Read manifest fields with `[[ ]]`, never `$`: `manifest$pdf` partially matches `pdf-path` when `pdf` is absent.
+- `contentdb_api()` is the only HTTP call to `api.github.com` (user's token from `github_token()`, shared with `trigger_action()`); tests mock it, with `wait_workflow_run()`, `manifest_read_url()`, `github_token()` and `declaration_can_validate()` (`tests/testthat/test-declare_content.R`).
+- `trigger_action()` and `site2branch()` return an `ofceweb_workflow_run` reference (`id`, `owner`, `repo`, `workflow`, `dispatched_at`). `id` comes from `workflow_run_id` in a 200 response of the dispatch API, and is `NULL` on a 204; `wait_workflow_run()` then picks the oldest `workflow_dispatch` run of that workflow created since `dispatched_at` minus 60 s.
 
 ## Content collection (`collect_contents()`)
 

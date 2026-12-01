@@ -31,7 +31,11 @@ Liste nommée d'entrées de workflow transmises à l'événement
 vide (pas d'entrée).}
 }
 \value{
-Renvoie invisiblement `NULL`. Appelée pour ses effets de bord.
+Renvoie invisiblement une référence au run déclenché, une liste de
+  classe `ofceweb_workflow_run` : `id` (identifiant du run, `NULL` quand
+  GitHub ne le renvoie pas), `owner`, `repo`, `workflow` et `dispatched_at`
+  (heure du déclenchement). [deploy_wp()] et [deploy_pb()] s'en servent pour
+  attendre la fin du déploiement FTP avant de déclarer le contenu.
 }
 \description{
 Envoie un événement `workflow_dispatch` à l'API GitHub Actions pour

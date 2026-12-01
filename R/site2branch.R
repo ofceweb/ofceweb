@@ -43,7 +43,10 @@
 #'   tant qu'entrées `workflow_dispatch` (ex. `list(profile = "review")`).
 #'   Défaut une liste vide.
 #'
-#' @return Renvoie invisiblement `NULL`. Appelée pour ses effets de bord.
+#' @return Renvoie invisiblement la référence au run déclenché, telle que
+#'   renvoyée par [trigger_action()] (classe `ofceweb_workflow_run`), ou
+#'   `NULL` quand aucun workflow n'est déclenché (`trigger = FALSE`, pas de
+#'   dossier `source`, pas de remote `origin`). Appelée pour ses effets de bord.
 #' @export
 #' @examples
 #' \dontrun{
@@ -184,7 +187,7 @@ site2branch <- function(
       cli::cli_alert_info("Attente avant déclenchement du workflow (cache GitHub)...")
     Sys.sleep(3)
 
-    tryCatch(
+    run <- tryCatch(
       trigger_action(root = root, workflow = workflow, inputs = inputs),
       error = function(e) {
         cli::cli_abort(
@@ -197,6 +200,7 @@ site2branch <- function(
         )
       }
     )
+    return(invisible(run))
   }
   invisible(NULL)
 }

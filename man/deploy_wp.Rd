@@ -25,7 +25,9 @@ D\u00e9clenche le workflow GitHub Actions FTP. D\u00e9faut `TRUE`.}
 \item{...}{Arguments suppl\u00e9mentaires pass\u00e9s \u00e0 [site2branch()].}
 }
 \value{
-Invisible `NULL`.
+En production ou en staging FTP, invisiblement la valeur de
+  [site2branch()] (référence au run FTP déclenché, ou `NULL`) ; sinon
+  invisiblement `NULL`.
 }
 \description{
 Route le déploiement selon l'\u00e9tat du registre (`stage` dans
@@ -60,6 +62,18 @@ Dans les deux cas, la variable GitHub Actions FTP correspondante
 [sync_ftp_dir_var()]), pour rester correcte m\u00eame si `version`/
 `website.site-path` a \u00e9t\u00e9 modifi\u00e9 en dehors de [wp_version_up()]/
 [setup_wp()] depuis le dernier d\u00e9ploiement.
+
+En production, avec `trigger = TRUE`, `deploy_wp()` attend ensuite la fin
+du workflow FTP (15 minutes au plus) et déclare le WP dans le journal de
+la base des contenus (`ofceweb/contentdb`), au nom de la personne qui
+déploie : un commit sur le fichier du WP dans `registry/`, avec l'adresse
+du manifeste de la version déployée. Rien n'est déclaré si le FTP échoue
+ou si le manifeste publié est invalide ; un WP déjà déclaré avec la même
+adresse ne fait aucun commit ; un WP retiré (`status: retired`) n'est pas
+republié. Si la déclaration est impossible (pas de droit d'écriture sur
+`contentdb`, réseau), le déploiement reste fait et un avertissement
+affiche le fichier à committer par un admin. Avec `trigger = FALSE`, rien
+n'est déclaré. Le staging et GitHub Pages ne sont jamais déclarés.
 }
 \section{Working Paper (WP) Users}{
 

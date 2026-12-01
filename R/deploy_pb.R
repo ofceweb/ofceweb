@@ -21,6 +21,12 @@
 #' `website.site-path` a été modifié en dehors de [pb_version_up()]/
 #' [setup_pb()] depuis le dernier déploiement.
 #'
+#' En production, avec `trigger = TRUE`, `deploy_pb()` attend ensuite la fin
+#' du workflow FTP et déclare le PB dans le journal de la base des contenus
+#' (`ofceweb/contentdb`), selon les mêmes règles que [deploy_wp()]. L'adresse
+#' d'un PB publié ne change pas : il n'est déclaré qu'à son premier
+#' déploiement, les suivants ne font aucun commit.
+#'
 #' @param path Chemin vers la racine du dépôt. Défaut `"."`.
 #' @param progress Logique. Affichage de la progression. Défaut `TRUE`.
 #' @param trigger Passé à [site2branch()]. Déclenche le workflow GitHub Actions
@@ -28,7 +34,9 @@
 #' @param full_deploy Passé à [site2branch()]. Défaut `FALSE`.
 #' @param ... Arguments supplémentaires passés à [site2branch()].
 #'
-#' @returns Invisible `NULL`.
+#' @returns En production ou en staging FTP, invisiblement la valeur de
+#'   [site2branch()] (référence au run FTP déclenché, ou `NULL`) ; sinon
+#'   invisiblement `NULL`.
 #' @seealso [render_pb()], [site2branch()], [pb_version_up()], [pb_registry_request()]
 #' @importFrom fs path_expand path_abs path_norm path file_exists dir_exists path_file
 #' @importFrom cli cli_h2 cli_abort cli_alert_success cli_alert_warning cli_text cli_alert_info
@@ -99,8 +107,20 @@ deploy_pb <- function(
       ...
     )
 
-    cli::cli_alert_success(
-      "PB disponible après déploiement FTP : {.url {final_url}}")
+    # Déclaration dans la base des contenus, après la fin du FTP
+    # (voir R/declare_content.R). Ne fait jamais échouer le déploiement.
+    declaration <- if (isTRUE(trigger)) {
+      declare_after_deploy(root, "pb", res, progress = progress)
+    } else {
+      cli::cli_alert_info(
+        "FTP non déclenché : contenu non déclaré dans la base.")
+      NULL
+    }
+
+    # L'adresse n'est annoncée qu'une fois le résultat du FTP connu.
+    if (!identical(declaration, "ftp_failed"))
+      cli::cli_alert_success(
+        "PB disponible après déploiement FTP : {.url {final_url}}")
     return(invisible(res))
   }
 

@@ -32,6 +32,18 @@
 #' `website.site-path` a \u00e9t\u00e9 modifi\u00e9 en dehors de [wp_version_up()]/
 #' [setup_wp()] depuis le dernier d\u00e9ploiement.
 #'
+#' En production, avec `trigger = TRUE`, `deploy_wp()` attend ensuite la fin
+#' du workflow FTP (15 minutes au plus) et déclare le WP dans le journal de
+#' la base des contenus (`ofceweb/contentdb`), au nom de la personne qui
+#' déploie : un commit sur le fichier du WP dans `registry/`, avec l'adresse
+#' du manifeste de la version déployée. Rien n'est déclaré si le FTP échoue
+#' ou si le manifeste publié est invalide ; un WP déjà déclaré avec la même
+#' adresse ne fait aucun commit ; un WP retiré (`status: retired`) n'est pas
+#' republié. Si la déclaration est impossible (pas de droit d'écriture sur
+#' `contentdb`, réseau), le déploiement reste fait et un avertissement
+#' affiche le fichier à committer par un admin. Avec `trigger = FALSE`, rien
+#' n'est déclaré. Le staging et GitHub Pages ne sont jamais déclarés.
+#'
 #' @param path Chemin vers la racine du d\u00e9p\u00f4t. D\u00e9faut `"."`.
 #' @param progress Logique. Affichage de la progression. D\u00e9faut `TRUE`.
 #' @param trigger Pass\u00e9 \u00e0 [site2branch()] (WP staged ou publi\u00e9 uniquement).
@@ -39,7 +51,9 @@
 #' @param full_deploy Pass\u00e9 \u00e0 [site2branch()]. D\u00e9faut `FALSE`.
 #' @param ... Arguments suppl\u00e9mentaires pass\u00e9s \u00e0 [site2branch()].
 #'
-#' @returns Invisible `NULL`.
+#' @returns En production ou en staging FTP, invisiblement la valeur de
+#'   [site2branch()] (référence au run FTP déclenché, ou `NULL`) ; sinon
+#'   invisiblement `NULL`.
 #' @seealso [render_wp()], [site2branch()], [wp_version_up()], [wp_registry_request()]
 #' @importFrom fs path_expand path_abs path_norm path file_exists dir_exists path_file
 #' @importFrom cli cli_h2 cli_abort cli_alert_success cli_alert_warning cli_text cli_alert_info
@@ -115,10 +129,23 @@ deploy_wp <- function(
         cli::cli_alert_warning("Redirection stable non mise \u00e0 jour : {e$message}")
     )
 
-    cli::cli_alert_success(
-      "WP disponible apr\u00e8s d\u00e9ploiement FTP : {.url {final_url}}")
-    if (!identical(final_url, stable_url))
-      cli::cli_alert_info("URL stable (redirection vers cette version) : {.url {stable_url}}")
+    # Déclaration dans la base des contenus, après la fin du FTP
+    # (voir R/declare_content.R). Ne fait jamais échouer le déploiement.
+    declaration <- if (isTRUE(trigger)) {
+      declare_after_deploy(root, "wp", res, progress = progress)
+    } else {
+      cli::cli_alert_info(
+        "FTP non déclenché : contenu non déclaré dans la base.")
+      NULL
+    }
+
+    # L'adresse n'est annoncée qu'une fois le résultat du FTP connu.
+    if (!identical(declaration, "ftp_failed")) {
+      cli::cli_alert_success(
+        "WP disponible apr\u00e8s d\u00e9ploiement FTP : {.url {final_url}}")
+      if (!identical(final_url, stable_url))
+        cli::cli_alert_info("URL stable (redirection vers cette version) : {.url {stable_url}}")
+    }
     return(invisible(res))
   }
 

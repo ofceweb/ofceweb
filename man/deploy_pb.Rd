@@ -25,7 +25,9 @@ FTP. Défaut `TRUE`.}
 \item{...}{Arguments supplémentaires passés à [site2branch()].}
 }
 \value{
-Invisible `NULL`.
+En production ou en staging FTP, invisiblement la valeur de
+  [site2branch()] (référence au run FTP déclenché, ou `NULL`) ; sinon
+  invisiblement `NULL`.
 }
 \description{
 Équivalent PB de [deploy_wp()]. Route le déploiement selon l'état du registre
@@ -49,6 +51,12 @@ Dans les deux cas, la variable GitHub Actions FTP correspondante
 [sync_ftp_dir_var()]), pour rester correcte même si `version`/
 `website.site-path` a été modifié en dehors de [pb_version_up()]/
 [setup_pb()] depuis le dernier déploiement.
+
+En production, avec `trigger = TRUE`, `deploy_pb()` attend ensuite la fin
+du workflow FTP et déclare le PB dans le journal de la base des contenus
+(`ofceweb/contentdb`), selon les mêmes règles que [deploy_wp()]. L'adresse
+d'un PB publié ne change pas : il n'est déclaré qu'à son premier
+déploiement, les suivants ne font aucun commit.
 }
 \seealso{
 [render_pb()], [site2branch()], [pb_version_up()], [pb_registry_request()]

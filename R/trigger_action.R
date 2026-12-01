@@ -27,7 +27,11 @@
 #'   `workflow_dispatch` (ex. `list(profile = "review")`). Défaut une liste
 #'   vide (pas d'entrée).
 #'
-#' @return Renvoie invisiblement `NULL`. Appelée pour ses effets de bord.
+#' @return Renvoie invisiblement une référence au run déclenché, une liste de
+#'   classe `ofceweb_workflow_run` : `id` (identifiant du run, `NULL` quand
+#'   GitHub ne le renvoie pas), `owner`, `repo`, `workflow` et `dispatched_at`
+#'   (heure du déclenchement). [deploy_wp()] et [deploy_pb()] s'en servent pour
+#'   attendre la fin du déploiement FTP avant de déclarer le contenu.
 #' @keywords internal
 #'
 #' @examples
@@ -50,16 +54,7 @@ trigger_action <- function(root     = ".",
   parts <- strsplit(slug, "/")[[1]]
   owner <- parts[1]; repo <- parts[2]
 
-  # Token priority:
-  #   1. DEPLOY_PAT env var — must be set on CI; GITHUB_TOKEN cannot dispatch
-  #      other workflows (GitHub blocks it to prevent recursive runs).
-  #   2. OS credential store (macOS Keychain / Windows GCM) — for local use.
-  token <- Sys.getenv("DEPLOY_PAT", "")
-  if (!nchar(token))
-    token <- tryCatch(
-      gitcreds::gitcreds_get("https://github.com")$password,
-      error = \(e) ""
-    )
+  token <- github_token()
   if (!nchar(token))
     cli::cli_abort(c(
       "Aucun token GitHub trouv\u00e9.",
@@ -101,6 +96,9 @@ trigger_action <- function(root     = ".",
   # GitHub's cache invalidation can take up to 30-60 seconds.
   max_attempts <- 8
   wait_s       <- c(5, 8, 12, 15, 20, 25, 30)
+  # Heure du déclenchement, pour retrouver le run quand GitHub ne renvoie pas
+  # son identifiant (voir wait_workflow_run()).
+  dispatched_at <- Sys.time()
   for (attempt in seq_len(max_attempts)) {
     resp <- httr2::request(url) |>
       httr2::req_auth_bearer_token(token) |>
@@ -113,9 +111,12 @@ trigger_action <- function(root     = ".",
       httr2::req_perform()
 
     code <- httr2::resp_status(resp)
-    if (code == 204L) {
+    if (code %in% c(200L, 204L)) {
       cli::cli_alert_success("Workflow {.val {workflow}} d\u00e9clench\u00e9 sur {.val {branch}}.")
-      return(invisible(NULL))
+      return(invisible(workflow_run_ref(
+        owner, repo, workflow, dispatched_at,
+        id = if (code == 200L) dispatch_run_id(resp) else NULL
+      )))
     }
 
     # Only retry on 422 if we haven't exhausted retries yet. Otherwise, fail.
@@ -133,4 +134,45 @@ trigger_action <- function(root     = ".",
       Sys.sleep(wait_s[attempt])
     }
   }
+}
+
+# Jeton GitHub de l'utilisateur, "" si aucun.
+#   1. DEPLOY_PAT -- requis en CI : GITHUB_TOKEN ne peut pas déclencher
+#      d'autres workflows (GitHub le bloque pour éviter les runs récursifs).
+#   2. Gestionnaire d'identifiants du système (Keychain macOS, GCM Windows),
+#      pour un usage local.
+# Partagé par trigger_action() et la déclaration au déploiement
+# (declare_after_deploy()).
+github_token <- function() {
+  token <- Sys.getenv("DEPLOY_PAT", "")
+  if (!nchar(token))
+    token <- tryCatch(
+      gitcreds::gitcreds_get("https://github.com")$password,
+      error = \(e) ""
+    )
+  token
+}
+
+# Référence à un run déclenché par trigger_action(). `id` est NULL quand
+# GitHub répond 204 sans identifiant : wait_workflow_run() retrouve alors le
+# run par la liste des runs créés après `dispatched_at`.
+workflow_run_ref <- function(owner, repo, workflow, dispatched_at, id = NULL) {
+  structure(
+    list(
+      id            = id,
+      owner         = owner,
+      repo          = repo,
+      workflow      = workflow,
+      dispatched_at = dispatched_at
+    ),
+    class = "ofceweb_workflow_run"
+  )
+}
+
+# Identifiant du run dans une réponse 200 de l'API dispatches
+# (`workflow_run_id`), NULL s'il manque ou si le corps est illisible.
+dispatch_run_id <- function(resp) {
+  body <- tryCatch(httr2::resp_body_json(resp), error = \(e) NULL)
+  id <- body$workflow_run_id
+  if (is.null(id)) NULL else format(id, scientific = FALSE)
 }

@@ -4,7 +4,11 @@
 \alias{collect_contents}
 \title{Collecte la base des contenus depuis le journal des déclarations}
 \usage{
-collect_contents(root = ".", previous = NULL)
+collect_contents(
+  root = ".",
+  previous = NULL,
+  authors = file.path(root, "authors.yml")
+)
 }
 \arguments{
 \item{root}{Racine du dépôt, qui contient le dossier `registry/`.}
@@ -13,6 +17,9 @@ collect_contents(root = ".", previous = NULL)
 d'enregistrements (le `contents` d'une collecte précédente), ou `NULL`.
 Un fichier absent vaut `NULL` ; un fichier illisible ou qui n'est pas une
 base est signalé, et la collecte se fait sans base précédente.}
+
+\item{authors}{Chemin du référentiel des auteurs, par défaut `authors.yml`
+à la racine du dépôt.}
 }
 \value{
 Une liste de classe `ofceweb_contents_collection` :
@@ -29,6 +36,10 @@ Une liste de classe `ofceweb_contents_collection` :
     - `duplicate_id` : entrée écartée parce que son `id` est déjà pris ;
     - `parent_unresolved` : `parent` qui ne désigne aucun enregistrement ;
     - `previous_invalid` : base précédente illisible ;
+    - `author_unknown` : nom d'auteur absent du référentiel, une anomalie
+      par nom et par contenu ;
+    - `authors_invalid` : référentiel des auteurs absent ou invalide (une
+      seule anomalie, `id` vaut `NA`, `file` le chemin du référentiel) ;
   * `n_declarations` : le nombre de fichiers trouvés dans `registry/`.
 }
 \description{
@@ -60,8 +71,9 @@ les manifestes sont retéléchargés, en HTTP à leur `manifest_url`.
 4. Chaque entrée d'un manifeste devient un enregistrement. Un enregistrement
    garde les champs v1 du manifeste (schéma `manifest-1.0.json`), dans
    l'ordre du schéma, et ajoute les cinq champs de l'agrégateur :
-   * `author_ids` : une liste de `null`, de la longueur de `authors` (le
-     rapprochement avec le référentiel des auteurs n'est pas encore fait) ;
+   * `author_ids` : de même longueur et dans le même ordre que `authors`,
+     l'`id` de la fiche du référentiel des auteurs qui porte ce nom, ou
+     `null` (voir l'étape 6) ;
    * `children` : les `id` des enregistrements dont le `parent` désigne ce
      contenu, triés par `date_published` puis par `id` ;
    * `status` : celui de la déclaration (celle d'`ofce-blog` pour un post) ;
@@ -82,6 +94,21 @@ les manifestes sont retéléchargés, en HTTP à leur `manifest_url`.
    ses déclarations réussissent ou échouent ensemble, l'entrée de
    chaque déclaration garde le statut de sa déclaration, sans doublon, et
    les autres entrées prennent celui de la déclaration de leur `parent`.
+6. Les noms de `authors` de chaque enregistrement, y compris ceux repris
+   de la base précédente, sont rapprochés du référentiel des auteurs
+   (`authors.yml`, contrôlé par [check_authors()]). Un nom est reconnu
+   quand il est égal au `name` ou à l'un des `aliases` d'une fiche, une
+   fois les deux normalisés : casse, accents et ponctuation (tirets,
+   points, apostrophes) ignorés, espaces en trop supprimés.
+   « Guillaume Allégre » est ainsi reconnu par la fiche « Guillaume
+   Allègre », sans alias. Il n'y a pas de rapprochement approché.
+   Un nom non reconnu donne `null` et une anomalie `author_unknown`.
+
+   Si le référentiel est absent ou invalide, la collecte continue : un
+   enregistrement dont `authors` est identique à celui de la base
+   précédente reprend ses `author_ids`, les autres reçoivent des `null`.
+   Une seule anomalie `authors_invalid` reprend les erreurs du référentiel,
+   sans anomalie `author_unknown`.
 
 Le package `jsonvalidate` est nécessaire. Il n'est pas installé avec
 ofceweb : la fonction propose de l'installer au premier appel.

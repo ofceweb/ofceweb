@@ -1,0 +1,64 @@
+# Exemples invalides du référentiel des auteurs v1 et erreurs attendues.
+#
+# Une entrée par fichier de exemples-authors/invalides/. Chaque fichier est un
+# référentiel complet (authors.yml), contrôlé par ofceweb::check_authors(). Les
+# règles qui portent sur plusieurs fiches (id en double, nom ou alias partagé,
+# id supprimé ou renommé) se testent sur des référentiels construits dans les
+# tests.
+#
+# Pour chaque erreur attendue :
+#   field   : champ concerné (null pour une erreur qui porte sur tout le fichier)
+#   message : extrait du message rendu par ofceweb::check_authors()
+#
+# Les tests du package lisent ce fichier : la liste des cas n'existe qu'ici.
+
+id-absent.yml:
+  description: Fiche sans id.
+  errors:
+    - field: id
+      message: 'champ obligatoire manquant'
+id-majuscules.yml:
+  description: id avec des majuscules.
+  errors:
+    - field: id
+      message: 'doit être au format prenom-nom'
+id-accent.yml:
+  description: id avec un accent.
+  errors:
+    - field: id
+      message: 'doit être au format prenom-nom'
+name-vide.yml:
+  description: name vide.
+  errors:
+    - field: name
+      message: 'ne doit pas être vide'
+champ-inconnu.yml:
+  description: Champ email, qui appartient à la base d'équipe et pas au référentiel.
+  errors:
+    - field: email
+      message: 'champ inconnu'
+orcid-invalide.yml:
+  description: orcid incomplet.
+  errors:
+    - field: orcid
+      message: 'doit être un identifiant ORCID'
+aliases-chaine.yml:
+  description: aliases écrit comme une chaîne au lieu d'une liste.
+  errors:
+    - field: aliases
+      message: 'doit être une liste'
+racine-objet.yml:
+  description: Une fiche seule, sans tiret, au lieu d'une liste de fiches.
+  errors:
+    - field: null
+      message: 'doit être une liste de fiches'
+yaml-illisible.yml:
+  description: YAML mal formé (crochet non fermé).
+  errors:
+    - field: null
+      message: 'YAML illisible'
+vide.yml:
+  description: Fichier sans aucune fiche ni liste.
+  errors:
+    - field: null
+      message: 'référentiel vide'

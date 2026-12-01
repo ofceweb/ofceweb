@@ -322,6 +322,7 @@ manifest_pattern_message <- function(field) {
     pdf_url = "doit être une URL absolue en https",
     declared_at = "doit être une date et une heure en UTC au format AAAA-MM-JJThh:mm:ssZ (ex. 2026-06-15T14:32:00Z)",
     declared_by = "doit être un login GitHub (lettres, chiffres et tirets simples, sans tiret au début ni à la fin)",
+    orcid = "doit être un identifiant ORCID au format 0000-0000-0000-000X",
     "ne respecte pas le format attendu"
   )
 }

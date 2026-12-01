@@ -70,6 +70,7 @@ Imports:
     rprojroot,
     servr,
     staticryptR,
+    stringi,
     stringr,
     systemfonts,
     tibble,

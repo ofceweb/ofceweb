@@ -132,6 +132,8 @@ reference:
   - validate_manifest
   - check_registry
   - check_registry_ci
+  - check_authors
+  - check_authors_ci
   - collect_contents
   - collect_contents_ci
   - write_contents

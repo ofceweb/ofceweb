@@ -1,5 +1,27 @@
 ## ofceweb (development version)
 
+### Référentiel des auteurs
+
+* Nouveau schéma JSON Schema (draft-07) du référentiel des auteurs,
+  `inst/schema/authors-1.0.json` : le fichier `authors.yml` de
+  `ofceweb/contentdb`, une liste de fiches `id` (format `prenom-nom`),
+  `name`, `aliases` et `orcid` facultatifs, aucun champ inconnu.
+* Nouvelle fonction `check_authors()` : contrôle le référentiel (schéma,
+  `id` unique, nom ou alias qui ne désigne qu'une fiche une fois
+  normalisé, aucun `id` supprimé ou renommé par rapport à la version
+  précédente) et rend toutes les erreurs en français.
+  `check_authors_ci()` est le point d'entrée de la CI de `contentdb`.
+* Exemples valides et invalides dans `inst/schema/exemples-authors/`, avec
+  les erreurs attendues dans `invalides.yml`.
+* `collect_contents()` remplit `author_ids` : chaque nom de `authors` est
+  rapproché d'une fiche par son `name` ou ses `aliases`, casse, accents et
+  ponctuation ignorés. Un nom non reconnu donne `null` et une anomalie
+  `author_unknown`. Un référentiel absent ou invalide n'arrête pas la
+  collecte : les `author_ids` d'un contenu aux auteurs inchangés sont
+  repris de la base précédente, et une seule anomalie `authors_invalid`
+  est signalée. Nouvel argument `authors`, le chemin du référentiel.
+* L'article « Valider un manifeste » décrit le référentiel des auteurs.
+
 ### Publications en PDF seul
 
 * Nouvel article « Décrire une publication en PDF seul »

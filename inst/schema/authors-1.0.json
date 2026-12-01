@@ -1,0 +1,34 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/ofceweb/ofceweb/main/inst/schema/authors-1.0.json",
+  "title": "Référentiel des auteurs de la base des contenus, version 1.0",
+  "description": "Le référentiel des auteurs vit dans le dépôt ofceweb/contentdb, dans le fichier authors.yml : une liste de fiches, une par auteur (personne, signature collective ou pseudonyme). À chaque collecte, chaque nom saisi dans le champ authors d'un manifeste est rapproché d'une fiche par son name ou l'un de ses aliases, après normalisation (casse, accents et ponctuation ignorés), et l'id de la fiche entre dans le champ author_ids de la base. Les informations sur les personnes (email, statut, département, photo) vivent dans la base d'équipe de l'institut, qui reprend le même id. Les règles qui portent sur plusieurs fiches (id unique, nom ou alias qui ne désigne qu'une fiche, id jamais supprimé ni renommé) ne peuvent pas s'exprimer ici et sont vérifiées par ofceweb::check_authors(). Un champ inconnu est refusé.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "name"],
+    "properties": {
+      "id": {
+        "description": "Identifiant de l'auteur, au format prenom-nom : minuscules sans accents, lettres et chiffres, segments séparés par des tirets (ex. xavier-timbeau, departement-analyse-prevision). Suffixe -2, -3… pour un homonyme. L'id ne change jamais : il est repris par la base d'équipe et les pages d'auteur.",
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "name": {
+        "description": "Nom d'affichage actuel de l'auteur (ex. Guillaume Allègre). Après un changement de nom, l'ancien nom passe dans aliases.",
+        "type": "string",
+        "minLength": 1
+      },
+      "aliases": {
+        "description": "Autres graphies du nom rencontrées dans les manifestes (ex. Hervé Péléreaux pour Hervé Péléraux). Une variante qui ne diffère que par la casse, les accents ou la ponctuation n'a pas besoin d'alias.",
+        "type": "array",
+        "items": { "type": "string", "minLength": 1 }
+      },
+      "orcid": {
+        "description": "Identifiant ORCID de l'auteur, s'il en a un (ex. 0000-0002-6198-5953).",
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$"
+      }
+    }
+  }
+}

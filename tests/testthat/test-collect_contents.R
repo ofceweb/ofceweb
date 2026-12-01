@@ -17,7 +17,7 @@ test_that("S1 : cinq WP déclarés donnent cinq enregistrements, sans anomalie",
   expect_equal(r$status, "published")
   expect_equal(r$manifest_url, murl("ofce-wp-2026-6-fr"))
   expect_equal(r$collected_at, "2026-11-18T12:00:00Z")
-  expect_equal(r$author_ids, list(NULL))
+  expect_equal(r$author_ids, list("xavier-timbeau"))
   expect_equal(r$children, list())
   expect_equal(r$title, "Titre du document")
 })
@@ -514,9 +514,9 @@ test_that("CA2 : write_contents() écrit un tableau trié par id, aux tableaux p
   expect_equal(back, res$contents)
   wp <- back[[match("ofce-wp-2026-6-fr", ids)]]
   expect_equal(wp$authors, list("Xavier Timbeau"))
-  expect_equal(wp$author_ids, list(NULL))
+  expect_equal(wp$author_ids, list("xavier-timbeau"))
   expect_equal(wp$jel, list("E37"))
-  expect_match(text, '"author_ids": \\[\\s*null\\s*\\]')
+  expect_match(text, '"author_ids": \\[\\s*"xavier-timbeau"\\s*\\]')
   expect_match(text, '"translation_id": null')
   expect_equal(back[[match("ofce-blog", ids)]]$children, list("ofce-post-2026-1-fr"))
   expect_match(text, '"children": \\[\\s*"ofce-post-2026-1-fr"\\s*\\]')
@@ -534,7 +534,8 @@ test_that("CA5 : chaque anomalie a un type connu, son fichier et un message", {
 
   expect_named(a, c("type", "id", "file", "message"))
   expect_true(all(a$type %in% c("declaration_invalid", "manifest_unreachable", "manifest_invalid", "id_mismatch",
-                                "duplicate_id", "parent_unresolved", "previous_invalid")))
+                                "duplicate_id", "parent_unresolved", "previous_invalid",
+                                "author_unknown", "authors_invalid")))
   expect_false(any(is.na(a$file)))
   expect_true(all(nzchar(a$message)))
   msgs <- capture_messages(print(res))

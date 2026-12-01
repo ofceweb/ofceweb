@@ -27,8 +27,9 @@
 #' 4. Chaque entrée d'un manifeste devient un enregistrement. Un enregistrement
 #'    garde les champs v1 du manifeste (schéma `manifest-1.0.json`), dans
 #'    l'ordre du schéma, et ajoute les cinq champs de l'agrégateur :
-#'    * `author_ids` : une liste de `null`, de la longueur de `authors` (le
-#'      rapprochement avec le référentiel des auteurs n'est pas encore fait) ;
+#'    * `author_ids` : de même longueur et dans le même ordre que `authors`,
+#'      l'`id` de la fiche du référentiel des auteurs qui porte ce nom, ou
+#'      `null` (voir l'étape 6) ;
 #'    * `children` : les `id` des enregistrements dont le `parent` désigne ce
 #'      contenu, triés par `date_published` puis par `id` ;
 #'    * `status` : celui de la déclaration (celle d'`ofce-blog` pour un post) ;
@@ -49,6 +50,21 @@
 #'    ses déclarations réussissent ou échouent ensemble, l'entrée de
 #'    chaque déclaration garde le statut de sa déclaration, sans doublon, et
 #'    les autres entrées prennent celui de la déclaration de leur `parent`.
+#' 6. Les noms de `authors` de chaque enregistrement, y compris ceux repris
+#'    de la base précédente, sont rapprochés du référentiel des auteurs
+#'    (`authors.yml`, contrôlé par [check_authors()]). Un nom est reconnu
+#'    quand il est égal au `name` ou à l'un des `aliases` d'une fiche, une
+#'    fois les deux normalisés : casse, accents et ponctuation (tirets,
+#'    points, apostrophes) ignorés, espaces en trop supprimés.
+#'    « Guillaume Allégre » est ainsi reconnu par la fiche « Guillaume
+#'    Allègre », sans alias. Il n'y a pas de rapprochement approché.
+#'    Un nom non reconnu donne `null` et une anomalie `author_unknown`.
+#'
+#'    Si le référentiel est absent ou invalide, la collecte continue : un
+#'    enregistrement dont `authors` est identique à celui de la base
+#'    précédente reprend ses `author_ids`, les autres reçoivent des `null`.
+#'    Une seule anomalie `authors_invalid` reprend les erreurs du référentiel,
+#'    sans anomalie `author_unknown`.
 #'
 #' Le package `jsonvalidate` est nécessaire. Il n'est pas installé avec
 #' ofceweb : la fonction propose de l'installer au premier appel.
@@ -58,6 +74,8 @@
 #'   d'enregistrements (le `contents` d'une collecte précédente), ou `NULL`.
 #'   Un fichier absent vaut `NULL` ; un fichier illisible ou qui n'est pas une
 #'   base est signalé, et la collecte se fait sans base précédente.
+#' @param authors Chemin du référentiel des auteurs, par défaut `authors.yml`
+#'   à la racine du dépôt.
 #'
 #' @returns Une liste de classe `ofceweb_contents_collection` :
 #'   * `contents` : la base, liste d'enregistrements triée par `id` ;
@@ -73,6 +91,10 @@
 #'     - `duplicate_id` : entrée écartée parce que son `id` est déjà pris ;
 #'     - `parent_unresolved` : `parent` qui ne désigne aucun enregistrement ;
 #'     - `previous_invalid` : base précédente illisible ;
+#'     - `author_unknown` : nom d'auteur absent du référentiel, une anomalie
+#'       par nom et par contenu ;
+#'     - `authors_invalid` : référentiel des auteurs absent ou invalide (une
+#'       seule anomalie, `id` vaut `NA`, `file` le chemin du référentiel) ;
 #'   * `n_declarations` : le nombre de fichiers trouvés dans `registry/`.
 #'
 #' @seealso [write_contents()] pour écrire `contents.json`,
@@ -87,7 +109,7 @@
 #' write_contents(res, "contents.json")
 #' }
 #' @export
-collect_contents <- function(root = ".", previous = NULL) {
+collect_contents <- function(root = ".", previous = NULL, authors = file.path(root, "authors.yml")) {
   anomalies <- list(collect_anomaly_rows())
   note <- function(type, id, file, message) {
     anomalies[[length(anomalies) + 1L]] <<- collect_anomaly_rows(type, id, file, message)
@@ -210,6 +232,37 @@ collect_contents <- function(root = ".", previous = NULL) {
     note("parent_unresolved", id, src[[id]], sprintf(
       "le parent %s ne désigne aucun contenu de la base : l'enregistrement est gardé avec ce parent.", parents[[id]]
     ))
+  }
+
+  # 6. Auteurs
+  ref <- check_authors(authors)
+  label <- if (identical(authors, file.path(root, "authors.yml"))) "authors.yml" else authors
+  if (!ref$valid) {
+    note("authors_invalid", NA_character_, label, paste0(
+      "référentiel des auteurs invalide, author_ids repris de la base précédente quand authors n'a pas changé, null sinon : ",
+      paste(authors_error_text(ref$errors), collapse = " ; ")
+    ))
+  }
+  index <- if (ref$valid) authors_index(ref$authors) else character()
+  for (id in sort(ids, method = "radix")) {
+    names_au <- base[[id]][["authors"]] %||% list()
+    if (ref$valid) {
+      keys <- author_key(unlist(names_au) %||% character())
+      found <- unname(index[keys])
+      author_ids <- lapply(found, function(x) if (is.na(x)) NULL else x)
+      for (k in which(is.na(found))) {
+        note("author_unknown", id, src[[id]], sprintf(
+          "auteur non reconnu : « %s ». Ajoutez ce nom en alias d'une fiche de authors.yml, ou créez sa fiche.",
+          names_au[[k]]
+        ))
+      }
+    } else {
+      old <- prev$records[[match(id, prev_ids)]] %||% list()
+      same <- !is.null(old[["author_ids"]]) && identical(old[["authors"]], names_au) &&
+        length(old[["author_ids"]]) == length(names_au)
+      author_ids <- if (same) old[["author_ids"]] else rep(list(NULL), length(names_au))
+    }
+    base[[id]]["author_ids"] <- list(author_ids)
   }
 
   base <- unname(base[order(ids, method = "radix")])

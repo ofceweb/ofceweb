@@ -72,16 +72,24 @@ L'identifiant (`id`) est unique dans la base et **ne change jamais**,
 même si le titre ou l'adresse du PDF changent. Il est en minuscules,
 fait de lettres, de chiffres et de tirets, sans tiret au début ni à la
 fin, ni deux tirets de suite. Les numéros s'écrivent sans zéro de
-remplissage (`6`, pas `06`). `{annee}` est l'année de `date_published`
-et `{lang}` la langue du PDF, `fr` ou `en`.
+remplissage (`6`, pas `06`). `{lang}` est la langue du PDF, `fr` ou
+`en`.
 
-| Publication | Identifiant | Exemple |
-|---|---|---|
-| Étude et rapport | `{institution}-report-{annee}-{nom du PDF}-{lang}` | `ofce-report-2025-rtp-dric-2025-ofce-fr` |
-| Document de travail | `ofce-wp-{annee}-{numéro}-{lang}` | `ofce-wp-2019-12-fr` |
-| Policy brief | `ofce-pb-{numéro}-{lang}` | `ofce-pb-82-fr` |
-| Numéro de la Revue | `ofce-revue-{annee}-{numéro}-{lang}` | `ofce-revue-2026-194-fr` |
-| Article de la Revue | `ofce-revue-article-{annee}-{numéro}-{rang}-{lang}` | `ofce-revue-article-2026-194-1-fr` |
+| Publication | Identifiant | `{annee}` | Exemple |
+|---|---|---|---|
+| Étude et rapport | `{institution}-report-{annee}-{nom du PDF}-{lang}` | année de `date_published` | `ofce-report-2025-rtp-dric-2025-ofce-fr` |
+| Document de travail | `ofce-wp-{annee}-{numéro}-{lang}` | année du numéro | `ofce-wp-2019-12-fr` |
+| Policy brief | `ofce-pb-{numéro}-{lang}` | sans année | `ofce-pb-82-fr` |
+| Numéro de la Revue | `ofce-revue-{annee}-{numéro}-{lang}` | année du numéro | `ofce-revue-2026-194-fr` |
+| Article de la Revue | `ofce-revue-article-{annee}-{numéro}-{rang}-{lang}` | année du numéro | `ofce-revue-article-2026-194-1-fr` |
+
+L'année du numéro d'un document de travail est celle de son adresse
+`/wp/{annee}/{n}/` et de son nom de fichier : `WP2006-05.pdf` donne
+`ofce-wp-2006-5-fr`. Elle peut différer de l'année de `date_published`,
+et c'est elle qui compte : `WP2006-05.pdf`, daté du 2005-03-01 dans
+`working_papers.yml`, prendrait avec l'année de la date l'identifiant
+de `WP2005-05.pdf`. De même, un numéro ou un article de la Revue prend
+l'année de son numéro.
 
 Pour une étude et rapport, le **nom du PDF** se transforme ainsi, dans
 cet ordre :
@@ -222,8 +230,10 @@ voir la section « Valider hors de R » de `vignette("manifestes")`.
 ## Déclarer
 
 Un manifeste publié n'entre dans la base qu'une fois déclaré : un
-fichier `registry/{annee}/{id}.json` dans `contentdb`, où `{annee}` est
-celle de `date_published`.
+fichier `registry/{annee}/{id}.json` dans `contentdb`. Ici, `{annee}`
+est toujours l'année de `date_published`, même quand l'identifiant
+porte une autre année : `WP2006-05.pdf`, daté du 2005-03-01, se déclare
+dans `registry/2005/ofce-wp-2006-5-fr.json`.
 
 ```json
 {

@@ -107,6 +107,21 @@
   une base en ligne injoignable ou illisible arrête la session en échec,
   sans rien écrire, pour ne jamais publier une base privée de ses reprises.
 
+### Rapport de collecte et `collect_report_ci()`
+
+* `collect_contents_ci()` gagne l'argument `report` : il écrit le rapport
+  du passage (anomalies, contenus publiés sans thème) même quand la base
+  n'est pas publiée.
+* Nouvelle fonction `collect_report_ci()`, dernière étape du workflow de
+  collecte de `contentdb` : elle affiche le rapport sur la page du passage
+  et tient à jour une issue unique « Rapport de collecte » (étiquette
+  `rapport-de-collecte`). Elle ne commente, en mentionnant les personnes
+  de `REPORT_MENTIONS`, que quand un problème nouveau apparaît ou que le
+  dernier disparaît ; elle ferme l'issue quand il ne reste rien et la
+  rouvre quand un problème revient. Une base non publiée est signalée une
+  seule fois tant que l'échec dure. Les contenus sans thème publiés depuis
+  30 jours au plus sont listés, les plus anciens comptés par type.
+
 ### Déclaration dans la base au déploiement
 
 * En production, `deploy_wp()` et `deploy_pb()` (et donc `deploy()` et

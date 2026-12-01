@@ -4,7 +4,12 @@
 \alias{collect_contents_ci}
 \title{Point d'entrée de la CI de collecte de `contentdb`}
 \usage{
-collect_contents_ci(root = ".", previous_url = NULL, path = "contents.json")
+collect_contents_ci(
+  root = ".",
+  previous_url = NULL,
+  path = "contents.json",
+  report = NULL
+)
 }
 \arguments{
 \item{root}{Racine du dépôt, qui doit contenir le dossier `registry/`.}
@@ -13,6 +18,9 @@ collect_contents_ci(root = ".", previous_url = NULL, path = "contents.json")
 collecte sans base précédente.}
 
 \item{path}{Fichier où écrire la nouvelle base.}
+
+\item{report}{Fichier où écrire le rapport de collecte, lu ensuite par
+[collect_report_ci()]. `NULL` : pas de rapport.}
 }
 \value{
 Le résultat de [collect_contents()], invisible, quand la base a été
@@ -34,6 +42,9 @@ le FTP. Le dépôt ne contient aucune logique.
    ne répond pas au même moment.
 2. [collect_contents()] collecte tout le journal, et le résultat est
    affiché, anomalies comprises.
+   Si `report` est donné, le rapport de collecte (problèmes du passage,
+   contenus sans thème) y est écrit, pour [collect_report_ci()], même
+   quand la base n'est ensuite pas écrite.
 3. Si la base en ligne est illisible (anomalie `previous_invalid`), la
    session se termine avec le code de sortie 1 et `path` n'est pas écrit :
    la base en ligne reste inchangée. Si elle est réellement corrompue, la
@@ -53,5 +64,6 @@ ofceweb::collect_contents_ci(".", Sys.getenv("CONTENTS_URL"), "contents.json")
 }
 }
 \seealso{
-[collect_contents()], [write_contents()], [check_registry_ci()].
+[collect_contents()], [write_contents()], [collect_report_ci()],
+  [check_registry_ci()].
 }

@@ -45,7 +45,7 @@ test_that("S9, CA4 : la base en ligne sert de base précédente, le passage réu
 
   expect_null(exit$status)
   expect_true(file.exists(run$out))
-  expect_anomaly(run$res, "manifest_unreachable", "ofce-wp-2026-6-fr", "repris (1)")
+  expect_anomaly(run$res, "manifest_unreachable", "ofce-wp-2026-6-fr", "l'enregistrement précédent est conservé")
   base <- jsonlite::read_json(run$out)
   expect_equal(vapply(base, function(r) r$id, ""), "ofce-wp-2026-6-fr")
   expect_equal(base[[1]]$collected_at, "2026-11-01T06:00:00Z")

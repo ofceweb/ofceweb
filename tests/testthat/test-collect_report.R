@@ -263,7 +263,9 @@ test_that("CA3, S9, S10, S12 : thèmes manquants récents listés, anciens compt
 
   md <- collect_report_markdown(rep, published = TRUE, run_url = run_url())
   expect_match(md$sections, "Contenus sans thème", fixed = TRUE)
-  expect_match(md$sections, "1 blog, 1 working-paper", fixed = TRUE)
+  expect_match(md$sections, "1 blog, 1 document de travail", fixed = TRUE)
+  expect_match(md$sections, "`ofce-wp-2026-20-fr` (registry/2026/ofce-wp-2026-20-fr.json) : document de travail du 21/11/2026, sans thème.", fixed = TRUE)
+  expect_match(md$sections, "billet du 25/11/2026, sans thème.", fixed = TRUE)
   expect_no_match(md$sections, "ofce-wp-2026-21-fr", fixed = TRUE)
   expect_no_match(md$sections, "ofce-wp-2026-24-fr", fixed = TRUE)
 })
@@ -283,7 +285,7 @@ test_that("CA2, S11 : un contenu qui dépasse 30 jours passe au décompte sans c
 
   body <- the_issue(gh)$body
   expect_no_match(body, "`ofce-wp-2026-20-fr`", fixed = TRUE)
-  expect_match(body, "1 working-paper", fixed = TRUE)
+  expect_match(body, "1 document de travail", fixed = TRUE)
   expect_equal(the_issue(gh)$state, "open")
   expect_length(gh$comments[[1]], 1L)
 })
@@ -301,7 +303,7 @@ test_that("D13 : le stock ancien seul ne garde pas l'issue ouverte", {
 
   issue <- the_issue(gh)
   expect_equal(issue$state, "closed")
-  expect_match(issue$body, "1 working-paper", fixed = TRUE)
+  expect_match(issue$body, "1 document de travail", fixed = TRUE)
   expect_length(gh$comments[[1]], 2L)
   expect_match(gh$comments[[1]][2], "Plus aucun problème", fixed = TRUE)
 })
@@ -380,7 +382,7 @@ test_that("S14 : un référentiel invalide donne une seule ligne, sans nom non r
   types <- vapply(rep$problems, function(p) p$type, "")
   expect_equal(types, "authors_invalid")
   md <- collect_report_markdown(rep, published = TRUE, run_url = run_url())
-  expect_match(md$sections, "authors.yml", fixed = TRUE)
+  expect_match(md$sections, "\n- `authors.yml` : référentiel des auteurs invalide, auteurs non rapprochés", fixed = TRUE)
 })
 
 test_that("CA5 : le résumé est écrit à chaque passage, même sans problème ni issue", {

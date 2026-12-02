@@ -21,6 +21,10 @@ Quarto et ne passent plus par un PDF seul (voir
 et
 [`vignette("policy-briefs")`](https://ofceweb.github.io/ofceweb/articles/policy-briefs.md)).
 
+Les chapitres des Repères (collections France et Europe de l’OFCE,
+International du CEPII) ne se décrivent pas encore : ils demandent leurs
+propres types dans le schéma, et leur règle sera ajoutée à cet article.
+
 En quatre étapes :
 
 1.  écrire le manifeste, un fichier JSON ;
@@ -79,7 +83,7 @@ L’année du numéro d’un document de travail est celle de son adresse
 et c’est elle qui compte : `WP2006-05.pdf`, daté du 2005-03-01 dans
 `working_papers.yml`, prendrait avec l’année de la date l’identifiant de
 `WP2005-05.pdf`. De même, un numéro ou un article de la Revue prend
-l’année de son numéro.
+l’année de son numéro (voir « Les cas de la Revue » ci-dessous).
 
 Pour une étude et rapport, le **nom du PDF** se transforme ainsi, dans
 cet ordre :
@@ -115,9 +119,60 @@ normaliser_nom_pdf("OFCE%20February%202024_final.pdf")
 #> [1] "ofce-february-2024-final"
 ```
 
+### Les cas de la Revue
+
 Pour un article de la Revue, le **rang** est celui de l’article dans le
-numéro, tel qu’il figure au début du nom de son PDF :
-`1-194OFCE_2026.pdf` est l’article 1 du numéro 194.
+numéro, tel qu’il figure au début du nom de son PDF, sans zéro devant :
+`1-194OFCE_2026.pdf` est l’article 1 du numéro 194. Le numéro et l’année
+se lisent dans `publications/revue-data.yml` du dépôt `webhome` (`num`
+et `year` du numéro). Quelques numéros sortent de cette règle.
+
+**L’année est toujours celle du numéro**, et non celle du dossier où le
+PDF est rangé. `2-134` est rangé sous `pdf/revue/2005/`, mais il
+appartient au numéro 134 de 2014 : `ofce-revue-article-2014-134-2-fr`.
+
+**Un fichier qui porte un `r` devant le numéro** (`1-r150`) est
+l’introduction du numéro : il prend le rang 0. C’est le nom du fichier
+qui compte, pas le titre : un article intitulé « Introduction » dont le
+fichier n’a pas de `r` garde le rang de son fichier.
+
+| Fichier                            | `id`                               |
+|------------------------------------|------------------------------------|
+| `1-r150`                           | `ofce-revue-article-2017-150-0-fr` |
+| `1-150`                            | `ofce-revue-article-2017-150-1-fr` |
+| `7-144`, intitulé « Introduction » | `ofce-revue-article-2015-144-7-fr` |
+
+**Un hors-série** prend comme numéro le `num` qu’il a dans
+`revue-data.yml`, de la forme `{annee}01`. Ses articles prennent comme
+rang l’entier au début du nom de leur fichier, sans zéro devant, quelle
+que soit la suite du nom :
+
+| Fichier                   | `id`                                  |
+|---------------------------|---------------------------------------|
+| numéro hors-série de 2013 | `ofce-revue-2013-201301-en`           |
+| `1-si2013`                | `ofce-revue-article-2013-201301-1-en` |
+| `02-si2015`               | `ofce-revue-article-2015-201501-2-en` |
+| `1-2012-1`                | `ofce-revue-article-2012-201201-1-fr` |
+| `1-202201OFCE`            | `ofce-revue-article-2022-202201-1-fr` |
+
+Un article du hors-série `201601` rangé sous `pdf/revue/2017/` prend
+l’année 2016. Si le nom d’un fichier ne commence pas par un entier, ne
+lui inventez pas de rang : signalez-le à Data Champ’.
+
+**Le numéro 134 existe en français et en anglais.** Dans
+`revue-data.yml`, la version anglaise, « Reforming Europe », est le
+numéro `1341`, sans articles. Ce n’est pas un numéro de la Revue : elle
+prend l’identifiant anglais du numéro 134, et les deux versions sont
+reliées par leur `translation_id`. Les articles anglais, rangés sous le
+numéro 134 dans `revue-data.yml` (`1-134-en`, `2-134-en`…), ont pour
+`parent` le numéro anglais.
+
+| Publication | `id` | `translation_id` | `parent` |
+|----|----|----|----|
+| Numéro 134 en français | `ofce-revue-2014-134-fr` | `ofce-revue-2014-134` | `null` |
+| Numéro `1341`, en anglais | `ofce-revue-2014-134-en` | `ofce-revue-2014-134` | `null` |
+| Article `1-134` | `ofce-revue-article-2014-134-1-fr` | `ofce-revue-article-2014-134-1` | `ofce-revue-2014-134-fr` |
+| Article `1-134-en` | `ofce-revue-article-2014-134-1-en` | `ofce-revue-article-2014-134-1` | `ofce-revue-2014-134-en` |
 
 ## Les champs
 
@@ -213,11 +268,13 @@ Avant de publier, on valide le fichier local ; après, l’adresse en ligne
 
 library(ofceweb)
 
-validate_manifest("ofce-report-2025-rtp-dric-2025-ofce-fr.json")
-validate_manifest(paste0(
+res <- validate_manifest("ofce-report-2025-rtp-dric-2025-ofce-fr.json")
+res <- validate_manifest(paste0(
   "https://www.ofce.fr/pdf/etudes/2025/",
   "ofce-report-2025-rtp-dric-2025-ofce-fr.json"
 ))
+res$valid
+res$errors
 ```
 
 `res$valid` vaut `TRUE` quand le manifeste est conforme ; sinon

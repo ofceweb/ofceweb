@@ -101,6 +101,10 @@ contenus.</li>
 Quarto et ne passent plus par un PDF seul (voir
 <code><a href="../articles/working-papers.html">vignette("working-papers")</a></code> et
 <code><a href="../articles/policy-briefs.html">vignette("policy-briefs")</a></code>).</p>
+<p>Les chapitres des Repères (collections France et Europe de l’OFCE,
+International du CEPII) ne se décrivent pas encore : ils demandent leurs
+propres types dans le schéma, et leur règle sera ajoutée à cet
+article.</p>
 <p>En quatre étapes :</p>
 <ol style="list-style-type: decimal">
 <li>écrire le manifeste, un fichier JSON ;</li>
@@ -216,7 +220,8 @@ peut différer de l’année de <code>date_published</code>, et c’est elle
 qui compte : <code>WP2006-05.pdf</code>, daté du 2005-03-01 dans
 <code>working_papers.yml</code>, prendrait avec l’année de la date
 l’identifiant de <code>WP2005-05.pdf</code>. De même, un numéro ou un
-article de la Revue prend l’année de son numéro.</p>
+article de la Revue prend l’année de son numéro (voir « Les cas de la
+Revue » ci-dessous).</p>
 <p>Pour une étude et rapport, le <strong>nom du PDF</strong> se
 transforme ainsi, dans cet ordre :</p>
 <ol style="list-style-type: decimal">
@@ -268,9 +273,139 @@ transforme ainsi, dans cet ordre :</p>
 <span><span class="op">}</span></span>
 <span><span class="fu">normaliser_nom_pdf</span><span class="op">(</span><span class="st">"OFCE%20February%202024_final.pdf"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "ofce-february-2024-final"</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="les-cas-de-la-revue">Les cas de la Revue<a class="anchor" aria-label="anchor" href="#les-cas-de-la-revue"></a>
+</h3>
 <p>Pour un article de la Revue, le <strong>rang</strong> est celui de
-l’article dans le numéro, tel qu’il figure au début du nom de son PDF :
-<code>1-194OFCE_2026.pdf</code> est l’article 1 du numéro 194.</p>
+l’article dans le numéro, tel qu’il figure au début du nom de son PDF,
+sans zéro devant : <code>1-194OFCE_2026.pdf</code> est l’article 1 du
+numéro 194. Le numéro et l’année se lisent dans
+<code>publications/revue-data.yml</code> du dépôt <code>webhome</code>
+(<code>num</code> et <code>year</code> du numéro). Quelques numéros
+sortent de cette règle.</p>
+<p><strong>L’année est toujours celle du numéro</strong>, et non celle
+du dossier où le PDF est rangé. <code>2-134</code> est rangé sous
+<code>pdf/revue/2005/</code>, mais il appartient au numéro 134 de 2014 :
+<code>ofce-revue-article-2014-134-2-fr</code>.</p>
+<p><strong>Un fichier qui porte un <code>r</code> devant le
+numéro</strong> (<code>1-r150</code>) est l’introduction du numéro : il
+prend le rang 0. C’est le nom du fichier qui compte, pas le titre : un
+article intitulé « Introduction » dont le fichier n’a pas de
+<code>r</code> garde le rang de son fichier.</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Fichier</th>
+<th><code>id</code></th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>1-r150</code></td>
+<td><code>ofce-revue-article-2017-150-0-fr</code></td>
+</tr>
+<tr class="even">
+<td><code>1-150</code></td>
+<td><code>ofce-revue-article-2017-150-1-fr</code></td>
+</tr>
+<tr class="odd">
+<td>
+<code>7-144</code>, intitulé « Introduction »</td>
+<td><code>ofce-revue-article-2015-144-7-fr</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Un hors-série</strong> prend comme numéro le <code>num</code>
+qu’il a dans <code>revue-data.yml</code>, de la forme
+<code>{annee}01</code>. Ses articles prennent comme rang l’entier au
+début du nom de leur fichier, sans zéro devant, quelle que soit la suite
+du nom :</p>
+<table class="table">
+<thead><tr class="header">
+<th>Fichier</th>
+<th><code>id</code></th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>numéro hors-série de 2013</td>
+<td><code>ofce-revue-2013-201301-en</code></td>
+</tr>
+<tr class="even">
+<td><code>1-si2013</code></td>
+<td><code>ofce-revue-article-2013-201301-1-en</code></td>
+</tr>
+<tr class="odd">
+<td><code>02-si2015</code></td>
+<td><code>ofce-revue-article-2015-201501-2-en</code></td>
+</tr>
+<tr class="even">
+<td><code>1-2012-1</code></td>
+<td><code>ofce-revue-article-2012-201201-1-fr</code></td>
+</tr>
+<tr class="odd">
+<td><code>1-202201OFCE</code></td>
+<td><code>ofce-revue-article-2022-202201-1-fr</code></td>
+</tr>
+</tbody>
+</table>
+<p>Un article du hors-série <code>201601</code> rangé sous
+<code>pdf/revue/2017/</code> prend l’année 2016. Si le nom d’un fichier
+ne commence pas par un entier, ne lui inventez pas de rang : signalez-le
+à Data Champ’.</p>
+<p><strong>Le numéro 134 existe en français et en anglais.</strong> Dans
+<code>revue-data.yml</code>, la version anglaise, « Reforming Europe »,
+est le numéro <code>1341</code>, sans articles. Ce n’est pas un numéro
+de la Revue : elle prend l’identifiant anglais du numéro 134, et les
+deux versions sont reliées par leur <code>translation_id</code>. Les
+articles anglais, rangés sous le numéro 134 dans
+<code>revue-data.yml</code> (<code>1-134-en</code>,
+<code>2-134-en</code>…), ont pour <code>parent</code> le numéro
+anglais.</p>
+<table class="table">
+<colgroup>
+<col width="25%">
+<col width="25%">
+<col width="25%">
+<col width="25%">
+</colgroup>
+<thead><tr class="header">
+<th>Publication</th>
+<th><code>id</code></th>
+<th><code>translation_id</code></th>
+<th><code>parent</code></th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Numéro 134 en français</td>
+<td><code>ofce-revue-2014-134-fr</code></td>
+<td><code>ofce-revue-2014-134</code></td>
+<td><code>null</code></td>
+</tr>
+<tr class="even">
+<td>Numéro <code>1341</code>, en anglais</td>
+<td><code>ofce-revue-2014-134-en</code></td>
+<td><code>ofce-revue-2014-134</code></td>
+<td><code>null</code></td>
+</tr>
+<tr class="odd">
+<td>Article <code>1-134</code>
+</td>
+<td><code>ofce-revue-article-2014-134-1-fr</code></td>
+<td><code>ofce-revue-article-2014-134-1</code></td>
+<td><code>ofce-revue-2014-134-fr</code></td>
+</tr>
+<tr class="even">
+<td>Article <code>1-134-en</code>
+</td>
+<td><code>ofce-revue-article-2014-134-1-en</code></td>
+<td><code>ofce-revue-article-2014-134-1</code></td>
+<td><code>ofce-revue-2014-134-en</code></td>
+</tr>
+</tbody>
+</table>
+</div>
 </div>
 <div class="section level2">
 <h2 id="les-champs">Les champs<a class="anchor" aria-label="anchor" href="#les-champs"></a>
@@ -426,11 +561,13 @@ ligne :</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ofceweb.github.io/ofceweb/">ofceweb</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="../reference/validate_manifest.html">validate_manifest</a></span><span class="op">(</span><span class="st">"ofce-report-2025-rtp-dric-2025-ofce-fr.json"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/validate_manifest.html">validate_manifest</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span></span>
+<span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/validate_manifest.html">validate_manifest</a></span><span class="op">(</span><span class="st">"ofce-report-2025-rtp-dric-2025-ofce-fr.json"</span><span class="op">)</span></span>
+<span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/validate_manifest.html">validate_manifest</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span></span>
 <span>  <span class="st">"https://www.ofce.fr/pdf/etudes/2025/"</span>,</span>
 <span>  <span class="st">"ofce-report-2025-rtp-dric-2025-ofce-fr.json"</span></span>
-<span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">res</span><span class="op">$</span><span class="va">valid</span></span>
+<span><span class="va">res</span><span class="op">$</span><span class="va">errors</span></span></code></pre></div>
 <p><code>res$valid</code> vaut <code>TRUE</code> quand le manifeste est
 conforme ; sinon <code>res$errors</code> liste chaque erreur, en
 français. Pour un lot de manifestes générés en masse, on appelle la

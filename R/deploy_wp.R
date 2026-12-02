@@ -32,6 +32,13 @@
 #' `website.site-path` a \u00e9t\u00e9 modifi\u00e9 en dehors de [wp_version_up()]/
 #' [setup_wp()] depuis le dernier d\u00e9ploiement.
 #'
+#' En production, cette resynchronisation est **bloquante** et porte sur
+#' `FTP_SERVER_DIR` et `FTP_REDIRECT_DIR` : sans `website.site-path`, ou si
+#' l'une des deux variables ne peut pas \u00eatre pos\u00e9e, le d\u00e9ploiement
+#' est annul\u00e9 avant tout push. Les workflows `ftp_deploy.yml`,
+#' `ftp_redirect.yml` et `render_and_deploy.yml` refusent eux aussi de
+#' tourner sans ces variables.
+#'
 #' En production, avec `trigger = TRUE`, `deploy_wp()` attend ensuite la fin
 #' du workflow FTP (15 minutes au plus) et déclare le WP dans le journal de
 #' la base des contenus (`ofceweb/contentdb`), au nom de la personne qui
@@ -109,10 +116,12 @@ deploy_wp <- function(
     stable_url <- sprintf("https://www.ofce.fr/wp/%d/%d/", annee, wp)
     final_url  <- paste0(stable_url, ver_seg)
 
-    # Resynchronise FTP_SERVER_DIR depuis le site-path *actuel* -- au cas o\u00f9
-    # _quarto.yml aurait \u00e9t\u00e9 modifi\u00e9 (\u00e9dition manuelle, merge, ...) sans
-    # repasser par wp_version_up()/setup_wp() depuis le dernier d\u00e9ploiement.
-    sync_ftp_dir_var(root, "FTP_SERVER_DIR", yml$website$`site-path`)
+    # Resynchronise FTP_SERVER_DIR et FTP_REDIRECT_DIR depuis le site-path
+    # *actuel* -- au cas o\u00f9 _quarto.yml aurait \u00e9t\u00e9 modifi\u00e9 (\u00e9dition
+    # manuelle, merge, publish_wp() sans setup_wp(), ...) depuis le dernier
+    # d\u00e9ploiement. Bloquant : un WP enregistr\u00e9 ne part jamais sans ces
+    # deux variables (sinon le FTP \u00e9crit \u00e0 la racine du serveur).
+    require_wp_ftp_vars(root, yml)
 
     res <- site2branch(
       path        = root,
@@ -244,4 +253,76 @@ deploy_wp <- function(
       "Disponible : {.url {sub('/$', '', gh_url)}}")
 
   invisible(NULL)
+}
+
+#' Répertoires FTP d'un WP enregistré
+#'
+#' Calcule `FTP_SERVER_DIR` (le `site-path`, avec slash final) et
+#' `FTP_REDIRECT_DIR` (le `site-path` sans le segment de version, pour l'URL
+#' stable). Source unique partagée par [setup_wp()] et [deploy_wp()].
+#'
+#' Le dernier segment du `site-path` est censé être `version` : on le retire
+#' par sa valeur connue (comparaison de chaîne) plutôt que par une regex
+#' numérique, qui échouerait sur une version personnalisée (ex. `"v2_corr"`).
+#'
+#' @param site_path `website.site-path` du `_quarto.yml` (ex. `"2026/16/v0"`).
+#' @param version Champ `version` du `_quarto.yml`, ou `NULL`.
+#' @returns `list(server_dir, redirect_dir)`, ou `NULL` si `site_path` est
+#'   absent ou vide.
+#' @keywords internal
+#' @noRd
+wp_ftp_dirs <- function(site_path, version) {
+  if (is.null(site_path) || !nzchar(site_path)) return(NULL)
+  server_clean   <- sub("/$", "", as.character(site_path))
+  version        <- as.character(version %||% "")
+  version_suffix <- paste0("/", version)
+  redirect_clean <- if (nzchar(version) && endsWith(server_clean, version_suffix)) {
+    substr(server_clean, 1L, nchar(server_clean) - nchar(version_suffix))
+  } else {
+    server_clean
+  }
+  list(
+    server_dir   = paste0(server_clean, "/"),
+    redirect_dir = paste0(redirect_clean, "/")
+  )
+}
+
+#' Garantit FTP_SERVER_DIR et FTP_REDIRECT_DIR avant un déploiement production
+#'
+#' Pose les deux variables GitHub Actions à partir du `site-path` actuel et
+#' interrompt le déploiement si l'une d'elles ne peut pas l'être. Les
+#' workflows `ftp_deploy.yml` / `ftp_redirect.yml` refusent de toute façon
+#' de tourner sans elles ; cet arrêt côté R évite de pousser `site-deploy`
+#' pour rien et donne un message clair.
+#'
+#' @param root Racine du dépôt.
+#' @param yml `_quarto.yml` lu.
+#' @returns Invisiblement la liste renvoyée par `wp_ftp_dirs()`.
+#' @keywords internal
+#' @noRd
+require_wp_ftp_vars <- function(root, yml) {
+  dirs <- wp_ftp_dirs(yml$website$`site-path`, yml$version)
+  if (is.null(dirs))
+    cli::cli_abort(c(
+      "{.field website.site-path} absent du {.file _quarto.yml} — \\
+       déploiement annulé.",
+      "i" = "Un WP enregistré ne peut pas être déployé sans \\
+             {.envvar FTP_SERVER_DIR} ni {.envvar FTP_REDIRECT_DIR}.",
+      "i" = "Lancer {.run ofceweb::setup_wp()} pour les recalculer."
+    ))
+
+  for (name in c("FTP_SERVER_DIR", "FTP_REDIRECT_DIR")) {
+    value <- if (name == "FTP_SERVER_DIR") dirs$server_dir else dirs$redirect_dir
+    res <- set_gh_var(root, name, value, verbose = FALSE)
+    if (!isTRUE(res$ok))
+      cli::cli_abort(c(
+        "Variable GitHub {.envvar {name}} non définie — déploiement annulé.",
+        "x" = res$message,
+        "i" = "Valeur attendue : {.val {value}}."
+      ))
+  }
+  cli::cli_alert_success(
+    "Variables GitHub : {.envvar FTP_SERVER_DIR} = {.val {dirs$server_dir}}, \\
+     {.envvar FTP_REDIRECT_DIR} = {.val {dirs$redirect_dir}}")
+  invisible(dirs)
 }

@@ -142,13 +142,16 @@ cette règle.
 le PDF est rangé. `2-134` est rangé sous `pdf/revue/2005/`, mais il
 appartient au numéro 134 de 2014 : `ofce-revue-article-2014-134-2-fr`.
 
-**L'introduction d'un numéro** porte un `r` devant le numéro dans le
-nom de son fichier. Elle prend le rang 0 :
+**Un fichier qui porte un `r` devant le numéro** (`1-r150`) est
+l'introduction du numéro : il prend le rang 0. C'est le nom du fichier
+qui compte, pas le titre : un article intitulé « Introduction » dont le
+fichier n'a pas de `r` garde le rang de son fichier.
 
 | Fichier | `id` |
 |---|---|
 | `1-r150` | `ofce-revue-article-2017-150-0-fr` |
 | `1-150` | `ofce-revue-article-2017-150-1-fr` |
+| `7-144`, intitulé « Introduction » | `ofce-revue-article-2015-144-7-fr` |
 
 **Un hors-série** prend comme numéro le `num` qu'il a dans
 `revue-data.yml`, de la forme `{annee}01`. Ses articles prennent comme

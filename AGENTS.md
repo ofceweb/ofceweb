@@ -130,3 +130,10 @@ Every workflow template publishes with `ofceweb/ssh-deploy@v1` (rsync over SSH),
 - `id` = `{institution}-{post|gow}-{annee}-{dossier}-{lang}`, folder lowercased with `_` → `-`. The `id` is immutable in the content base: never change this rule.
 - Each entry is checked with `manifest_check_one()`; an invalid entry, or a second entry with the same `id`, is dropped and reported in one warning, so that one faulty post never freezes the whole blog in the base (a collective manifest is valid or invalid as a whole for `collect_contents()`). Without `jsonvalidate` (`blog_manifest_can_validate()`, mocked in tests) the manifest is written unchecked, with a warning. Any R error becomes a warning and no file is written: the blog render must never fail because of the manifest.
 - `post_image_name()` (`fig-{label}` → `fig-{label}.png`) and `post_pdf_name()` (file name without `.qmd` and `.en`, then `.{lang}.pdf`: `x.fr.qmd` → `x.fr.fr.pdf`) are shared with `copy_post()`, so the manifest announces the image and the PDF the render publishes.
+
+## Préparer un worktree
+
+- Le dépôt n'a pas de `renv.lock`. Les dépendances du package viennent de la bibliothèque du poste, plus celles qui y manquent. `R_LIBS` ajoute une bibliothèque qui les contient, par exemple celle de `renv` d'`ife_webhome`, sans rien écrire dans le dépôt.
+- Installer `jsonvalidate` dans une bibliothèque à part et l'ajouter à `R_LIBS` : sans lui, trois fichiers de tests (`test-validate_manifest.R`, `test-check_registry.R`, `test-collect_contents.R`) sont ignorés sans échouer.
+- Tests : `Rscript -e 'testthat::test_local(".", stop_on_failure = FALSE)'`.
+- `roxygen2::roxygenise()` reformate `NAMESPACE` selon la version installée : ne pas le commiter s'il n'est que reformaté.

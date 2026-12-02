@@ -32,6 +32,10 @@
 * Nouveaux exemples valides : le manifeste d'une étude publiée en PDF
   seul (`exemples/valides/rapport-pdf.json`) et sa déclaration
   (`exemples-declaration/valides/rapport-pdf.json`).
+* L'article « Décrire une publication en PDF seul » traite les cas de la
+  Revue relevés par l'institut : année du numéro, introduction au rang 0,
+  hors-série numérotés `{annee}01`, numéro 134 en français et en
+  anglais. Il annonce les chapitres des Repères comme à venir.
 
 ### Extension Quarto `quarto-ife`
 

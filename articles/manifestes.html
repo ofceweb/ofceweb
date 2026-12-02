@@ -552,6 +552,16 @@ n’est écrit et la base en ligne reste inchangée : sans elle, un
 manifeste qui ne répond pas au même moment ferait disparaître son
 contenu de la base publiée. Le README de <code>contentdb</code> dit
 quand la collecte se lance et comment la débloquer.</p>
+<p>Les anomalies de chaque passage arrivent dans le rapport de collecte
+: l’issue « Rapport de collecte » de <code>contentdb</code>, tenue à
+jour par <code><a href="../reference/collect_report_ci.html">collect_report_ci()</a></code>, dernière étape du workflow.
+Elle regroupe les problèmes par section (manifestes et déclarations,
+auteurs, contenus sans thème, autres), dit comment corriger chacun et
+prévient les personnes de la variable <code>REPORT_MENTIONS</code> du
+dépôt, seulement quand un problème nouveau apparaît. Un contenu publié
+sans thème depuis 30 jours au plus y est listé ; les plus anciens sont
+seulement comptés. Le README de <code>contentdb</code> explique comment
+lire et tenir cette issue.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

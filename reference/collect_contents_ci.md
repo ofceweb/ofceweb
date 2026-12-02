@@ -8,7 +8,12 @@ sur le FTP. Le dépôt ne contient aucune logique.
 ## Usage
 
 ``` r
-collect_contents_ci(root = ".", previous_url = NULL, path = "contents.json")
+collect_contents_ci(
+  root = ".",
+  previous_url = NULL,
+  path = "contents.json",
+  report = NULL
+)
 ```
 
 ## Arguments
@@ -26,6 +31,11 @@ collect_contents_ci(root = ".", previous_url = NULL, path = "contents.json")
 
   Fichier où écrire la nouvelle base.
 
+- report:
+
+  Fichier où écrire le rapport de collecte, lu ensuite par
+  \[collect_report_ci()\]. \`NULL\` : pas de rapport.
+
 ## Value
 
 Le résultat de \[collect_contents()\], invisible, quand la base a été
@@ -41,13 +51,16 @@ réseau) termine la session R avec le code de sortie 1, sans collecter :
 publier sans base précédente ferait disparaître tout contenu dont le
 manifeste ne répond pas au même moment. 2. \[collect_contents()\]
 collecte tout le journal, et le résultat est affiché, anomalies
-comprises. 3. Si la base en ligne est illisible (anomalie
-\`previous_invalid\`), la session se termine avec le code de sortie 1 et
-\`path\` n'est pas écrit : la base en ligne reste inchangée. Si elle est
-réellement corrompue, la supprimer du FTP débloque la collecte : le
-passage suivant la reconstruit sans base précédente. 4. Sinon, la base
-est écrite dans \`path\` par \[write_contents()\]. Les autres anomalies
-ne changent pas le code de sortie.
+comprises. Si \`report\` est donné, le rapport de collecte (problèmes du
+passage, contenus sans thème) y est écrit, pour \[collect_report_ci()\],
+même quand la base n'est ensuite pas écrite. 3. Si la base en ligne est
+illisible (anomalie \`previous_invalid\`), la session se termine avec le
+code de sortie 1 et \`path\` n'est pas écrit : la base en ligne reste
+inchangée. Si elle est réellement corrompue, la supprimer du FTP
+débloque la collecte : le passage suivant la reconstruit sans base
+précédente. 4. Sinon, la base est écrite dans \`path\` par
+\[write_contents()\]. Les autres anomalies ne changent pas le code de
+sortie.
 
 Si \`root\` n'existe pas ou n'a pas de dossier \`registry/\`, l'erreur
 de \[check_registry()\] arrête la session, \`Rscript\` sort en échec, et
@@ -55,7 +68,8 @@ de \[check_registry()\] arrête la session, \`Rscript\` sort en échec, et
 
 ## See also
 
-\[collect_contents()\], \[write_contents()\], \[check_registry_ci()\].
+\[collect_contents()\], \[write_contents()\], \[collect_report_ci()\],
+\[check_registry_ci()\].
 
 ## Examples
 

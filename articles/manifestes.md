@@ -377,3 +377,14 @@ n’est écrit et la base en ligne reste inchangée : sans elle, un
 manifeste qui ne répond pas au même moment ferait disparaître son
 contenu de la base publiée. Le README de `contentdb` dit quand la
 collecte se lance et comment la débloquer.
+
+Les anomalies de chaque passage arrivent dans le rapport de collecte :
+l’issue « Rapport de collecte » de `contentdb`, tenue à jour par
+[`collect_report_ci()`](https://ofceweb.github.io/ofceweb/reference/collect_report_ci.md),
+dernière étape du workflow. Elle regroupe les problèmes par section
+(manifestes et déclarations, auteurs, contenus sans thème, autres), dit
+comment corriger chacun et prévient les personnes de la variable
+`REPORT_MENTIONS` du dépôt, seulement quand un problème nouveau
+apparaît. Un contenu publié sans thème depuis 30 jours au plus y est
+listé ; les plus anciens sont seulement comptés. Le README de
+`contentdb` explique comment lire et tenir cette issue.

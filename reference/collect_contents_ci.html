@@ -58,7 +58,12 @@ le FTP. Le dépôt ne contient aucune logique.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">collect_contents_ci</span><span class="op">(</span>root <span class="op">=</span> <span class="st">"."</span>, previous_url <span class="op">=</span> <span class="cn">NULL</span>, path <span class="op">=</span> <span class="st">"contents.json"</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">collect_contents_ci</span><span class="op">(</span></span>
+<span>  root <span class="op">=</span> <span class="st">"."</span>,</span>
+<span>  previous_url <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  path <span class="op">=</span> <span class="st">"contents.json"</span>,</span>
+<span>  report <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -77,6 +82,11 @@ collecte sans base précédente.</p></dd>
 <dt id="arg-path">path<a class="anchor" aria-label="anchor" href="#arg-path"></a></dt>
 <dd><p>Fichier où écrire la nouvelle base.</p></dd>
 
+
+<dt id="arg-report">report<a class="anchor" aria-label="anchor" href="#arg-report"></a></dt>
+<dd><p>Fichier où écrire le rapport de collecte, lu ensuite par
+[collect_report_ci()]. `NULL` : pas de rapport.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -94,6 +104,9 @@ collecte sans base précédente.</p></dd>
    ne répond pas au même moment.
 2. [collect_contents()] collecte tout le journal, et le résultat est
    affiché, anomalies comprises.
+   Si `report` est donné, le rapport de collecte (problèmes du passage,
+   contenus sans thème) y est écrit, pour [collect_report_ci()], même
+   quand la base n'est ensuite pas écrite.
 3. Si la base en ligne est illisible (anomalie `previous_invalid`), la
    session se termine avec le code de sortie 1 et `path` n'est pas écrit :
    la base en ligne reste inchangée. Si elle est réellement corrompue, la
@@ -107,7 +120,8 @@ n'est pas écrit.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p>[collect_contents()], [write_contents()], [check_registry_ci()].</p></div>
+    <div class="dont-index"><p>[collect_contents()], [write_contents()], [collect_report_ci()],
+  [check_registry_ci()].</p></div>
     </div>
 
     <div class="section level2">

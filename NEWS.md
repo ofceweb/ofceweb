@@ -1,4 +1,24 @@
-## ofceweb (development version)
+## ofceweb 1.1.0
+
+### Publication par SSH
+
+* Les workflows installés par `setup_wp()`, `setup_pb()`, `setup_prev()` et
+  `setup_site()` publient par SSH avec l'action `ofceweb/ssh-deploy`. Chaque
+  compte de l'hébergement a un secret `*_SSH_KEY` à côté de son secret
+  `*_USER` : `WP_SSH_KEY`, `PB_SSH_KEY`, `PREV_SSH_KEY`, `STAGING_SSH_KEY`,
+  `FTP_SSH_KEY` et `THREEME_SSH_KEY`. Les secrets `*_PASSWORD` et
+  `FTP_SERVER` ne servent plus aux workflows.
+* Un dépôt passe à la publication par SSH en relançant sa fonction
+  `setup_*()`, qui remplace ses workflows. Un dépôt qui garde ses anciens
+  workflows continue de publier en FTP.
+* Les pages de redirection de la dernière prévision et de la version
+  courante d'un mini-site mènent à une adresse relative (`../prev2703/`,
+  `v2/`).
+* `deploy_prev()` écrit `prevYYMM/` dans `FTP_PUBLISH_DIR`, au lieu de
+  `prev/prevYYMM/`, qui publiait dans `www/prev/prev/`.
+* Le fichier `.ftp-deploy-sync-state.json` n'est plus recopié dans les
+  branches de publication. L'argument `full_deploy` de `site2branch()` et
+  des fonctions de publication reste accepté, sans effet.
 
 ### Référentiel des auteurs
 

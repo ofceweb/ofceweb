@@ -24,8 +24,8 @@ vers `staging/{repo}/{profile}/` sans numéro de version.}
 \item{trigger}{Logique. Déclenche le workflow GitHub Actions FTP après le
 push. Défaut `TRUE`.}
 
-\item{full_deploy}{Logique. Si `TRUE`, force la ré-émission de tous les
-fichiers vers le FTP (ignore l'état incrémental). Défaut `FALSE`.}
+\item{full_deploy}{Logique. Conservé pour compatibilité, sans effet : la publication compare
+chaque fichier à celui du serveur.}
 }
 \value{
 Invisible `NULL`.

@@ -245,6 +245,27 @@ collect_report_fix_unpublished <- paste(
   "Le passage réussi suivant rattrape tout."
 )
 
+# Libellés des types de contenus du schéma du manifeste (singulier, pluriel).
+# Un type absent de la liste s'affiche par son code.
+collect_type_labels <- list(
+  post = c("billet", "billets"),
+  blog = c("blog", "blogs"),
+  `working-paper` = c("document de travail", "documents de travail"),
+  `policy-brief` = c("policy brief", "policy briefs"),
+  forecast = c("prévision", "prévisions"),
+  nowcast = c("nowcast", "nowcasts"),
+  gow = c("Écographe", "Écographes"),
+  report = c("rapport", "rapports"),
+  revue = c("revue", "revues"),
+  `revue-article` = c("article de revue", "articles de revue"),
+  page = c("page", "pages")
+)
+
+collect_type_label <- function(type, n = 1L) {
+  labels <- collect_type_labels[[type]]
+  if (is.null(labels)) type else labels[[if (n > 1L) 2L else 1L]]
+}
+
 collect_problem_section <- function(type) {
   switch(type,
     declaration_invalid = , manifest_unreachable = , manifest_invalid = , id_mismatch = , duplicate_id = "manifestes",
@@ -300,7 +321,10 @@ collect_report <- function(res, root = ".", today = collect_today()) {
     file <- unname(by_id[r$id])
     if (is.na(file) && is.character(r$parent) && length(r$parent) == 1L) file <- unname(by_id[r$parent])
     problems[[length(problems) + 1L]] <- collect_problem(
-      "categories_missing", r$id, file, sprintf("%s publié le %s, sans thème.", r$type, r$date_published)
+      "categories_missing", r$id, file, sprintf(
+        "%s du %s, sans thème.", collect_type_label(r$type),
+        if (is.na(date)) r$date_published else format(date, "%d/%m/%Y")
+      )
     )
   }
   types <- sort(unique(old_types), method = "radix")
@@ -330,7 +354,11 @@ collect_report_read <- function(path) {
 # casseraient l'état gardé dans la description de l'issue.
 collect_report_line <- function(p) {
   detail <- gsub("<!--|-->", "", gsub("\\s*\n\\s*", " ", p$detail %||% ""))
-  where <- c(if (!is.null(p$id)) paste0("`", p$id, "`"), if (!is.null(p$file)) paste0("(", p$file, ")"))
+  where <- if (is.null(p$id)) {
+    if (!is.null(p$file)) paste0("`", p$file, "`")
+  } else {
+    c(paste0("`", p$id, "`"), if (!is.null(p$file)) paste0("(", p$file, ")"))
+  }
   paste0("- ", if (length(where)) paste0(paste(where, collapse = " "), " : "), detail)
 }
 
@@ -345,7 +373,7 @@ collect_report_sections <- function(problems, stock, max_lines = Inf) {
     if (s == "classement" && length(stock)) {
       lines <- c(lines, paste0(
         "\nContenus plus anciens sans thème, non listés : ",
-        paste(unlist(stock), names(stock), collapse = ", "), "."
+        paste(unlist(stock), mapply(collect_type_label, names(stock), unlist(stock)), collapse = ", "), "."
       ))
     }
     if (!length(lines)) next

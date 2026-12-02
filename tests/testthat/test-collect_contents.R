@@ -288,7 +288,7 @@ for (years in list(c(blog = "2010", post = "2026"), c(blog = "2010", post = "200
     expect_equal(p2$title, "Nouveau 2")
     expect_equal(p2$collected_at, "2026-11-18T12:00:00Z")
     expect_equal(rec(res, "ofce-blog")$collected_at, "2026-11-18T12:00:00Z")
-    expect_anomaly(res, "manifest_unreachable", post_id, "enregistrement précédent repris (1)")
+    expect_anomaly(res, "manifest_unreachable", post_id, "l'enregistrement précédent est conservé dans la base.")
     expect_equal(sort(res$anomalies$id[res$anomalies$type == "duplicate_id"]), post_id)
   })
 }
@@ -308,8 +308,8 @@ for (years in list(c(blog = "2026", post = "2026"), c(blog = "2026", post = "200
     expect_equal(ids_of(res), c("ofce-blog", "ofce-post-2026-1-fr", "ofce-post-2026-2-fr", "ofce-post-2026-3-fr"))
     expect_equal(status_of(res), c("published", "retired", "published", "published"))
     expect_true(all(vapply(res$contents, function(r) r$collected_at, "") == "2026-10-01T08:00:00Z"))
-    expect_anomaly(res, "manifest_unreachable", "ofce-blog", "enregistrements précédents repris (3)")
-    expect_anomaly(res, "manifest_unreachable", post_id, "enregistrement précédent repris (1)")
+    expect_anomaly(res, "manifest_unreachable", "ofce-blog", "les 3 enregistrements précédents sont conservés dans la base.")
+    expect_anomaly(res, "manifest_unreachable", post_id, "l'enregistrement précédent est conservé dans la base.")
     expect_false("duplicate_id" %in% res$anomalies$type)
 
     # 200 : le manifeste remplace le blog en bloc, le post 3 disparaît.
@@ -392,7 +392,7 @@ test_that("D6, S9 : le blog en échec ne reprend pas un post déclaré à part",
   expect_equal(rec(res, post_id)$manifest_url, murl(post_id))
   expect_equal(rec(res, "ofce-post-2026-3-fr")$collected_at, "2026-10-01T08:00:00Z")
   expect_equal(length(res$contents), 4L)
-  expect_anomaly(res, "manifest_unreachable", "ofce-blog", "enregistrements précédents repris (3)")
+  expect_anomaly(res, "manifest_unreachable", "ofce-blog", "les 3 enregistrements précédents sont conservés dans la base.")
   expect_false("duplicate_id" %in% res$anomalies$type)
 })
 

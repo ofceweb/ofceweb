@@ -211,12 +211,14 @@ collect_contents <- function(root = ".", previous = NULL, authors = file.path(ro
   }
   for (res in Filter(function(x) !is.null(x$anomaly), results)) {
     n <- sum(src == res$file)
-    suite <- if (n) {
-      sprintf("enregistrement%s précédent%s repris (%d).", if (n > 1L) "s" else "", if (n > 1L) "s" else "", n)
+    suite <- if (n == 1L) {
+      "l'enregistrement précédent est conservé dans la base."
+    } else if (n) {
+      sprintf("les %d enregistrements précédents sont conservés dans la base.", n)
     } else {
       "contenu absent de la base : aucun enregistrement précédent."
     }
-    note(res$anomaly$type, res$id, res$file, paste0(res$anomaly$message, " ; ", suite))
+    note(res$anomaly$type, res$id, res$file, paste0(sub("\\.\\s*$", "", res$anomaly$message), " ; ", suite))
   }
 
   # 4. Hiérarchie
@@ -239,7 +241,7 @@ collect_contents <- function(root = ".", previous = NULL, authors = file.path(ro
   label <- if (identical(authors, file.path(root, "authors.yml"))) "authors.yml" else authors
   if (!ref$valid) {
     note("authors_invalid", NA_character_, label, paste0(
-      "référentiel des auteurs invalide, author_ids repris de la base précédente quand authors n'a pas changé, null sinon : ",
+      "référentiel des auteurs invalide, auteurs non rapprochés jusqu'à sa correction (un contenu dont les auteurs n'ont pas changé garde ceux du passage précédent) : ",
       paste(authors_error_text(ref$errors), collapse = " ; ")
     ))
   }

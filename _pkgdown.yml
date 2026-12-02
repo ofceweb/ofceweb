@@ -136,6 +136,7 @@ reference:
   - check_authors_ci
   - collect_contents
   - collect_contents_ci
+  - collect_report_ci
   - write_contents
 
 - title: Déploiement & utilitaires

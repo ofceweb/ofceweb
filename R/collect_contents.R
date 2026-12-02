@@ -319,6 +319,9 @@ write_contents <- function(x, path = "contents.json") {
 #'    ne répond pas au même moment.
 #' 2. [collect_contents()] collecte tout le journal, et le résultat est
 #'    affiché, anomalies comprises.
+#'    Si `report` est donné, le rapport de collecte (problèmes du passage,
+#'    contenus sans thème) y est écrit, pour [collect_report_ci()], même
+#'    quand la base n'est ensuite pas écrite.
 #' 3. Si la base en ligne est illisible (anomalie `previous_invalid`), la
 #'    session se termine avec le code de sortie 1 et `path` n'est pas écrit :
 #'    la base en ligne reste inchangée. Si elle est réellement corrompue, la
@@ -335,11 +338,14 @@ write_contents <- function(x, path = "contents.json") {
 #' @param previous_url Adresse publique de la base en ligne. `NULL` ou `""` :
 #'   collecte sans base précédente.
 #' @param path Fichier où écrire la nouvelle base.
+#' @param report Fichier où écrire le rapport de collecte, lu ensuite par
+#'   [collect_report_ci()]. `NULL` : pas de rapport.
 #'
 #' @returns Le résultat de [collect_contents()], invisible, quand la base a été
 #'   écrite.
 #'
-#' @seealso [collect_contents()], [write_contents()], [check_registry_ci()].
+#' @seealso [collect_contents()], [write_contents()], [collect_report_ci()],
+#'   [check_registry_ci()].
 #'
 #' @examples
 #' \dontrun{
@@ -347,7 +353,7 @@ write_contents <- function(x, path = "contents.json") {
 #' ofceweb::collect_contents_ci(".", Sys.getenv("CONTENTS_URL"), "contents.json")
 #' }
 #' @export
-collect_contents_ci <- function(root = ".", previous_url = NULL, path = "contents.json") {
+collect_contents_ci <- function(root = ".", previous_url = NULL, path = "contents.json", report = NULL) {
   previous <- NULL
   if (!is.null(previous_url) && nzchar(previous_url)) {
     dest <- tempfile(fileext = ".json")
@@ -365,6 +371,7 @@ collect_contents_ci <- function(root = ".", previous_url = NULL, path = "content
 
   res <- collect_contents(root, previous = previous)
   print(res)
+  if (!is.null(report)) collect_report_write(collect_report(res, root), report)
 
   if ("previous_invalid" %in% res$anomalies$type) {
     cli::cli_alert_danger(paste0(

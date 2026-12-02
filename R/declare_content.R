@@ -216,6 +216,7 @@ find_dispatched_run <- function(run, token) {
 
 # ---- Journal contentdb --------------------------------------------------------
 
+# Aussi utilisé par collect_report_ci() pour l'issue du rapport de collecte.
 # Seul point d'appel HTTP vers api.github.com de la déclaration (remplacé par
 # un faux dans les tests). Renvoie list(status, body) ; body vaut NULL si le
 # corps n'est pas du JSON. Une erreur réseau remonte comme une erreur R.

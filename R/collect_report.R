@@ -1,0 +1,440 @@
+#' Tient à jour le rapport de collecte de `contentdb`
+#'
+#' Dernière étape du workflow de collecte de `ofceweb/contentdb`
+#' (`.github/workflows/collect.yml`) : lit le rapport écrit par
+#' [collect_contents_ci()], l'affiche en résumé sur la page du passage et
+#' tient à jour l'issue « Rapport de collecte » du dépôt. Le dépôt ne contient
+#' aucune logique.
+#'
+#' Le rapport regroupe, par section : la base non publiée, les manifestes et
+#' déclarations en erreur, les auteurs non reconnus (ou le référentiel
+#' invalide), les contenus publiés sans thème, et les autres anomalies de
+#' [collect_contents()]. Un contenu sans thème publié depuis 30 jours au plus
+#' est listé ; les plus anciens sont seulement comptés, par type. La zone
+#' (`region`) n'est pas contrôlée.
+#'
+#' L'issue est celle qui porte l'étiquette `rapport-de-collecte` (la plus
+#' ancienne). Son état d'un passage à l'autre est gardé dans un commentaire
+#' HTML de sa description : les clés des problèmes et une empreinte des
+#' sections. Un problème se reconnaît à son type et à son contenu (et au nom,
+#' pour un auteur non reconnu), pas à son message.
+#'
+#' * Aucun problème et pas d'issue : rien.
+#' * Des problèmes et pas d'issue : l'étiquette et l'issue sont créées, et un
+#'   commentaire liste les problèmes en mentionnant `mentions`.
+#' * Rapport inchangé : l'issue n'est pas modifiée.
+#' * Rapport changé : la description est mise à jour. Un commentaire, avec
+#'   les mentions, ne liste que les problèmes nouveaux ; un problème résolu ne
+#'   donne pas de commentaire.
+#' * Plus aucun problème : un commentaire le dit et l'issue est fermée ; un
+#'   problème qui revient la rouvre.
+#' * Issue fermée à la main alors qu'il reste des problèmes : elle reste
+#'   fermée tant que le rapport ne change pas, puis est rouverte et mise à
+#'   jour, avec un commentaire seulement s'il y a des problèmes nouveaux.
+#' * Base non publiée (`published = FALSE`) : signalée comme un problème, une
+#'   seule fois tant que l'échec dure ; la description garde le lien du
+#'   dernier passage. Sans fichier `report` (collecte qui n'a pas abouti), les
+#'   problèmes du passage précédent sont repris tels quels.
+#' * Description marquée par l'étape de secours du workflow
+#'   (`<!-- ofceweb-collect-fallback -->`, passage échoué avant R) : traitée
+#'   comme un rapport changé. La description est réécrite sans le marqueur,
+#'   ce qui réarme l'étape de secours, et l'issue rouverte par elle est
+#'   fermée s'il ne reste aucun problème.
+#'
+#' Le commentaire est envoyé avant que les clés ne soient écrites dans la
+#' description : s'il échoue, ses problèmes restent nouveaux et le passage
+#' suivant le renvoie. Il est tronqué, comme la description, sous la limite
+#' de GitHub.
+#'
+#' Une erreur de l'API GitHub termine la session R avec le code de sortie 1 :
+#' seul le rapport est en cause, la base a été traitée par les étapes
+#' précédentes du workflow.
+#'
+#' @param report Fichier de rapport écrit par [collect_contents_ci()].
+#' @param published `TRUE` si le passage a publié la base.
+#' @param run_url Adresse du passage, par défaut construite avec les
+#'   variables d'environnement de GitHub Actions.
+#' @param repo Dépôt GitHub, `propriétaire/nom`.
+#' @param mentions Logins GitHub des personnes à prévenir, séparés par des
+#'   espaces ou des virgules (variable `REPORT_MENTIONS` du dépôt).
+#' @param token Jeton GitHub qui peut écrire les issues du dépôt.
+#' @param summary Fichier du résumé de la page du passage
+#'   (`GITHUB_STEP_SUMMARY`) ; `""` : pas de résumé.
+#'
+#' @returns `NULL`, invisible.
+#'
+#' @seealso [collect_contents_ci()], [collect_contents()].
+#'
+#' @examples
+#' \dontrun{
+#' # Dans le workflow de collecte de contentdb
+#' ofceweb::collect_report_ci("collect-report.json", published = TRUE)
+#' }
+#' @export
+collect_report_ci <- function(report = "collect-report.json",
+                              published = TRUE,
+                              run_url = paste0(
+                                Sys.getenv("GITHUB_SERVER_URL", "https://github.com"), "/",
+                                Sys.getenv("GITHUB_REPOSITORY"), "/actions/runs/", Sys.getenv("GITHUB_RUN_ID")
+                              ),
+                              repo = Sys.getenv("GITHUB_REPOSITORY"),
+                              mentions = Sys.getenv("REPORT_MENTIONS"),
+                              token = Sys.getenv("GITHUB_TOKEN"),
+                              summary = Sys.getenv("GITHUB_STEP_SUMMARY")) {
+  logins <- collect_report_logins(mentions)
+  rep <- if (file.exists(report)) collect_report_read(report)
+  base <- paste0("/repos/", repo)
+
+  api <- function(method, endpoint, body = NULL) {
+    tryCatch(
+      contentdb_api(method, paste0(base, endpoint), body, token),
+      error = function(e) list(status = NA_integer_, body = list(message = conditionMessage(e)))
+    )
+  }
+  ok <- function(out, accept = integer()) !is.na(out$status) && (out$status < 300L || out$status %in% accept)
+  fail <- function(what, out) {
+    cause <- if (!is.null(out$body$message)) out$body$message else paste("HTTP", out$status)
+    cli::cli_alert_danger(
+      "Rapport de collecte non mis à jour ({what} : {cause}). La base n'est pas en cause : elle a été traitée par les étapes précédentes."
+    )
+    collect_ci_exit(1L)
+  }
+
+  # L'issue du rapport et son état.
+  found <- api("GET", "/issues?labels=rapport-de-collecte&state=all&per_page=100&sort=created&direction=asc")
+  if (!ok(found)) {
+    md <- collect_report_markdown(rep %||% list(problems = list(), stock = list()), published, run_url)
+    collect_report_summary(summary, md, logins)
+    return(fail("recherche de l'issue", found))
+  }
+  issues <- Filter(function(i) is.null(i$pull_request), found$body %||% list())
+  issue <- if (length(issues)) issues[[which.min(vapply(issues, function(i) as.numeric(i$number), 1))]]
+  state <- collect_report_state(issue$body)
+
+  # Problèmes du passage.
+  keys <- if (!is.null(rep)) unique(vapply(rep$problems, function(p) p$key, "")) else setdiff(state$keys, "unpublished")
+  if (!published) keys <- c(keys, "unpublished")
+  report_md <- function(reserve = 0) {
+    if (!is.null(rep)) return(collect_report_markdown(rep, published, run_url, reserve = reserve))
+    collect_report_markdown(list(problems = list(), stock = list()), published, run_url, carried = state$sections)
+  }
+  collect_report_summary(summary, report_md(), logins)
+  # Description de l'issue : sections raccourcies pour que l'état caché y
+  # tienne aussi, sous la limite de GitHub.
+  md <- report_md(reserve = nchar(collect_report_state_text(keys, strrep("0", 32))))
+  hash <- digest::digest(md$sections, algo = "md5")
+
+  # Toujours comparé à l'état enregistré, issue ouverte ou fermée : une issue
+  # fermée par le rapport a un état sans clés, une issue fermée à la main garde
+  # les siennes et reste fermée tant que le rapport ne change pas.
+  open <- !is.null(issue) && identical(issue$state, "open")
+  new <- setdiff(keys, state$keys)
+  changed <- !setequal(keys, state$keys) || !identical(hash, state$hash) || "unpublished" %in% keys ||
+    state$fallback
+  body <- collect_report_issue_body(md, keys, hash)
+  at <- paste0("[passage](", run_url, ")")
+  mention <- if (length(logins)) paste0(paste0("@", logins, collapse = " "), "\n\n") else ""
+  # Texte calculé avant tout appel : une erreur ici n'est pas une panne de GitHub.
+  text <- if (length(keys)) {
+    collect_report_new_text(new, rep$problems, at)
+  } else {
+    paste0("Plus aucun problème au ", at, " : l'issue est fermée.")
+  }
+
+  # Le commentaire part avant que l'état ne soit écrit dans la description :
+  # s'il échoue, ses problèmes restent nouveaux au passage suivant.
+  comment <- function(number) {
+    out <- api("POST", paste0("/issues/", number, "/comments"), list(body = paste0(mention, text)))
+    if (!ok(out)) fail("commentaire de l'issue", out)
+    ok(out)
+  }
+  update <- function(number, state, what) {
+    out <- api("PATCH", paste0("/issues/", number), list(body = body, state = state))
+    if (!ok(out)) fail(what, out)
+    invisible(NULL)
+  }
+
+  if (is.null(issue)) {
+    if (!length(keys)) return(invisible(NULL))
+    label <- api("POST", "/labels", list(
+      name = "rapport-de-collecte", color = "d93f0b",
+      description = "Rapport de la collecte de la base des contenus"
+    ))
+    if (!ok(label, accept = 422L)) return(fail("création de l'étiquette", label))
+    # Créée avec un état sans clés, remplacé une fois le commentaire envoyé.
+    created <- api("POST", "/issues", list(
+      title = "Rapport de collecte", body = collect_report_issue_body(md, character(), ""),
+      labels = list("rapport-de-collecte")
+    ))
+    if (!ok(created)) return(fail("création de l'issue", created))
+    if (!comment(created$body$number)) return(invisible(NULL))
+    return(update(created$body$number, "open", "mise à jour de l'issue"))
+  }
+
+  if (!length(keys)) {
+    if (!changed) return(invisible(NULL))
+    # Fermée à la main, et ses problèmes ont disparu : l'état est remis à zéro.
+    if (!open) return(update(issue$number, "closed", "mise à jour de l'issue"))
+    if (!comment(issue$number)) return(invisible(NULL))
+    return(update(issue$number, "closed", "fermeture de l'issue"))
+  }
+
+  if (!changed) return(invisible(NULL))
+  if (length(new) && !comment(issue$number)) return(invisible(NULL))
+  update(issue$number, "open", "mise à jour de l'issue")
+}
+
+# Commentaire des problèmes nouveaux, tronqué sous la limite de GitHub
+# (65 536 caractères) comme la description.
+collect_report_new_text <- function(new, problems, at, max_chars = 60000) {
+  problem_keys <- vapply(problems, function(p) p$key, "")
+  lines <- vapply(new, function(k) {
+    if (k == "unpublished") return(paste0("- **Base non publiée** : voir le ", at, "."))
+    p <- problems[[match(k, problem_keys)]]
+    paste0("- **", collect_report_titles[[p$section]], "** : ", sub("^- ", "", collect_report_line(p)))
+  }, "", USE.NAMES = FALSE)
+  keep <- sum(cumsum(nchar(lines) + 1L) <= max_chars)
+  if (keep < length(lines)) {
+    lines <- c(
+      lines[seq_len(keep)],
+      sprintf("- … et %d autres, voir la description de l'issue et la page du passage.", length(lines) - keep)
+    )
+  }
+  paste0(
+    "Nouveaux problèmes au ", at, " :\n\n", paste(lines, collapse = "\n"),
+    "\n\nLe rapport complet est dans la description de cette issue."
+  )
+}
+
+# --- Rapport -------------------------------------------------------------------
+
+# Date du jour en UTC, remplacée dans les tests.
+collect_today <- function() as.Date(format(Sys.time(), "%Y-%m-%d", tz = "UTC"))
+
+collect_report_titles <- list(
+  manifestes = "Manifestes et déclarations en erreur",
+  auteurs = "Auteurs non reconnus",
+  classement = "Contenus sans thème",
+  autres = "Autres anomalies"
+)
+
+collect_report_fixes <- list(
+  manifestes = paste(
+    "un manifeste injoignable ou invalide se corrige sur le site qui le publie, en général en redéployant le document ;",
+    "une déclaration refusée se corrige par un nouveau commit dans `registry/`.",
+    "En attendant, le contenu garde son enregistrement précédent, ou est absent de la base s'il n'en avait pas."
+  ),
+  auteurs = paste(
+    "ajoutez le nom en alias de la fiche de l'auteur dans `authors.yml`, ou créez sa fiche ;",
+    "si c'est une erreur de saisie, corrigez le manifeste source.",
+    "Un référentiel invalide se corrige dans `authors.yml` : le contrôle du référentiel des auteurs donne ses erreurs."
+  ),
+  classement = paste(
+    "ajoutez les thèmes (`categories`) dans l'en-tête du document ou du billet, puis redéployez-le ;",
+    "pour une publication en PDF seul, dans son manifeste."
+  ),
+  autres = paste(
+    "un `parent` qui ne désigne aucun contenu se corrige en déclarant le contenu parent, ou dans le manifeste ;",
+    "une base précédente illisible est expliquée dans le README de `contentdb`."
+  )
+)
+
+collect_report_fix_unpublished <- paste(
+  "Ouvrez le passage pour voir l'étape en échec. Si la base en ligne est illisible, supprimez `contents.json`",
+  "du dossier `data/` sur le FTP, puis relancez le workflow (voir le README de `contentdb`).",
+  "Le passage réussi suivant rattrape tout."
+)
+
+collect_problem_section <- function(type) {
+  switch(type,
+    declaration_invalid = , manifest_unreachable = , manifest_invalid = , id_mismatch = , duplicate_id = "manifestes",
+    author_unknown = , authors_invalid = "auteurs",
+    categories_missing = "classement",
+    "autres"
+  )
+}
+
+# Clé d'un problème : son type et son contenu, jamais son message, sauf pour un
+# auteur non reconnu, dont le message ne contient que le nom et un texte fixe.
+# Gardée en empreinte courte : l'état de l'issue contient une clé par problème
+# et doit tenir dans sa description, même avec des milliers de problèmes.
+collect_problem_key <- function(type, id, file, message) {
+  key <- switch(type,
+    author_unknown = paste(type, id, message, sep = "|"),
+    authors_invalid = , previous_invalid = type,
+    categories_missing = paste(type, id, sep = "|"),
+    paste(type, id, file, sep = "|")
+  )
+  substr(digest::digest(key, algo = "md5", serialize = FALSE), 1, 10)
+}
+
+collect_problem <- function(type, id, file, detail) {
+  na_null <- function(x) if (is.null(x) || is.na(x)) NULL else x
+  list(
+    key = collect_problem_key(type, id, file, detail),
+    section = collect_problem_section(type),
+    type = type, id = na_null(id), file = na_null(file), detail = detail
+  )
+}
+
+# Problèmes d'une collecte : ses anomalies, puis les contenus publiés sans
+# thème depuis 30 jours au plus ; `stock` compte, par type, les plus anciens.
+collect_report <- function(res, root = ".", today = collect_today()) {
+  a <- res$anomalies
+  problems <- lapply(seq_len(nrow(a)), function(i) {
+    # La base précédente est un fichier temporaire de la CI : pas de chemin.
+    file <- if (a$type[i] == "previous_invalid") NA_character_ else a$file[i]
+    collect_problem(a$type[i], a$id[i], file, a$message[i])
+  })
+
+  decl_files <- collect_registry_files(root)
+  by_id <- stats::setNames(decl_files, sub("\\.json$", "", basename(decl_files)))
+  old_types <- character()
+  for (r in res$contents) {
+    if (!identical(r$status, "published") || length(r$categories) > 0L) next
+    date <- tryCatch(as.Date(substr(as.character(r$date_published %||% ""), 1, 10)), error = function(e) NA)
+    if (!is.na(date) && date < today - 30) {
+      old_types <- c(old_types, r$type)
+      next
+    }
+    file <- unname(by_id[r$id])
+    if (is.na(file) && is.character(r$parent) && length(r$parent) == 1L) file <- unname(by_id[r$parent])
+    problems[[length(problems) + 1L]] <- collect_problem(
+      "categories_missing", r$id, file, sprintf("%s publié le %s, sans thème.", r$type, r$date_published)
+    )
+  }
+  types <- sort(unique(old_types), method = "radix")
+  list(
+    n_records = length(res$contents),
+    problems = problems,
+    stock = stats::setNames(lapply(types, function(t) sum(old_types == t)), types)
+  )
+}
+
+collect_report_write <- function(report, path) {
+  json <- jsonlite::toJSON(report, auto_unbox = TRUE, null = "null", na = "null", digits = NA, pretty = TRUE)
+  con <- file(path, open = "wb")
+  on.exit(close(con))
+  writeLines(enc2utf8(as.character(json)), con, useBytes = TRUE)
+  invisible(path)
+}
+
+collect_report_read <- function(path) {
+  rep <- jsonlite::read_json(path, simplifyVector = FALSE)
+  rep$problems <- rep$problems %||% list()
+  rep$stock <- rep$stock %||% list()
+  rep
+}
+
+# Une ligne de rapport. Les marques de commentaire HTML sont retirées : elles
+# casseraient l'état gardé dans la description de l'issue.
+collect_report_line <- function(p) {
+  detail <- gsub("<!--|-->", "", gsub("\\s*\n\\s*", " ", p$detail %||% ""))
+  where <- c(if (!is.null(p$id)) paste0("`", p$id, "`"), if (!is.null(p$file)) paste0("(", p$file, ")"))
+  paste0("- ", if (length(where)) paste0(paste(where, collapse = " "), " : "), detail)
+}
+
+collect_report_sections <- function(problems, stock, max_lines = Inf) {
+  out <- character()
+  for (s in names(collect_report_titles)) {
+    ps <- Filter(function(p) identical(p$section, s), problems)
+    lines <- vapply(ps, collect_report_line, "")
+    if (length(lines) > max_lines) {
+      lines <- c(lines[seq_len(max_lines)], sprintf("- … et %d autres, voir la page du passage.", length(lines) - max_lines))
+    }
+    if (s == "classement" && length(stock)) {
+      lines <- c(lines, paste0(
+        "\nContenus plus anciens sans thème, non listés : ",
+        paste(unlist(stock), names(stock), collapse = ", "), "."
+      ))
+    }
+    if (!length(lines)) next
+    out <- c(out, paste0(
+      "### ", collect_report_titles[[s]], "\n\n", paste(lines, collapse = "\n"),
+      "\n\n**Pour corriger** : ", collect_report_fixes[[s]]
+    ))
+  }
+  paste(out, collapse = "\n\n")
+}
+
+# Rend list(header, unpublished, sections). `carried` : sections reprises
+# telles quelles, quand la collecte n'a pas produit de rapport. `reserve` :
+# caractères à laisser, en plus des sections, à l'état caché de l'issue.
+collect_report_markdown <- function(report, published, run_url, carried = NULL, reserve = 0) {
+  when <- sub("^(\\d{4}-\\d{2}-\\d{2})T(\\d{2}:\\d{2}).*$", "\\1 à \\2 UTC", collect_now())
+  n <- report$n_records
+  header <- paste0(
+    "Rapport du passage du ", when, " ([voir le passage](", run_url, ")) : ",
+    if (is.null(n)) "nombre d'enregistrements inconnu" else paste0(n, " enregistrement", if (n > 1) "s"),
+    ", base ", if (published) "publiée" else "non publiée", "."
+  )
+  unpublished <- if (!published) {
+    paste0(
+      "### Base non publiée\n\nLe [passage](", run_url, ") n'a pas publié la base : la base en ligne est restée ",
+      "la précédente.\n\n**Pour corriger** : ", collect_report_fix_unpublished
+    )
+  }
+  sections <- if (!is.null(carried)) {
+    carried
+  } else {
+    max_lines <- Inf
+    repeat {
+      sections <- collect_report_sections(report$problems, report$stock, max_lines)
+      if (nchar(sections) + reserve < 55000 || max_lines < 1) break
+      max_lines <- if (is.infinite(max_lines)) 200 else floor(max_lines / 2)
+    }
+    sections
+  }
+  list(header = header, unpublished = unpublished, sections = sections)
+}
+
+collect_report_display <- function(md) {
+  paste(c(md$header, md$unpublished, if (nzchar(md$sections)) md$sections else "Aucune anomalie."), collapse = "\n\n")
+}
+
+collect_report_state_text <- function(keys, hash) {
+  paste0("<!-- ofceweb-collect-report ", jsonlite::toJSON(list(keys = I(keys), hash = hash), auto_unbox = TRUE), " -->")
+}
+
+collect_report_issue_body <- function(md, keys, hash) {
+  paste0(
+    md$header, "\n\n",
+    if (!is.null(md$unpublished)) paste0(md$unpublished, "\n\n"),
+    if (!nzchar(md$sections)) "Aucune anomalie.\n\n",
+    "<!-- sections -->\n", md$sections, "\n<!-- /sections -->\n\n",
+    collect_report_state_text(keys, hash)
+  )
+}
+
+# État gardé dans la description de l'issue : clés, empreinte et sections ;
+# `fallback` : marqueur posé par l'étape de secours de collect.yml.
+collect_report_state <- function(body) {
+  body <- body %||% ""
+  m <- regmatches(body, regexec("<!-- ofceweb-collect-report (.*?) -->", body, perl = TRUE))[[1]]
+  st <- if (length(m)) tryCatch(jsonlite::fromJSON(m[2], simplifyVector = FALSE), error = function(e) NULL)
+  sec <- regmatches(body, regexec("(?s)<!-- sections -->\n(.*?)\n<!-- /sections -->", body, perl = TRUE))[[1]]
+  list(
+    keys = as.character(unlist(st$keys)),
+    hash = st$hash %||% "",
+    sections = if (length(sec)) sec[2] else "",
+    fallback = grepl("<!-- ofceweb-collect-fallback -->", body, fixed = TRUE)
+  )
+}
+
+collect_report_logins <- function(mentions) {
+  x <- unlist(strsplit(mentions %||% "", "[[:space:],]+"))
+  x <- sub("^@", "", x)
+  x[nzchar(x)]
+}
+
+collect_report_summary <- function(summary, md, logins) {
+  if (!nzchar(summary %||% "")) return(invisible(NULL))
+  text <- paste0("## Rapport de collecte\n\n", collect_report_display(md))
+  if (!length(logins)) {
+    text <- paste0(text, "\n\nPersonne n'est prévenu : la variable REPORT_MENTIONS du dépôt est vide.")
+  }
+  con <- file(summary, open = "ab")
+  on.exit(close(con))
+  writeLines(enc2utf8(text), con, useBytes = TRUE)
+  invisible(NULL)
+}

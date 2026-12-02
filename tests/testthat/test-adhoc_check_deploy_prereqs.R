@@ -1,7 +1,7 @@
 # adhoc_check_deploy_prereqs() is the preflight gate run at the top of
 # deploy_flash_worker(): it delegates GitHub/git diagnostics to the shared
 # check_gh_setup() (never blocking), then requires a GitHub token and checks
-# that the FTP_SERVER secret is visible to the repo (proxy for "authorized
+# that the STAGING_SSH_KEY secret is visible to the repo (proxy for "authorized
 # to publish"). These tests mock out check_gh_setup(), gh_slug_from_remote()
 # and gh_secret_present() so no real network/git calls happen.
 #
@@ -15,7 +15,7 @@ reset_prereqs_cache <- function() {
   rm(list = ls(envir = .gh_checks_cache), envir = .gh_checks_cache)
 }
 
-test_that("adhoc_check_deploy_prereqs(): succeeds when token present and FTP_SERVER visible", {
+test_that("adhoc_check_deploy_prereqs(): succeeds when token present and STAGING_SSH_KEY visible", {
   reset_prereqs_cache()
   withr::local_envvar(DEPLOY_PAT = "ghp_dummy")
 
@@ -26,7 +26,7 @@ test_that("adhoc_check_deploy_prereqs(): succeeds when token present and FTP_SER
       expect_equal(owner, "ofce")
       expect_equal(repo, "some-repo")
       expect_equal(pat, "ghp_dummy")
-      expect_equal(name, "FTP_SERVER")
+      expect_equal(name, "STAGING_SSH_KEY")
       TRUE
     }
   )
@@ -70,7 +70,7 @@ test_that("adhoc_check_deploy_prereqs(): aborts when no 'origin' remote is found
   )
 })
 
-test_that("adhoc_check_deploy_prereqs(): aborts (with a config hint) when FTP_SERVER is confirmed absent", {
+test_that("adhoc_check_deploy_prereqs(): aborts (with a config hint) when STAGING_SSH_KEY is confirmed absent", {
   reset_prereqs_cache()
   withr::local_envvar(DEPLOY_PAT = "ghp_dummy")
   local_mocked_bindings(
@@ -83,12 +83,12 @@ test_that("adhoc_check_deploy_prereqs(): aborts (with a config hint) when FTP_SE
     adhoc_check_deploy_prereqs("some/root", progress = FALSE),
     error = function(e) e
   )
-  expect_match(conditionMessage(err), "FTP_SERVER")
+  expect_match(conditionMessage(err), "STAGING_SSH_KEY")
   expect_match(conditionMessage(err), "prerequisites", fixed = TRUE)
   expect_match(conditionMessage(err), "check_gh_setup", fixed = TRUE)
 })
 
-test_that("adhoc_check_deploy_prereqs(): warns (non-blocking) when FTP_SERVER can't be checked", {
+test_that("adhoc_check_deploy_prereqs(): warns (non-blocking) when STAGING_SSH_KEY can't be checked", {
   reset_prereqs_cache()
   withr::local_envvar(DEPLOY_PAT = "ghp_dummy")
   local_mocked_bindings(
@@ -99,7 +99,7 @@ test_that("adhoc_check_deploy_prereqs(): warns (non-blocking) when FTP_SERVER ca
 
   expect_message(
     result <- adhoc_check_deploy_prereqs("some/root", progress = FALSE),
-    "FTP_SERVER"
+    "STAGING_SSH_KEY"
   )
   expect_true(result)
 })
@@ -135,7 +135,7 @@ test_that("adhoc_check_deploy_prereqs(): caches a passing result per repo, inval
   expect_true(adhoc_check_deploy_prereqs("some/root", progress = FALSE))
   expect_equal(call_count, 1L)
 
-  # Second call for the same repo: cache hit, no new FTP_SERVER lookup. The
+  # Second call for the same repo: cache hit, no new STAGING_SSH_KEY lookup. The
   # "already validated" notice is progress-gated like other informational
   # messages here, so request progress = TRUE to observe it.
   expect_message(

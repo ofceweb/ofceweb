@@ -959,28 +959,12 @@ setup_wp <- function(
   # ou valeur déjà présente dans le YAML. NULL uniquement pour les brouillons.
   if (!is.null(yml$wp)) {
     yml_after  <- tryCatch(yaml::read_yaml(dest_yaml), error = function(e) NULL)
-    server_dir <- yml_after$website$`site-path`
-    if (!is.null(server_dir) && nzchar(server_dir)) {
-      if (!grepl("/$", server_dir)) server_dir <- paste0(server_dir, "/")
-      record_gh_var("FTP_SERVER_DIR", set_gh_var(root, "FTP_SERVER_DIR", server_dir, verbose = FALSE))
-      # URL stable : répertoire parent du site-path (sans le segment de
-      # version). Le dernier segment est censé être `yml$version` -- on le
-      # retire par sa valeur connue (comparaison de chaîne) plutôt que par
-      # une regex numérique, qui échouerait sur une version personnalisée
-      # (ex. "v2_corr", "v5_AS42").
-      server_dir_clean <- sub("/$", "", server_dir)
-      current_version  <- as.character(yml$version %||% "")
-      version_suffix    <- paste0("/", current_version)
-      redirect_dir <- if (nzchar(current_version) &&
-                           endsWith(server_dir_clean, version_suffix)) {
-        paste0(
-          substr(server_dir_clean, 1L, nchar(server_dir_clean) - nchar(version_suffix)),
-          "/"
-        )
-      } else {
-        paste0(server_dir_clean, "/")
-      }
-      record_gh_var("FTP_REDIRECT_DIR", set_gh_var(root, "FTP_REDIRECT_DIR", redirect_dir, verbose = FALSE))
+    dirs <- wp_ftp_dirs(yml_after$website$`site-path`, yml$version)
+    if (!is.null(dirs)) {
+      record_gh_var("FTP_SERVER_DIR",
+                    set_gh_var(root, "FTP_SERVER_DIR", dirs$server_dir, verbose = FALSE))
+      record_gh_var("FTP_REDIRECT_DIR",
+                    set_gh_var(root, "FTP_REDIRECT_DIR", dirs$redirect_dir, verbose = FALSE))
     }
   }
 

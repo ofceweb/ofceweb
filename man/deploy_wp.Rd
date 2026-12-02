@@ -63,6 +63,13 @@ Dans les deux cas, la variable GitHub Actions FTP correspondante
 `website.site-path` a \u00e9t\u00e9 modifi\u00e9 en dehors de [wp_version_up()]/
 [setup_wp()] depuis le dernier d\u00e9ploiement.
 
+En production, cette resynchronisation est **bloquante** et porte sur
+`FTP_SERVER_DIR` et `FTP_REDIRECT_DIR` : sans `website.site-path`, ou si
+l'une des deux variables ne peut pas \u00eatre pos\u00e9e, le d\u00e9ploiement
+est annul\u00e9 avant tout push. Les workflows `ftp_deploy.yml`,
+`ftp_redirect.yml` et `render_and_deploy.yml` refusent eux aussi de
+tourner sans ces variables.
+
 En production, avec `trigger = TRUE`, `deploy_wp()` attend ensuite la fin
 du workflow FTP (15 minutes au plus) et déclare le WP dans le journal de
 la base des contenus (`ofceweb/contentdb`), au nom de la personne qui

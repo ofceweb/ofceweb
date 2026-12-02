@@ -96,6 +96,13 @@ wp_registry_request <- function(
       "x" = "{.fn wp_registry_request} ne peut pas ouvrir une PR depuis un d\u00e9p\u00f4t hors de l'organisation {.strong ofce}."
     ))
 
+  # Casse canonique : le schéma du registre impose `^OFCE/` (sensible à
+  # la casse), alors qu'un remote cloné en `ofce/...` donne un owner en
+  # minuscules -- ce qui faisait échouer validate-registry.yml sur toutes
+  # les PR suivantes. Les lectures du registre comparent sans tenir
+  # compte de la casse (repo_slug_equal()).
+  source_repo <- paste0("OFCE/", sub("^[^/]+/", "", source_repo))
+
   # ---- 2. Lecture _quarto.yml (annee) --------------------------------------
   yml <- tryCatch(
     yaml::read_yaml(fs::path(root, "_quarto.yml")),

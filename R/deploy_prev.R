@@ -76,7 +76,9 @@ deploy_prev <- function(
     pub_yml_path <- fs::path(root, "_quarto-publish.yml")
     if (fs::file_exists(pub_yml_path)) {
       pub <- tryCatch(yaml::read_yaml(pub_yml_path), error = function(e) NULL)
-      sync_ftp_dir_var(root, "FTP_PUBLISH_DIR", pub$website$`site-path`)
+      # Le compte PREV_USER arrive déjà dans www/prev (cf. setup_prev()).
+      sync_ftp_dir_var(root, "FTP_PUBLISH_DIR",
+                       sub("^prev/", "", pub$website$`site-path` %||% ""))
     }
 
     site2publish(

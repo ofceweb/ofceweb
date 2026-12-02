@@ -40,7 +40,24 @@ test_that("deploy_prev(profile = 'publish') resyncs FTP_PUBLISH_DIR from the cur
 
   suppressMessages(deploy_prev(dir, profile = "publish", progress = FALSE, trigger = FALSE))
 
-  expect_equal(gh_vars[["FTP_PUBLISH_DIR"]], "prev/prev2601/")
+  # The PREV_USER account already lands in www/prev.
+  expect_equal(gh_vars[["FTP_PUBLISH_DIR"]], "prev2601/")
+})
+
+test_that("deploy_prev(profile = 'publish') leaves FTP_PUBLISH_DIR alone without a site-path", {
+  dir <- withr::local_tempdir()
+  yaml::write_yaml(list(website = list(title = "x")), fs::path(dir, "_quarto-publish.yml"))
+  fs::dir_create(fs::path(dir, "_site_publish"))
+
+  gh_vars <- list()
+  local_mocked_bindings(
+    set_gh_var  = function(root, name, value) { gh_vars[[name]] <<- value; invisible(NULL) },
+    site2publish = function(...) invisible(NULL)
+  )
+
+  suppressMessages(deploy_prev(dir, profile = "publish", progress = FALSE, trigger = FALSE))
+
+  expect_length(gh_vars, 0)
 })
 
 test_that("deploy_prev() does not touch any GitHub variable for a custom profile", {

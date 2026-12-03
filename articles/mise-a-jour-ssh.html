@@ -306,6 +306,13 @@ action.</p>
 <p>Un dépôt dont les workflows ont été écrits à la main, et que les
 fonctions <code>setup_*()</code> ne savent pas remettre au modèle, se
 met à jour au cas par cas.</p>
+<p><code>OFCE/threeme_ref</code> et <code>OFCE/les_archives</code> sont
+protégés par un mot de passe et publient par SSH avec des workflows
+réglés à la main. <code><a href="../reference/setup_site.html">setup_site()</a></code> ne doit pas y être relancé :
+il remplacerait ces workflows par ceux du modèle, dont la publication en
+production ne chiffre pas les pages, et le site serait mis en ligne sans
+mot de passe. Un mini-site qui chiffre sa publication en production
+relève du même cas.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

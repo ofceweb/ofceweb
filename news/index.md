@@ -10,7 +10,9 @@
   pour `"threeme"`. Il publiait jusqu’ici avec le compte de staging,
   quel que soit l’emplacement. Un mini-site placé sous `wp` ou `threeme`
   prend la correction en relançant
-  [`setup_site()`](https://ofceweb.github.io/ofceweb/reference/setup_site.md).
+  [`setup_site()`](https://ofceweb.github.io/ofceweb/reference/setup_site.md),
+  sauf `OFCE/threeme_ref`, qui relève des dépôts particuliers de
+  [`vignette("mise-a-jour-ssh")`](https://ofceweb.github.io/ofceweb/articles/mise-a-jour-ssh.md).
 
 ## ofceweb 1.1.0
 

@@ -149,3 +149,11 @@ sans autre action.
 Un dépôt dont les workflows ont été écrits à la main, et que les
 fonctions `setup_*()` ne savent pas remettre au modèle, se met à jour au
 cas par cas.
+
+`OFCE/threeme_ref` et `OFCE/les_archives` sont protégés par un mot de
+passe et publient par SSH avec des workflows réglés à la main.
+[`setup_site()`](https://ofceweb.github.io/ofceweb/reference/setup_site.md)
+ne doit pas y être relancé : il remplacerait ces workflows par ceux du
+modèle, dont la publication en production ne chiffre pas les pages, et
+le site serait mis en ligne sans mot de passe. Un mini-site qui chiffre
+sa publication en production relève du même cas.

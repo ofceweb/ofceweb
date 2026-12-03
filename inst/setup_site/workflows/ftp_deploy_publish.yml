@@ -1,4 +1,4 @@
-name: site-publish to FTP OFCE
+name: site-publish to SSH OFCE
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
 
     permissions:
-      contents: write
+      contents: read
 
     steps:
       - name: Checkout site-publish branch
@@ -17,34 +17,15 @@ jobs:
           ref: site-publish
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Configure git identity
-        run: |
-          git config user.name  "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-
-      - name: FTP deploy
-        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+      - name: Publication par SSH
+        uses: ofceweb/ssh-deploy@v1
         with:
-          server:   ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USER }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          port: 21
+          ssh-key: ${{ secrets.FTP_SSH_KEY }}
           local-dir: ./
           server-dir: ${{ vars.FTP_PUBLISH_SERVER_DIR }}
-          dangerous-clean-slate: false
           exclude: |
-            **/.git*
-            **/.git*/**
-            **/node_modules/**
-            CNAME
-            robots.txt
-
-      - name: Commit FTP state back to site-publish
-        run: |
-          git add .ftp-deploy-sync-state.json
-          if git diff --staged --quiet; then
-            echo "No FTP state changes"
-          else
-            git commit -m "ftp state ${{ github.run_id }}"
-            git push
-          fi
+            .git*
+            node_modules/
+            /CNAME
+            /robots.txt

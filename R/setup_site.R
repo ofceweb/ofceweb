@@ -444,7 +444,7 @@ setup_site <- function(
   invisible(NULL)
 }
 
-# Réécrit les références aux secrets FTP dans .github/workflows/ftp_deploy.yml
+# Réécrit les références aux secrets de publication dans .github/workflows/ftp_deploy.yml
 # en fonction de l'emplacement OFCE (staging -> STAGING_*, wp -> WP_*,
 # threeme -> THREEME_*).
 patch_ftp_workflow_secrets <- function(root, ofce_server_location) {
@@ -456,11 +456,11 @@ patch_ftp_workflow_secrets <- function(root, ofce_server_location) {
     lines <- readLines(wf)
     lines <- gsub("secrets\\.FTP_USER",
                   paste0("secrets.", prefix, "_USER"), lines, fixed = FALSE)
-    lines <- gsub("secrets\\.FTP_PASSWORD",
-                  paste0("secrets.", prefix, "_PASSWORD"), lines, fixed = FALSE)
+    lines <- gsub("secrets\\.FTP_SSH_KEY",
+                  paste0("secrets.", prefix, "_SSH_KEY"), lines, fixed = FALSE)
     writeLines(lines, wf)
     cli::cli_alert_success(
-      "Mise à jour des secrets FTP dans {.file .github/workflows/{wf_name}} ({prefix}_USER / {prefix}_PASSWORD)"
+      "Mise à jour des secrets de publication dans {.file .github/workflows/{wf_name}} ({prefix}_USER / {prefix}_SSH_KEY)"
     )
   }
   invisible(NULL)

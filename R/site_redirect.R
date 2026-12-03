@@ -21,7 +21,7 @@
 #' @importFrom fs path_expand path_abs path_norm path file_exists dir_create dir_delete
 #' @importFrom cli cli_h1 cli_alert_success cli_alert_warning cli_alert_info cli_abort cli_warn
 #' @importFrom yaml read_yaml
-#' @importFrom gert git_remote_list git_fetch git_init git_add git_commit git_signature_default git_remote_add git_remote_set_url
+#' @importFrom gert git_remote_list git_init git_add git_commit git_signature_default git_remote_add git_remote_set_url
 #' @importFrom glue glue
 #' @keywords internal
 push_site_redirect <- function(path = ".", progress = TRUE, trigger = TRUE) {
@@ -78,13 +78,17 @@ push_site_redirect <- function(path = ".", progress = TRUE, trigger = TRUE) {
   else if (!is.null(yml$website$title) && nzchar(yml$website$title))
     yml$website$title
   else ""
-  # URL cible : chemin absolu-serveur vers la version courante
-  target <- paste0("/", sub("/?$", "/", site_path))
+  # Cible relative : la page de redirection est dans le dossier parent de la
+  # version courante, et fonctionne ainsi quel que soit le domaine.
+  target <- paste0(version, "/")
+  final_url <- site_final_url(yml$website$`site-url`, site_path)
+  canonical <- if (is.null(final_url)) target else sub("index\\.html$", "", final_url)
 
   redirect_html <- build_redirect_html(
     target     = target,
     title      = glue::glue("{site_title} \u2014 redirection"),
-    link_label = glue::glue("la derni\u00e8re version ({version})")
+    link_label = glue::glue("la derni\u00e8re version ({version})"),
+    canonical  = canonical
   )
 
   # ---- Push vers site-redirect ----------------------------------------------
@@ -98,27 +102,10 @@ push_site_redirect <- function(path = ".", progress = TRUE, trigger = TRUE) {
     return(invisible(NULL))
   }
 
-  # Récupérer l'état FTP incrémental depuis la branche distante (silencieux
-  # au premier run)
-  state_file <- fs::path(root, ".ftp-redirect-sync-state.json")
-  tryCatch({
-    gert::git_fetch(remote = "origin", repo = root, verbose = FALSE)
-    system2(
-      "git",
-      c("-C", shQuote(root), "show",
-        glue::glue("origin/{branch}:.ftp-deploy-sync-state.json")),
-      stdout = as.character(state_file)
-    )
-  }, error = function(e) NULL)
-
   maintenant <- format(Sys.time(), "%Y%m%d-%H%M%S")
   tmp <- fs::path(tempdir(), glue::glue("{branch}-{maintenant}"))
   fs::dir_create(tmp)
   writeLines(redirect_html, fs::path(tmp, "index.html"))
-
-  dest_state <- fs::path(tmp, ".ftp-deploy-sync-state.json")
-  if (fs::file_exists(state_file))
-    fs::file_copy(state_file, dest_state, overwrite = TRUE)
 
   gert::git_init(path = tmp)
   gert::git_add(".", repo = tmp)

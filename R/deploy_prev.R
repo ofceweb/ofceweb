@@ -20,8 +20,8 @@
 #' @param progress Logique. Affichage de la progression. Défaut `TRUE`.
 #' @param trigger Logique. Déclenche le workflow GitHub Actions FTP après le
 #'   push. Défaut `TRUE`.
-#' @param full_deploy Logique. Si `TRUE`, force la ré-émission de tous les
-#'   fichiers vers le FTP (ignore l'état incrémental). Défaut `FALSE`.
+#' @param full_deploy Logique. Conservé pour compatibilité, sans effet : la publication compare
+#'   chaque fichier à celui du serveur.
 #'
 #' @returns Invisible `NULL`.
 #' @seealso [stage_prev()], [publish_prev()], [site2staging()]
@@ -76,7 +76,9 @@ deploy_prev <- function(
     pub_yml_path <- fs::path(root, "_quarto-publish.yml")
     if (fs::file_exists(pub_yml_path)) {
       pub <- tryCatch(yaml::read_yaml(pub_yml_path), error = function(e) NULL)
-      sync_ftp_dir_var(root, "FTP_PUBLISH_DIR", pub$website$`site-path`)
+      # Le compte PREV_USER arrive déjà dans www/prev (cf. setup_prev()).
+      sync_ftp_dir_var(root, "FTP_PUBLISH_DIR",
+                       sub("^prev/", "", pub$website$`site-path` %||% ""))
     }
 
     site2publish(
@@ -122,8 +124,8 @@ deploy_prev <- function(
 #' @param progress Logique. Affichage de la progression. Défaut `TRUE`.
 #' @param trigger Logique. Déclenche `ftp_deploy_profile.yml` après le push.
 #'   Défaut `TRUE`.
-#' @param full_deploy Logique. Si `TRUE`, force la ré-émission complète vers
-#'   le FTP. Défaut `FALSE`.
+#' @param full_deploy Logique. Conservé pour compatibilité, sans effet : la publication compare
+#'   chaque fichier à celui du serveur.
 #'
 #' @returns Invisible `NULL`.
 #' @seealso [deploy_prev()], [site2branch()], [site2staging()]
@@ -158,8 +160,8 @@ site2profile <- function(
 #' @param progress Logique. Affichage de la progression. Défaut `TRUE`.
 #' @param trigger Logique. Déclenche `ftp_deploy_staging.yml` après le push.
 #'   Défaut `TRUE`.
-#' @param full_deploy Logique. Si `TRUE`, force la ré-émission complète vers
-#'   le FTP. Défaut `FALSE`.
+#' @param full_deploy Logique. Conservé pour compatibilité, sans effet : la publication compare
+#'   chaque fichier à celui du serveur.
 #'
 #' @returns Invisible `NULL`.
 #' @seealso [deploy_prev()], [stage_prev()], [site2branch()]

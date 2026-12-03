@@ -1,4 +1,4 @@
-name: Prévisions profil personnalisé — chiffrement + FTP deploy
+name: Prévisions profil personnalisé — chiffrement + SSH deploy
 
 on:
   push:
@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
 
     permissions:
-      contents: write
+      contents: read
 
     env:
       STATICRYPT_PASSWORD: ${{ secrets.STATICRYPT_PASSWORD }}
@@ -43,11 +43,6 @@ jobs:
         with:
           ref:   ${{ steps.vars.outputs.branch }}
           token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Configure git identity
-        run: |
-          git config user.name  "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
 
       - name: Chiffrement staticrypt (si STATICRYPT_PASSWORD défini et demandé)
         run: |
@@ -74,28 +69,14 @@ jobs:
             cp -r /tmp/staticrypt_out/. ./
           fi
 
-      - name: FTP deploy (profil ${{ steps.vars.outputs.profile }})
-        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+      - name: Publication par SSH (profil ${{ steps.vars.outputs.profile }})
+        uses: ofceweb/ssh-deploy@v1
         with:
-          server:   ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.STAGING_USER }}
-          password: ${{ secrets.STAGING_PASSWORD }}
-          port: 21
+          ssh-key: ${{ secrets.STAGING_SSH_KEY }}
           local-dir: ./
           server-dir: ${{ github.event.repository.name }}/${{ steps.vars.outputs.profile }}/
-          dangerous-clean-slate: false
           exclude: |
-            **/.git*
-            **/.git*/**
-            **/node_modules/**
-            **/.no-staticrypt
-
-      - name: Sauvegarder l'état FTP dans site-${{ steps.vars.outputs.profile }}
-        run: |
-          git add .ftp-deploy-sync-state.json
-          if git diff --staged --quiet; then
-            echo "No FTP state changes"
-          else
-            git commit -m "ftp state ${{ github.run_id }}"
-            git push
-          fi
+            .git*
+            node_modules/
+            .no-staticrypt

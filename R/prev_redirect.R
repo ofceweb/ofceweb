@@ -27,7 +27,7 @@
 #' @importFrom fs path_expand path_abs path_norm path file_exists dir_create dir_delete
 #' @importFrom cli cli_h1 cli_alert_success cli_alert_warning cli_abort cli_warn
 #' @importFrom yaml read_yaml
-#' @importFrom gert git_remote_list git_fetch git_init git_add git_commit git_signature_default git_remote_add git_remote_set_url
+#' @importFrom gert git_remote_list git_init git_add git_commit git_signature_default git_remote_add git_remote_set_url
 #' @importFrom glue glue
 #' @keywords internal
 push_prev_redirect <- function(path = ".", progress = TRUE, trigger = TRUE) {
@@ -63,10 +63,16 @@ push_prev_redirect <- function(path = ".", progress = TRUE, trigger = TRUE) {
     return(invisible(NULL))
   }
 
-  # ex. "prev/prev2603" -> cible "/prev/prev2603/", id "prev2603"
+  # ex. "prev/prev2603" -> cible "../prev2603/" depuis "prev/derniere/",
+  # id "prev2603". La cible est relative : elle fonctionne quel que soit le
+  # domaine qui sert le site.
   segments <- strsplit(site_path, "/", fixed = TRUE)[[1]]
   prev_id  <- segments[length(segments)]
-  target   <- paste0("/", sub("/?$", "/", site_path))
+  target   <- paste0("../", prev_id, "/")
+  canonical <- paste0(
+    sub("/?$", "/", pub$website$`site-url` %||% "https://www.ofce.fr/"),
+    sub("^/", "", sub("/?$", "/", site_path))
+  )
 
   # ---- Variable GitHub FTP_REDIRECT_DIR -------------------------------------
   # Chemin relatif au répertoire /prev/ du compte FTP (même convention que
@@ -78,7 +84,8 @@ push_prev_redirect <- function(path = ".", progress = TRUE, trigger = TRUE) {
   redirect_html <- build_redirect_html(
     target     = target,
     title      = glue::glue("Prévision OFCE — redirection"),
-    link_label = glue::glue("la dernière prévision ({prev_id})")
+    link_label = glue::glue("la dernière prévision ({prev_id})"),
+    canonical  = canonical
   )
 
   # ---- Push vers site-redirect ----------------------------------------------
@@ -92,27 +99,10 @@ push_prev_redirect <- function(path = ".", progress = TRUE, trigger = TRUE) {
     return(invisible(NULL))
   }
 
-  # Récupérer l'état FTP incrémental depuis la branche distante (silencieux
-  # au premier run)
-  state_file <- fs::path(root, ".ftp-redirect-sync-state.json")
-  tryCatch({
-    gert::git_fetch(remote = "origin", repo = root, verbose = FALSE)
-    system2(
-      "git",
-      c("-C", shQuote(root), "show",
-        glue::glue("origin/{branch}:.ftp-deploy-sync-state.json")),
-      stdout = as.character(state_file)
-    )
-  }, error = function(e) NULL)
-
   maintenant <- format(Sys.time(), "%Y%m%d-%H%M%S")
   tmp <- fs::path(tempdir(), glue::glue("{branch}-{maintenant}"))
   fs::dir_create(tmp)
   writeLines(redirect_html, fs::path(tmp, "index.html"))
-
-  dest_state <- fs::path(tmp, ".ftp-deploy-sync-state.json")
-  if (fs::file_exists(state_file))
-    fs::file_copy(state_file, dest_state, overwrite = TRUE)
 
   gert::git_init(path = tmp)
   gert::git_add(".", repo = tmp)
@@ -208,7 +198,7 @@ push_prev_redirect <- function(path = ".", progress = TRUE, trigger = TRUE) {
 #' @importFrom fs path_expand path_abs path_norm path file_exists dir_create dir_delete
 #' @importFrom cli cli_h1 cli_alert_success cli_alert_warning cli_alert_info cli_abort cli_warn
 #' @importFrom yaml read_yaml
-#' @importFrom gert git_remote_list git_fetch git_init git_add git_commit git_signature_default git_remote_add git_remote_set_url
+#' @importFrom gert git_remote_list git_init git_add git_commit git_signature_default git_remote_add git_remote_set_url
 #' @importFrom glue glue
 #' @keywords internal
 push_prev_staging_redirect <- function(path = ".", progress = TRUE, trigger = TRUE) {
@@ -324,27 +314,10 @@ push_prev_staging_redirect <- function(path = ".", progress = TRUE, trigger = TR
     return(invisible(NULL))
   }
 
-  # Récupérer l'état FTP incrémental depuis la branche distante (silencieux
-  # au premier run)
-  state_file <- fs::path(root, ".ftp-staging-redirect-sync-state.json")
-  tryCatch({
-    gert::git_fetch(remote = "origin", repo = root, verbose = FALSE)
-    system2(
-      "git",
-      c("-C", shQuote(root), "show",
-        glue::glue("origin/{branch}:.ftp-deploy-sync-state.json")),
-      stdout = as.character(state_file)
-    )
-  }, error = function(e) NULL)
-
   maintenant <- format(Sys.time(), "%Y%m%d-%H%M%S")
   tmp <- fs::path(tempdir(), glue::glue("{branch}-{maintenant}"))
   fs::dir_create(tmp)
   writeLines(redirect_html, fs::path(tmp, "index.html"))
-
-  dest_state <- fs::path(tmp, ".ftp-deploy-sync-state.json")
-  if (fs::file_exists(state_file))
-    fs::file_copy(state_file, dest_state, overwrite = TRUE)
 
   gert::git_init(path = tmp)
   gert::git_add(".", repo = tmp)
@@ -418,15 +391,17 @@ push_prev_staging_redirect <- function(path = ".", progress = TRUE, trigger = TR
 #'
 #' Helper commun à [push_site_redirect()] et [push_prev_redirect()].
 #'
-#' @param target URL cible de la redirection (chemin absolu-serveur, avec `/`
-#'   final).
+#' @param target Cible de la redirection, relative à la page (avec `/` final),
+#'   pour qu'elle fonctionne quel que soit le domaine qui sert le site.
+#' @param canonical Adresse canonique absolue de la cible. Par défaut `target`.
 #' @param title Contenu de la balise `<title>`.
 #' @param link_label Texte du lien affiché dans le corps de la page.
 #' @param lang Attribut `lang` du document. Défaut `"fr"`.
 #'
 #' @returns Chaîne de caractères : le document HTML complet.
 #' @noRd
-build_redirect_html <- function(target, title, link_label, lang = "fr") {
+build_redirect_html <- function(target, title, link_label, lang = "fr",
+                                canonical = target) {
   sprintf(
 '<!DOCTYPE html>
 <html lang="%s">
@@ -441,6 +416,6 @@ build_redirect_html <- function(target, title, link_label, lang = "fr") {
   <script>window.location.replace("%s");</script>
 </body>
 </html>',
-    lang, target, target, title, target, link_label, target
+    lang, target, canonical, title, target, link_label, target
   )
 }

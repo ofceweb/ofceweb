@@ -1,14 +1,16 @@
-## FTP deployment architecture
+## Deployment architecture (SSH)
+
+Every workflow template publishes with `ofceweb/ssh-deploy@v1` (rsync over SSH), one account and one key per folder of the hosting: the `*_USER` secret and the `*_SSH_KEY` secret with the same prefix. The action only deletes the files that the previous publication of the same repo sent, listed in `.ssh-deploy-files.txt` on the server, and fails when `server-dir` is undefined. Workflow file names keep their `ftp_` prefix: `trigger_action()` calls them by name, in repos already deployed. Variables keep their `FTP_` prefix for the same reason.
 
 ### Production — Content Deployment (`ftp_deploy.yml` / `ftp_deploy_publish.yml`)
-- Credentials : `FTP_SERVER` / `FTP_USER` / `FTP_PASSWORD`
+- Credentials : `WP_USER` / `WP_SSH_KEY` (WP), `PB_USER` / `PB_SSH_KEY` (PB), `PREV_USER` / `PREV_SSH_KEY` (prevision publish); for a site, the account chosen by `patch_ftp_workflow_secrets()`
 - Destination : `${{ vars.FTP_SERVER_DIR }}`
   - **WP**: `{annee}/{wp}/` or `{annee}/{wp}/v{n}` (with version suffix)
-  - **Prevision publish**: `prev/prev{YYMM}`
+  - **Prevision publish** (`FTP_PUBLISH_DIR`): `prev{YYMM}/` (the account lands in `www/prev`)
 - Effective server path (production): paths under `/wp/` or `/prev/`
 
 ### Production — Redirection (`ftp_redirect.yml`)
-- Credentials : `FTP_SERVER` / `FTP_USER` / `FTP_PASSWORD`
+- Credentials : `WP_USER` / `WP_SSH_KEY` or `PREV_USER` / `PREV_SSH_KEY`
 - Variable `FTP_REDIRECT_DIR` : parent path for stable redirect (without version segment)
   - **WP**: `{annee}/{wp}/` → generates `index.html` redirecting to latest version. **PB: none** — a published PB is not versioned (see "PB versions" below), so it has a single address and no redirect page; `push_pb_redirect()` and the PB `ftp_redirect.yml` template were removed.
   - **Prevision**: `derniere/` → redirects to current published prevision
@@ -17,13 +19,13 @@
 - **Automatic vs. manual**: for WP, called automatically from `deploy_wp()` on every production deploy (redirect always follows the current version). For `prev`, `push_prev_redirect()` is **not** called automatically — republishing a prevision can also mean *correcting an old one*, in which case `/prev/derniere/` must not be repointed; call it manually once a new prevision should become "current".
 
 ### Staging — Content Deployment (`ftp_deploy_staging.yml`)
-- Credentials : `FTP_SERVER` / `STAGING_USER` / `STAGING_PASSWORD`
-- The staging FTP user has a **chroot on `www/staging/`**
+- Credentials : `STAGING_USER` / `STAGING_SSH_KEY`
+- The staging account has a **chroot on `www/staging/`**
 - `FTP_STAGING_DIR` is set by `setup_prev()` / `setup_wp()` to `{repo}/{version}/`
 - Effective server path : `www/staging/{repo}/{version}/`
 
 ### Staging — Redirection (`ftp_redirect_staging.yml`)
-- Credentials : `FTP_SERVER` / `STAGING_USER` / `STAGING_PASSWORD`
+- Credentials : `STAGING_USER` / `STAGING_SSH_KEY`
 - Variable `FTP_STAGING_REDIRECT_DIR` : parent path for staging redirect
   - **Prevision**: `prev{YYMM}/` → generates `index.html` redirecting to latest version
   - **WP**/**PB**: `{repo}/` → generates `index.html` redirecting to latest version (`push_wp_staging_redirect()`/`push_pb_staging_redirect()`, reading the versioned `website.site-url` of the form `https://staging.ofce.fr/{repo}/{version}/`)
@@ -128,3 +130,10 @@
 - `id` = `{institution}-{post|gow}-{annee}-{dossier}-{lang}`, folder lowercased with `_` → `-`. The `id` is immutable in the content base: never change this rule.
 - Each entry is checked with `manifest_check_one()`; an invalid entry, or a second entry with the same `id`, is dropped and reported in one warning, so that one faulty post never freezes the whole blog in the base (a collective manifest is valid or invalid as a whole for `collect_contents()`). Without `jsonvalidate` (`blog_manifest_can_validate()`, mocked in tests) the manifest is written unchecked, with a warning. Any R error becomes a warning and no file is written: the blog render must never fail because of the manifest.
 - `post_image_name()` (`fig-{label}` → `fig-{label}.png`) and `post_pdf_name()` (file name without `.qmd` and `.en`, then `.{lang}.pdf`: `x.fr.qmd` → `x.fr.fr.pdf`) are shared with `copy_post()`, so the manifest announces the image and the PDF the render publishes.
+
+## Préparer un worktree
+
+- Le dépôt n'a pas de `renv.lock`. Les dépendances du package viennent de la bibliothèque du poste, plus celles qui y manquent. `R_LIBS` ajoute une bibliothèque qui les contient, par exemple celle de `renv` d'`ife_webhome`, sans rien écrire dans le dépôt.
+- Installer `jsonvalidate` dans une bibliothèque à part et l'ajouter à `R_LIBS` : sans lui, trois fichiers de tests (`test-validate_manifest.R`, `test-check_registry.R`, `test-collect_contents.R`) sont ignorés sans échouer.
+- Tests : `Rscript -e 'testthat::test_local(".", stop_on_failure = FALSE)'`.
+- `roxygen2::roxygenise()` reformate `NAMESPACE` selon la version installée : ne pas le commiter s'il n'est que reformaté.

@@ -1,4 +1,4 @@
-name: FTP deploy PB from site-deploy branch
+name: SSH deploy PB from site-deploy branch
 
 on:
   workflow_dispatch:
@@ -8,15 +8,16 @@ jobs:
     runs-on: ubuntu-latest
 
     permissions:
-      contents: write
+      contents: read
 
     env:
       STATICRYPT_PASSWORD: ${{ secrets.STATICRYPT_PASSWORD }}
 
     steps:
-      # Un PB publié ne part jamais sans FTP_SERVER_DIR : avec un server-dir
-      # vide, FTP-Deploy-Action écrirait à la racine du compte PB. La
-      # variable est posée par ofceweb::setup_pb() et ofceweb::deploy_pb().
+      # Un PB publié ne part jamais sans FTP_SERVER_DIR. ofceweb/ssh-deploy
+      # refuse déjà un server-dir vide : ce contrôle vérifie en plus son
+      # format et dit comment le reposer. La variable est posée par
+      # ofceweb::setup_pb() et ofceweb::deploy_pb().
       - name: Vérification de FTP_SERVER_DIR (PB publié)
         env:
           FTP_SERVER_DIR: ${{ vars.FTP_SERVER_DIR }}
@@ -32,11 +33,6 @@ jobs:
         with:
           ref: site-deploy
           token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Configure git identity
-        run: |
-          git config user.name  "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
 
       - name: Vérification anti-collision (numéro de PB déjà publié par un autre dépôt)
         run: |
@@ -86,29 +82,15 @@ jobs:
       #       cp -r /tmp/staticrypt_out/. ./
       #     fi
 
-      - name: FTP deploy
-        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+      - name: Publication par SSH
+        uses: ofceweb/ssh-deploy@v1
         with:
-          server:   ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.PB_USER }}
-          password: ${{ secrets.PB_PASSWORD }}
-          port: 21
+          ssh-key: ${{ secrets.PB_SSH_KEY }}
           local-dir: ./
           server-dir: ${{ vars.FTP_SERVER_DIR }}
-          dangerous-clean-slate: false
           exclude: |
-            **/.git*
-            **/.git*/**
-            **/node_modules/**
-            CNAME
-            robots.txt
-
-      - name: Commit FTP state back to site-deploy
-        run: |
-          git add .ftp-deploy-sync-state.json
-          if git diff --staged --quiet; then
-            echo "No FTP state changes"
-          else
-            git commit -m "ftp state ${{ github.run_id }}"
-            git push
-          fi
+            .git*
+            node_modules/
+            /CNAME
+            /robots.txt

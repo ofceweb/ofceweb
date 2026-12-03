@@ -21,8 +21,7 @@ capturés et signalés comme des avertissements sans annuler le push.
 Généralement, un push sur site-deploy va déclencher le déploiement.}
 
 \item{full_deploy}{`[logical(1)]`\cr
-Transmis à [site2branch()]. Mettre `TRUE` pour forcer un re-upload
-complet.}
+Transmis à [site2branch()], où il est sans effet.}
 }
 \value{
 Renvoie invisiblement `NULL`. Appelée pour ses effets de bord.

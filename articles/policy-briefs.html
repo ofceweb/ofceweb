@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ofceweb</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,6 +48,7 @@
     <li><a class="dropdown-item" href="../articles/flash-render.html">Stager un document en un clic (flash)</a></li>
     <li><a class="dropdown-item" href="../articles/manifestes.html">Valider un manifeste</a></li>
     <li><a class="dropdown-item" href="../articles/pdf-seul.html">Décrire une publication en PDF seul</a></li>
+    <li><a class="dropdown-item" href="../articles/mise-a-jour-ssh.html">Mettre à jour un dépôt pour publier par SSH</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -318,7 +319,7 @@ unique.</p>
 <td>
 <code>N</code> (entier)</td>
 <td>absente</td>
-<td>Serveur OFCE FTP</td>
+<td>Serveur OFCE SSH</td>
 <td><code>www.ofce.fr/pb/{path-prefix}{N}/</code></td>
 </tr>
 </tbody>
@@ -469,8 +470,8 @@ avant publication, de <code>stage-target</code> dans
 <ul>
 <li>
 <strong>Publié</strong> (<code>stage: FALSE</code>) → toujours vers
-FTP production (<code>ftp_deploy.yml</code>), quelle que soit la valeur
-de <code>stage-target</code>, à l’adresse unique
+la production, par SSH (<code>ftp_deploy.yml</code>), quelle que soit la
+valeur de <code>stage-target</code>, à l’adresse unique
 <code>www.ofce.fr/pb/{path-prefix}{N}/</code>. Il n’y a pas de page de
 redirection : un PB publié n’a qu’une adresse. Redéployer remplace le
 contenu à cette adresse (c’est ainsi qu’on corrige un PB publié).</li>
@@ -480,7 +481,7 @@ absent) → destination lue depuis <code>stage-target</code> :
 <code>"auto"</code> (réévalué à chaque appel selon le propriétaire
 GitHub actuel — <code>"ftp"</code> pour l’organisation
 <code>ofce</code>, <code>"gh-pages"</code> sinon), ou forcée via
-<code>"ftp"</code> / <code>"gh-pages"</code>. En staging FTP, une
+<code>"ftp"</code> / <code>"gh-pages"</code>. En staging par SSH, une
 redirection <code>staging.ofce.fr/{repo}/</code> pointe vers la dernière
 version du brouillon (<code><a href="../reference/push_pb_staging_redirect.html">push_pb_staging_redirect()</a></code>).</li>
 </ul>
@@ -619,8 +620,8 @@ vérification anti-collision » mentionnée dans les workflows.</p>
 ├── www/                 # assets OFCE (logos, icônes)
 ├── _extensions/ofce/    # extension Quarto ofce
 └── .github/workflows/
-    ├── ftp_deploy.yml           # déploiement FTP (PB publié)
-    ├── ftp_stage.yml            # déploiement FTP staging (brouillon)
+    ├── ftp_deploy.yml           # déploiement SSH (PB publié)
+    ├── ftp_stage.yml            # déploiement SSH staging (brouillon)
     ├── ftp_redirect_staging.yml # redirection staging vers la dernière version du brouillon
     └── gh-pages.yml             # déploiement GitHub Pages (brouillon)</code></pre>
 </div>

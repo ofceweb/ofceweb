@@ -38,7 +38,7 @@ GitHub Actions — pas localement.
 
 Fonctions pour les dépôts de documents de travail OFCE (WP). Un WP peut
 être en mode brouillon (déployé sur GitHub Pages) ou publié (déployé via
-FTP sur `www.ofce.fr/wp/{annee}/{N}/`). Le chiffrement éventuel est
+SSH sur `www.ofce.fr/wp/{annee}/{N}/`). Le chiffrement éventuel est
 appliqué par le workflow GitHub Actions — pas localement.
 
 - [`setup_wp()`](https://ofceweb.github.io/ofceweb/reference/setup_wp.md)
@@ -50,8 +50,8 @@ appliqué par le workflow GitHub Actions — pas localement.
 
 Fonctions pour les dépôts de policy briefs OFCE (PB). Équivalent PB des
 fonctions *Working papers* ci-dessus : un PB peut être en mode brouillon
-(déployé sur GitHub Pages ou en staging FTP) ou publié (déployé via FTP
-sur `www.ofce.fr/pb/{N}/`, numérotation séquentielle indépendante de
+(déployé sur GitHub Pages ou en staging) ou publié (déployé par SSH sur
+`www.ofce.fr/pb/{N}/`, numérotation séquentielle indépendante de
 l’année). Le registre central est partagé avec les WP
 (`ofceweb/wp-registry`, sous-dossier `pb/`, fichier plat `pb/pb.json`).
 
@@ -63,9 +63,9 @@ l’année). Le registre central est partagé avec les WP
 ## Sites génériques
 
 Fonctions pour les sites Quarto génériques hébergés sur `www.ofce.fr`.
-Supporte l’hébergement OFCE (FTP via branche de déploiement) et GitHub
+Supporte l’hébergement OFCE (SSH via branche de déploiement) et GitHub
 Pages. Le chiffrement staticrypt est appliqué **en CI**, juste avant le
-transfert FTP, via le secret `STATICRYPT_PASSWORD` — aucune manipulation
+envoi par SSH, via le secret `STATICRYPT_PASSWORD` — aucune manipulation
 locale n’est requise.
 
 - [`setup_site()`](https://ofceweb.github.io/ofceweb/reference/setup_site.md)
@@ -76,8 +76,8 @@ locale n’est requise.
 ## Publication flash d’un dossier
 
 Fonctions pour mettre en ligne un .qmd sur `staging.ofce.fr`. Le
-chiffrement staticrypt est appliqué **en CI**, juste avant le transfert
-FTP, via le secret `STATICRYPT_PASSWORD` — aucune manipulation locale
+chiffrement staticrypt est appliqué **en CI**, juste avant le envoi par
+SSH, via le secret `STATICRYPT_PASSWORD` — aucune manipulation locale
 n’est requise.
 
 - [`preview_flash()`](https://ofceweb.github.io/ofceweb/reference/preview_flash.md)

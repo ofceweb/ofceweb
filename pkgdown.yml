@@ -5,13 +5,14 @@ articles:
   build-a-site: build-a-site.html
   flash-render: flash-render.html
   manifestes: manifestes.html
+  mise-a-jour-ssh: mise-a-jour-ssh.html
   pdf-seul: pdf-seul.html
   policy-briefs: policy-briefs.html
   prerequisites: prerequisites.html
   previsions: previsions.html
   workflow: workflow.html
   working-papers: working-papers.html
-last_built: 2026-12-03T10:53Z
+last_built: 2026-12-03T13:53Z
 urls:
   reference: https://ofceweb.github.io/ofceweb/reference
   article: https://ofceweb.github.io/ofceweb/articles

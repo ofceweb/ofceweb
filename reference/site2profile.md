@@ -41,8 +41,8 @@ site2profile(
 
 - full_deploy:
 
-  Logique. Si \`TRUE\`, force la ré-émission complète vers le FTP.
-  Défaut \`FALSE\`.
+  Logique. Conservé pour compatibilité, sans effet : la publication
+  compare chaque fichier à celui du serveur.
 
 ## Value
 

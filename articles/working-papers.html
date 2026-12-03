@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ofceweb</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,6 +48,7 @@
     <li><a class="dropdown-item" href="../articles/flash-render.html">Stager un document en un clic (flash)</a></li>
     <li><a class="dropdown-item" href="../articles/manifestes.html">Valider un manifeste</a></li>
     <li><a class="dropdown-item" href="../articles/pdf-seul.html">Décrire une publication en PDF seul</a></li>
+    <li><a class="dropdown-item" href="../articles/mise-a-jour-ssh.html">Mettre à jour un dépôt pour publier par SSH</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -184,7 +185,7 @@ demander de l’aide en cas de difficulté.</p>
 <tr class="odd">
 <td>Publié</td>
 <td><code>YYYY - N</code></td>
-<td>Serveur OFCE FTP</td>
+<td>Serveur OFCE SSH</td>
 <td><code>www.ofce.fr/wp/{annee}/{N}/{version}/</code></td>
 <td></td>
 </tr>
@@ -363,7 +364,7 @@ exécution de <code>ftp_stage.yml</code> — indépendant du numéro de
 <li>
 <strong>Publié</strong> (<code>wp: N</code>) →
 <code><a href="../reference/site2branch.html">site2branch()</a></code> vers <code>site-deploy</code>, puis le
-workflow FTP transfère vers
+workflow transfère par SSH vers
 <code>www.ofce.fr/wp/{annee}/{N}/{version}/</code>
 </li>
 </ul>
@@ -414,8 +415,8 @@ membre de l’organisation <code>ofce</code> convient.</p>
 synchroniser <code>_quarto.yml</code> (<code>wp</code>,
 <code>annee</code>, <code>draft</code>, <code>site-path</code>,
 <code>citation.url</code>/<code>citation.issue</code>/<code>stable_url</code>)
-et mettre à jour les variables FTP (<code>FTP_SERVER_DIR</code>,
-<code>FTP_REDIRECT_DIR</code>) :</li>
+et mettre à jour les variables de publication
+(<code>FTP_SERVER_DIR</code>, <code>FTP_REDIRECT_DIR</code>) :</li>
 </ol>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/setup_wp.html">setup_wp</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
@@ -444,7 +445,7 @@ registre ne confirme rien).</p>
 <h2 id="chiffrement-optionnel">6. Chiffrement (optionnel)<a class="anchor" aria-label="anchor" href="#chiffrement-optionnel"></a>
 </h2>
 <p>Le chiffrement est géré <strong>exclusivement en CI</strong> (GitHub
-Actions), juste avant le transfert FTP. Aucune manipulation locale n’est
+Actions), juste avant l’envoi par SSH. Aucune manipulation locale n’est
 requise.</p>
 <p>Si le secret <code>STATICRYPT_PASSWORD</code> est défini sur le
 dépôt, le workflow <code>ftp_deploy.yml</code> chiffre automatiquement
@@ -578,7 +579,7 @@ pour construire l’index des WPs de l’OFCE.</p>
 ├── www/                 # assets OFCE (logos, icônes)
 ├── _extensions/ofce/    # extension Quarto ofce
 └── .github/workflows/
-    ├── ftp_deploy.yml   # déploiement FTP (WP publié)
+    ├── ftp_deploy.yml   # déploiement SSH (WP publié)
     └── gh-pages.yml     # déploiement GitHub Pages (brouillon)</code></pre>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

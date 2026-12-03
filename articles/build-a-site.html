@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ofceweb</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,6 +48,7 @@
     <li><a class="dropdown-item" href="../articles/flash-render.html">Stager un document en un clic (flash)</a></li>
     <li><a class="dropdown-item" href="../articles/manifestes.html">Valider un manifeste</a></li>
     <li><a class="dropdown-item" href="../articles/pdf-seul.html">Décrire une publication en PDF seul</a></li>
+    <li><a class="dropdown-item" href="../articles/mise-a-jour-ssh.html">Mettre à jour un dépôt pour publier par SSH</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -121,12 +122,12 @@ le site est-il hébergé, et le dépôt est-il public ou privé ?</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td>Serveurs OFCE (FTP)</td>
+<td>Serveurs OFCE (SSH)</td>
 <td>
 <code>TRUE</code> (défaut)</td>
 <td>
 <code>_site</code> → branche <code>site-deploy</code> → workflow
-GitHub Actions <code>ftp_deploy.yml</code> → FTP
+GitHub Actions <code>ftp_deploy.yml</code> → SSH
 <code>www.ofce.fr</code>
 </td>
 <td>Recommandé. Sinon contacter Xavier T. ou Anissa pour l’accès au
@@ -145,13 +146,13 @@ serveur.</td>
 <p>L’hébergement OFCE est le défaut historique :
 <code>site-url = https://www.ofce.fr/</code> et
 <code>site-path = &lt;ofce_server_location&gt;/&lt;repo&gt;[/v0]</code>
-(par défaut <code>staging/&lt;repo&gt;/v0</code>). Le workflow FTP est
-patché pour pointer sur les bons secrets
-(<code>STAGING_USER</code>/<code>STAGING_PASSWORD</code> pour
-<code>staging</code>, <code>WP_USER</code>/<code>WP_PASSWORD</code> pour
-<code>wp</code>, <code>THREEME_USER</code>/<code>THREEME_PASSWORD</code>
+(par défaut <code>staging/&lt;repo&gt;/v0</code>). Le workflow de
+publication est patché pour pointer sur les bons secrets
+(<code>STAGING_USER</code>/<code>STAGING_SSH_KEY</code> pour
+<code>staging</code>, <code>WP_USER</code>/<code>WP_SSH_KEY</code> pour
+<code>wp</code>, <code>THREEME_USER</code>/<code>THREEME_SSH_KEY</code>
 pour <code>threeme</code>).</p>
-<p>GitHub Pages est plus simple côté infra : pas de secrets FTP à
+<p>GitHub Pages est plus simple côté infra : pas de secrets SSH à
 configurer, juste une branche <code>gh-pages</code> que Quarto
 alimente.</p>
 </div>
@@ -164,7 +165,7 @@ alimente.</p>
 plus courant.</li>
 <li>
 <strong>Privé hébergé OFCE</strong> : fonctionne tel quel — la
-publication passe par FTP, donc la visibilité du dépôt n’a pas
+publication passe par SSH, donc la visibilité du dépôt n’a pas
 d’incidence sur le site rendu.</li>
 <li>
 <strong>Privé hébergé GitHub Pages</strong> : GitHub Pages sur dépôt
@@ -244,7 +245,7 @@ elle existe déjà ou si le working tree n’est pas propre).</li>
 <td><code>"staging"</code></td>
 <td>
 <code>"staging"</code>, <code>"wp"</code> ou <code>"threeme"</code>.
-Détermine le préfixe du <code>site-path</code> et les secrets FTP
+Détermine le préfixe du <code>site-path</code> et les secrets SSH
 utilisés.</td>
 </tr>
 <tr class="odd">
@@ -281,7 +282,7 @@ suppose un working tree propre.</p>
 <h2 id="chiffrer-le-site-optionnel">3. Chiffrer le site (optionnel)<a class="anchor" aria-label="anchor" href="#chiffrer-le-site-optionnel"></a>
 </h2>
 <p>Le chiffrement est géré <strong>exclusivement en CI</strong> (GitHub
-Actions), juste avant le transfert FTP. Aucune manipulation locale n’est
+Actions), juste avant l’envoi par SSH. Aucune manipulation locale n’est
 requise.</p>
 <p><strong>Principe :</strong> si le secret
 <code>STATICRYPT_PASSWORD</code> est défini sur le dépôt GitHub, le
@@ -300,7 +301,7 @@ fait sans chiffrement.</p>
 <div class="section level3">
 <h3 id="comment-fonctionne-le-chiffrement-ci">Comment fonctionne le chiffrement CI<a class="anchor" aria-label="anchor" href="#comment-fonctionne-le-chiffrement-ci"></a>
 </h3>
-<p>Lors du déploiement FTP, chaque workflow de déploiement
+<p>Lors de la publication, chaque workflow de déploiement
 (<code>ftp_deploy.yml</code>, <code>render_and_stage.yml</code>,
 <code>render_and_publish.yml</code>) :</p>
 <ol style="list-style-type: decimal">
@@ -308,9 +309,9 @@ fait sans chiffrement.</p>
 action).</li>
 <li>Si défini, installe staticrypt
 (<code>npm install -g staticrypt</code>), chiffre tous les fichiers HTML
-dans un répertoire temporaire, puis les recopie sur place avant le
-transfert.</li>
-<li>Lance le transfert FTP avec les fichiers chiffrés.</li>
+dans un répertoire temporaire, puis les recopie sur place avant
+l’envoi.</li>
+<li>Lance l’envoi par SSH avec les fichiers chiffrés.</li>
 </ol>
 <p>Le rendu local (<code><a href="../reference/render.html">render()</a></code>) produit toujours du HTML en
 clair — c’est le comportement attendu. La prévisualisation locale n’est
@@ -396,7 +397,7 @@ pour la navigation locale).</li>
 temporaire, fait un commit unique, force-push vers
 <code>origin/site-deploy</code>, puis déclenche le workflow GitHub
 Actions <code>ftp_deploy.yml</code> (qui chiffre si
-<code>STATICRYPT_PASSWORD</code> est défini, puis pousse en FTP). Les
+<code>STATICRYPT_PASSWORD</code> est défini, puis publie par SSH). Les
 credentials sont lus dans <code>DEPLOY_PAT</code> (à défaut, le keystore
 OS) — voir <a href="prerequisites.html#stocker-github_pat-et-deploy_pat-dans-lenvironnement"><em>Pré-requis</em></a>
 pour la configuration de cette variable. <code>GITHUB_TOKEN</code> ne
@@ -407,15 +408,11 @@ lance
 <code>quarto publish gh-pages --no-prompt --no-browser</code>.</li>
 </ul>
 <p>L’URL finale est affichée sur succès.</p>
-<p>Pour forcer un re-upload FTP complet (par exemple après nettoyage
-côté serveur) sans purger le serveur :</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">ofceweb</span><span class="fu">::</span><span class="fu"><a href="../reference/deploy.html">deploy</a></span><span class="op">(</span>full_deploy <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="récapitulatif">6. Récapitulatif<a class="anchor" aria-label="anchor" href="#r%C3%A9capitulatif"></a>
 </h2>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># 1. dépôt cloné, session R à sa racine</span></span>
 <span><span class="fu">ofceweb</span><span class="fu">::</span><span class="fu"><a href="../reference/setup_site.html">setup_site</a></span><span class="op">(</span></span>
 <span>  ofce_host <span class="op">=</span> <span class="cn">TRUE</span>,                    <span class="co"># ou FALSE pour GitHub Pages</span></span>

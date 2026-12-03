@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ofceweb</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -26,6 +26,7 @@
     <li><a class="dropdown-item" href="../articles/flash-render.html">Stager un document en un clic (flash)</a></li>
     <li><a class="dropdown-item" href="../articles/manifestes.html">Valider un manifeste</a></li>
     <li><a class="dropdown-item" href="../articles/pdf-seul.html">Décrire une publication en PDF seul</a></li>
+    <li><a class="dropdown-item" href="../articles/mise-a-jour-ssh.html">Mettre à jour un dépôt pour publier par SSH</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -43,9 +44,18 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="ofceweb-development-version">ofceweb (development version)<a class="anchor" aria-label="anchor" href="#ofceweb-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="1.1.0" id="ofceweb-110">ofceweb 1.1.0<a class="anchor" aria-label="anchor" href="#ofceweb-110"></a></h2>
 <div class="section level3">
-<h3 id="référentiel-des-auteurs-development-version">Référentiel des auteurs<a class="anchor" aria-label="anchor" href="#r%C3%A9f%C3%A9rentiel-des-auteurs-development-version"></a></h3>
+<h3 id="publication-par-ssh-1-1-0">Publication par SSH<a class="anchor" aria-label="anchor" href="#publication-par-ssh-1-1-0"></a></h3>
+<ul><li>Les workflows installés par <code><a href="../reference/setup_wp.html">setup_wp()</a></code>, <code><a href="../reference/setup_pb.html">setup_pb()</a></code>, <code><a href="../reference/setup_prev.html">setup_prev()</a></code> et <code><a href="../reference/setup_site.html">setup_site()</a></code> publient par SSH avec l’action <code>ofceweb/ssh-deploy</code>. Chaque compte de l’hébergement a un secret <code>*_SSH_KEY</code> à côté de son secret <code>*_USER</code> : <code>WP_SSH_KEY</code>, <code>PB_SSH_KEY</code>, <code>PREV_SSH_KEY</code>, <code>STAGING_SSH_KEY</code>, <code>FTP_SSH_KEY</code> et <code>THREEME_SSH_KEY</code>. Les secrets <code>*_PASSWORD</code> et <code>FTP_SERVER</code> ne servent plus aux workflows.</li>
+<li>Un dépôt passe à la publication par SSH en relançant sa fonction <code>setup_*()</code>, qui remplace ses workflows. Un dépôt qui garde ses anciens workflows continue de publier en FTP.</li>
+<li>Les pages de redirection de la dernière prévision et de la version courante d’un mini-site mènent à une adresse relative (<code>../prev2703/</code>, <code>v2/</code>).</li>
+<li>
+<code><a href="../reference/deploy_prev.html">deploy_prev()</a></code> écrit <code>prevYYMM/</code> dans <code>FTP_PUBLISH_DIR</code>, au lieu de <code>prev/prevYYMM/</code>, qui publiait dans <code>www/prev/prev/</code>.</li>
+<li>Le fichier <code>.ftp-deploy-sync-state.json</code> n’est plus recopié dans les branches de publication. L’argument <code>full_deploy</code> de <code><a href="../reference/site2branch.html">site2branch()</a></code> et des fonctions de publication reste accepté, sans effet.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="référentiel-des-auteurs-1-1-0">Référentiel des auteurs<a class="anchor" aria-label="anchor" href="#r%C3%A9f%C3%A9rentiel-des-auteurs-1-1-0"></a></h3>
 <ul><li>Nouveau schéma JSON Schema (draft-07) du référentiel des auteurs, <code>inst/schema/authors-1.0.json</code> : le fichier <code>authors.yml</code> de <code>ofceweb/contentdb</code>, une liste de fiches <code>id</code> (format <code>prenom-nom</code>), <code>name</code>, <code>aliases</code> et <code>orcid</code> facultatifs, aucun champ inconnu.</li>
 <li>Nouvelle fonction <code><a href="../reference/check_authors.html">check_authors()</a></code> : contrôle le référentiel (schéma, <code>id</code> unique, nom ou alias qui ne désigne qu’une fiche une fois normalisé, aucun <code>id</code> supprimé ou renommé par rapport à la version précédente) et rend toutes les erreurs en français. <code><a href="../reference/check_authors_ci.html">check_authors_ci()</a></code> est le point d’entrée de la CI de <code>contentdb</code>.</li>
 <li>Exemples valides et invalides dans <code>inst/schema/exemples-authors/</code>, avec les erreurs attendues dans <code>invalides.yml</code>.</li>
@@ -54,27 +64,27 @@
 <li>L’article « Valider un manifeste » décrit le référentiel des auteurs.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="publications-en-pdf-seul-development-version">Publications en PDF seul<a class="anchor" aria-label="anchor" href="#publications-en-pdf-seul-development-version"></a></h3>
+<h3 id="publications-en-pdf-seul-1-1-0">Publications en PDF seul<a class="anchor" aria-label="anchor" href="#publications-en-pdf-seul-1-1-0"></a></h3>
 <ul><li>Nouvel article « Décrire une publication en PDF seul » (<code><a href="../articles/pdf-seul.html">vignette("pdf-seul")</a></code>) : adresse et identifiant du manifeste d’une étude et rapport ou d’une archive PDF, champs à remplir, validation et déclaration dans <code>contentdb</code>, cas particuliers. Il remplace l’outil de saisie prévu au départ.</li>
 <li>Nouveaux exemples valides : le manifeste d’une étude publiée en PDF seul (<code>exemples/valides/rapport-pdf.json</code>) et sa déclaration (<code>exemples-declaration/valides/rapport-pdf.json</code>).</li>
 <li>L’article « Décrire une publication en PDF seul » traite les cas de la Revue relevés par l’institut : année du numéro, introduction au rang 0, hors-série numérotés <code>{annee}01</code>, numéro 134 en français et en anglais. Il annonce les chapitres des Repères comme à venir.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="extension-quarto-quarto-ife-development-version">Extension Quarto <code>quarto-ife</code>
-<a class="anchor" aria-label="anchor" href="#extension-quarto-quarto-ife-development-version"></a></h3>
+<h3 id="extension-quarto-quarto-ife-1-1-0">Extension Quarto <code>quarto-ife</code>
+<a class="anchor" aria-label="anchor" href="#extension-quarto-quarto-ife-1-1-0"></a></h3>
 <ul><li>Correction : sous Windows, <code><a href="../reference/update_quarto_ife.html">update_quarto_ife()</a></code> ne trouvait jamais la dernière version de <code>quarto-ife</code>, car <code>git ls-remote</code> échouait, et n’installait donc rien. <code>GIT_TERMINAL_PROMPT</code> est désormais posée par <code><a href="https://rdrr.io/r/base/Sys.setenv.html" class="external-link">Sys.setenv()</a></code>, <code>system2(env =)</code> ne la transmettant pas sous Windows.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="schéma-du-manifeste-v1-et-validate_manifest-development-version">Schéma du manifeste v1 et <code>validate_manifest()</code>
-<a class="anchor" aria-label="anchor" href="#sch%C3%A9ma-du-manifeste-v1-et-validate_manifest-development-version"></a></h3>
+<h3 id="schéma-du-manifeste-v1-et-validate_manifest-1-1-0">Schéma du manifeste v1 et <code>validate_manifest()</code>
+<a class="anchor" aria-label="anchor" href="#sch%C3%A9ma-du-manifeste-v1-et-validate_manifest-1-1-0"></a></h3>
 <ul><li>Nouveau schéma JSON Schema (draft-07) du manifeste v1, <code>inst/schema/manifest-1.0.json</code>, avec une description par champ, et du manifeste collectif du blog, <code>inst/schema/manifest-collectif-1.0.json</code>. Ils sont publiés à <code>https://raw.githubusercontent.com/ofceweb/ofceweb/main/inst/schema/</code> pour les outils qui ne sont pas en R. Le champ de l’institution s’appelle <code>institution</code> ; un champ inconnu est accepté (champs historiques) ; les champs réservés à l’agrégateur (<code>author_ids</code>, <code>children</code>, <code>status</code>, <code>manifest_url</code>, <code>collected_at</code>) sont rejetés.</li>
 <li>Nouvelle fonction <code><a href="../reference/validate_manifest.html">validate_manifest()</a></code> : valide un manifeste unitaire ou collectif depuis un fichier, une URL ou une liste R, vérifie en plus l’ordre des dates et le préfixe de l’<code>id</code>, et rend toutes les erreurs en français. Elle demande le package <code>jsonvalidate</code> (en <code>Suggests</code>).</li>
 <li>Exemples valides et invalides dans <code>inst/schema/exemples/</code>, avec les erreurs attendues dans <code>invalides.yml</code>.</li>
 <li>Nouvel article « Valider un manifeste ».</li>
 </ul></div>
 <div class="section level3">
-<h3 id="journal-des-déclarations-et-check_registry-development-version">Journal des déclarations et <code>check_registry()</code>
-<a class="anchor" aria-label="anchor" href="#journal-des-d%C3%A9clarations-et-check_registry-development-version"></a></h3>
+<h3 id="journal-des-déclarations-et-check_registry-1-1-0">Journal des déclarations et <code>check_registry()</code>
+<a class="anchor" aria-label="anchor" href="#journal-des-d%C3%A9clarations-et-check_registry-1-1-0"></a></h3>
 <ul><li>Nouveau schéma JSON Schema (draft-07) de la déclaration d’un contenu dans le journal de <code>ofceweb/contentdb</code>, <code>inst/schema/declaration-1.0.json</code> : six champs obligatoires (<code>id</code>, <code>manifest_url</code>, <code>pdf_url</code>, <code>declared_at</code>, <code>declared_by</code>, <code>status</code>), aucun champ inconnu.</li>
 <li>Nouvelle fonction <code><a href="../reference/check_registry.html">check_registry()</a></code> : contrôle toutes les déclarations du dossier <code>registry/</code> (schéma, rangement <code>registry/{annee}/{id}.json</code>, unicité de l’<code>id</code>, absence de suppression) et rend toutes les erreurs en français. <code><a href="../reference/check_registry_ci.html">check_registry_ci()</a></code> est le point d’entrée de la CI de <code>contentdb</code>.</li>
 <li>Exemples valides et invalides dans <code>inst/schema/exemples-declaration/</code>, avec les erreurs attendues dans <code>invalides.yml</code>.</li>
@@ -83,8 +93,8 @@
 <code><a href="../reference/check_registry.html">check_registry()</a></code> s’arrête par une erreur (classe <code>ofceweb_registry_not_found</code>) qui nomme le dossier attendu quand <code>root</code> n’existe pas ou n’a pas de dossier <code>registry/</code>, au lieu de répondre « Journal valide : 0 déclarations ». Un <code>registry/</code> vide reste valide et s’affiche « Journal vide : aucune déclaration. ».</li>
 </ul></div>
 <div class="section level3">
-<h3 id="collecte-de-la-base-et-collect_contents-development-version">Collecte de la base et <code>collect_contents()</code>
-<a class="anchor" aria-label="anchor" href="#collecte-de-la-base-et-collect_contents-development-version"></a></h3>
+<h3 id="collecte-de-la-base-et-collect_contents-1-1-0">Collecte de la base et <code>collect_contents()</code>
+<a class="anchor" aria-label="anchor" href="#collecte-de-la-base-et-collect_contents-1-1-0"></a></h3>
 <ul><li>Nouvelle fonction <code><a href="../reference/collect_contents.html">collect_contents()</a></code> : lit le journal de <code>contentdb</code>, télécharge et valide chaque manifeste, et rend la base des contenus (un enregistrement par contenu, champs v1 et cinq champs de l’agrégateur) avec la liste des anomalies. Un manifeste défaillant n’arrête pas la collecte : son enregistrement est repris de la base précédente, ou absent.</li>
 <li>Nouvelle fonction <code><a href="../reference/write_contents.html">write_contents()</a></code> : écrit la base dans <code>contents.json</code>.</li>
 <li>
@@ -92,19 +102,19 @@
 <li>L’article « Valider un manifeste » explique comment collecter la base et lire les anomalies.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="collecte-en-ci-et-collect_contents_ci-development-version">Collecte en CI et <code>collect_contents_ci()</code>
-<a class="anchor" aria-label="anchor" href="#collecte-en-ci-et-collect_contents_ci-development-version"></a></h3>
+<h3 id="collecte-en-ci-et-collect_contents_ci-1-1-0">Collecte en CI et <code>collect_contents_ci()</code>
+<a class="anchor" aria-label="anchor" href="#collecte-en-ci-et-collect_contents_ci-1-1-0"></a></h3>
 <ul><li>Nouvelle fonction <code><a href="../reference/collect_contents_ci.html">collect_contents_ci()</a></code>, point d’entrée du workflow de collecte de <code>contentdb</code> : elle télécharge la base en ligne, s’en sert comme base précédente, collecte le journal et écrit <code>contents.json</code>. Une base en ligne absente (404) donne une collecte sans base précédente ; une base en ligne injoignable ou illisible arrête la session en échec, sans rien écrire, pour ne jamais publier une base privée de ses reprises.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="rapport-de-collecte-et-collect_report_ci-development-version">Rapport de collecte et <code>collect_report_ci()</code>
-<a class="anchor" aria-label="anchor" href="#rapport-de-collecte-et-collect_report_ci-development-version"></a></h3>
+<h3 id="rapport-de-collecte-et-collect_report_ci-1-1-0">Rapport de collecte et <code>collect_report_ci()</code>
+<a class="anchor" aria-label="anchor" href="#rapport-de-collecte-et-collect_report_ci-1-1-0"></a></h3>
 <ul><li>
 <code><a href="../reference/collect_contents_ci.html">collect_contents_ci()</a></code> gagne l’argument <code>report</code> : il écrit le rapport du passage (anomalies, contenus publiés sans thème) même quand la base n’est pas publiée.</li>
 <li>Nouvelle fonction <code><a href="../reference/collect_report_ci.html">collect_report_ci()</a></code>, dernière étape du workflow de collecte de <code>contentdb</code> : elle affiche le rapport sur la page du passage et tient à jour une issue unique « Rapport de collecte » (étiquette <code>rapport-de-collecte</code>). Elle ne commente, en mentionnant les personnes de <code>REPORT_MENTIONS</code>, que quand un problème nouveau apparaît ou que le dernier disparaît ; elle ferme l’issue quand il ne reste rien et la rouvre quand un problème revient. Une base non publiée est signalée une seule fois tant que l’échec dure. Les contenus sans thème publiés depuis 30 jours au plus sont listés, les plus anciens comptés par type.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="déclaration-dans-la-base-au-déploiement-development-version">Déclaration dans la base au déploiement<a class="anchor" aria-label="anchor" href="#d%C3%A9claration-dans-la-base-au-d%C3%A9ploiement-development-version"></a></h3>
+<h3 id="déclaration-dans-la-base-au-déploiement-1-1-0">Déclaration dans la base au déploiement<a class="anchor" aria-label="anchor" href="#d%C3%A9claration-dans-la-base-au-d%C3%A9ploiement-1-1-0"></a></h3>
 <ul><li>En production, <code><a href="../reference/deploy_wp.html">deploy_wp()</a></code> et <code><a href="../reference/deploy_pb.html">deploy_pb()</a></code> (et donc <code><a href="../reference/deploy.html">deploy()</a></code> et <code><a href="../reference/publish.html">publish()</a></code>) attendent la fin du workflow FTP, puis déclarent le contenu dans le journal de <code>ofceweb/contentdb</code>, au nom de la personne qui déploie : un commit sur <code>registry/{annee}/{id}.json</code> avec l’adresse du manifeste de la version déployée. Une nouvelle version modifie le fichier existant. Rien n’est déclaré si le FTP échoue ou si le manifeste publié est invalide ; un contenu déjà déclaré à la même adresse ne fait aucun commit ; un contenu retiré n’est pas republié. Une déclaration impossible (pas de droit d’écriture sur <code>contentdb</code>, réseau) ne fait pas échouer le déploiement : un avertissement affiche le fichier à committer. L’adresse du document n’est annoncée qu’une fois le déploiement FTP terminé, et pas s’il a échoué.</li>
 <li>
 <code><a href="../reference/trigger_action.html">trigger_action()</a></code> et <code><a href="../reference/site2branch.html">site2branch()</a></code> renvoient désormais la référence du run déclenché (classe <code>ofceweb_workflow_run</code>) au lieu de <code>NULL</code>.</li>
@@ -112,17 +122,17 @@
 <code><a href="../reference/render_wp.html">render_wp()</a></code> et <code><a href="../reference/render_pb.html">render_pb()</a></code> avec <code>site2branch = TRUE</code> ne déclarent pas un document publié, et le signalent.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="manifeste-du-blog-development-version">Manifeste du blog<a class="anchor" aria-label="anchor" href="#manifeste-du-blog-development-version"></a></h3>
+<h3 id="manifeste-du-blog-1-1-0">Manifeste du blog<a class="anchor" aria-label="anchor" href="#manifeste-du-blog-1-1-0"></a></h3>
 <ul><li>
 <code><a href="../reference/render_blog.html">render_blog()</a></code> écrit désormais <code>_site/manifest.json</code>, le manifeste collectif du blog (modèle de données v1) : une entrée pour le blog (<code>ofce-blog</code>), puis une entrée par post publié. Billets en <code>type: post</code>, graphiques de la semaine et Écographes en <code>type: gow</code>, Écographes à <code>institution: ife</code>. Chaque entrée est contrôlée au rendu ; une entrée invalide est écartée avec un avertissement. Sans <code>jsonvalidate</code>, le manifeste est écrit sans contrôle. Voir l’article « Valider un manifeste ».</li>
 </ul></div>
 <div class="section level3">
-<h3 id="vignettes-des-posts-du-blog-development-version">Vignettes des posts du blog<a class="anchor" aria-label="anchor" href="#vignettes-des-posts-du-blog-development-version"></a></h3>
+<h3 id="vignettes-des-posts-du-blog-1-1-0">Vignettes des posts du blog<a class="anchor" aria-label="anchor" href="#vignettes-des-posts-du-blog-1-1-0"></a></h3>
 <ul><li>Correction : une image <code>nofig-{label}</code> (chunk sans renvoi croisé ni titre de figure Quarto) est désormais traitée comme <code>fig-{label}</code>. <code>image: nofig-{label}</code> devient <code>nofig-{label}.png</code> (<code>copy_post()</code>, manifeste), et <code><a href="../reference/sync_back_thumbnail.html">sync_back_thumbnail()</a></code> la régénère dans <code>posts/</code> à chaque exécution du post au lieu de la figer à la première copie.</li>
 <li>Correction : <code><a href="../reference/sync_back_thumbnail.html">sync_back_thumbnail()</a></code> ne dépend plus de <code>ofce.savegraph</code> ni du dossier <code>_sav_graph/</code> (jamais alimenté sans cette option, donc aucune vignette n’était reportée). L’image présente dans la copie de rendu prouve qu’elle a été générée : elle est copiée dans <code>posts/</code> si elle y manque, ou si, nommée <code>thumbnail*</code>, <code>fig-*</code> ou <code>nofig-*</code>, son contenu a changé. Les formats <code>.svg</code>, <code>.jpg</code> et <code>.jpeg</code> sont pris en charge comme <code>.png</code>. Le paramètre <code>savegraph_dir</code> est supprimé.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="homepage-development-version">Homepage<a class="anchor" aria-label="anchor" href="#homepage-development-version"></a></h3>
+<h3 id="homepage-1-1-0">Homepage<a class="anchor" aria-label="anchor" href="#homepage-1-1-0"></a></h3>
 <ul><li>Correction : <code><a href="../reference/render_home.html">render_home()</a></code> échouait quand le <code>pre-render</code> de <code>_quarto.yml</code> était <code>Rscript -e "ofceweb::update_quarto_ife()"</code> : la commande était lue comme un nom de fichier à sourcer (<code>-e "..."</code>). <code>Rscript -e "expr"</code> est désormais évalué dans la session ; <code>Rscript fichier.R</code> reste sourcé, et toute autre commande passe par le shell.</li>
 </ul></div>
 </div>

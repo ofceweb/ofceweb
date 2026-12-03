@@ -8,6 +8,8 @@
   flash)](https://ofceweb.github.io/ofceweb/articles/flash-render.md):
 - [Valider un
   manifeste](https://ofceweb.github.io/ofceweb/articles/manifestes.md):
+- [Mettre à jour un dépôt pour publier par
+  SSH](https://ofceweb.github.io/ofceweb/articles/mise-a-jour-ssh.md):
 - [Décrire une publication en PDF
   seul](https://ofceweb.github.io/ofceweb/articles/pdf-seul.md):
 - [Policy briefs

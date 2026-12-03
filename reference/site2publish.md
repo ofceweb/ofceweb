@@ -36,8 +36,7 @@ site2publish(path = ".", progress = TRUE, trigger = TRUE, full_deploy = FALSE)
 - full_deploy:
 
   \`\[logical(1)\]\`  
-  Transmis à \[site2branch()\]. Mettre \`TRUE\` pour forcer un re-upload
-  complet.
+  Transmis à \[site2branch()\], où il est sans effet.
 
 ## Value
 

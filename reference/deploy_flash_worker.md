@@ -46,8 +46,8 @@ deploy_flash_worker(path, slug, encrypt, progress, trigger, full_deploy)
 - full_deploy:
 
   \`\[logical(1)\]\`  
-  If \`TRUE\`, forces the FTP workflow to re-upload all files (ignores
-  incremental upload state). Defaults to \`FALSE\`.
+  Kept for compatibility, without effect: the deployment compares every
+  file with the server's.
 
 ## Value
 

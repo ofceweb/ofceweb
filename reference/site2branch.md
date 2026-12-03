@@ -61,11 +61,8 @@ site2branch(
 - full_deploy:
 
   \`\[logical(1)\]\`  
-  Si \`FALSE\` (défaut), le fichier \`.ftp-deploy-sync-state.json\` est
-  reporté depuis la branche distante afin que l'upload FTP reste
-  incrémental. Mettre \`TRUE\` pour remettre à zéro chaque hash du
-  fichier d'état avant le push, ce qui pousse ftp-deploy à re-uploader
-  tous les fichiers sans rien supprimer d'autre sur le serveur FTP.
+  Conservé pour compatibilité, sans effet : la publication compare
+  chaque fichier à celui du serveur.
 
 - inputs:
 
@@ -101,8 +98,5 @@ site2branch()
 
 # Pousser seulement, sans déclencher le workflow en aval
 site2branch(trigger = FALSE)
-
-# Forcer un re-upload complet (ignorer l'état incrémental)
-site2branch(full_deploy = TRUE)
 } # }
 ```

@@ -24,7 +24,7 @@ Un dépôt de prévision porte un nom de la forme `prev{YY}0{3|9}` (ex.
 `prev2603` pour mars 2026, `prev2609` pour septembre 2026). Il produit
 jusqu’à trois sorties selon le profil Quarto activé :
 
-| Profil | Répertoire local | Branche git | Workflow CI | Destination FTP |
+| Profil | Répertoire local | Branche git | Workflow CI | Destination SSH |
 |----|----|----|----|----|
 | `staging` | `_site_staging/` | `site-staging` | `ftp_deploy_staging.yml` | `staging/prev{id}/v{N}/` |
 | `publish` | `_site_publish/` | `site-publish` | `ftp_deploy_publish.yml` | `prev/prev{id}/` |
@@ -32,7 +32,7 @@ jusqu’à trois sorties selon le profil Quarto activé :
 
 Le chiffrement (staticrypt) est appliqué **en CI**, pas en local. Les
 fichiers rendus sont poussés en clair sur la branche de déploiement ;
-c’est le workflow GitHub Actions qui chiffre avant le transfert FTP.
+c’est le workflow GitHub Actions qui chiffre avant l’envoi par SSH.
 
 ## 2. Initialiser le dépôt
 
@@ -168,14 +168,6 @@ ofceweb::stage_prev()    # render("staging") + site2staging()
 ofceweb::publish()       # render("publish") + site2publish()
 ```
 
-Pour forcer un re-upload FTP complet (utile après nettoyage côté
-serveur) :
-
-``` r
-
-ofceweb::deploy(profile = "staging", full_deploy = TRUE)
-```
-
 ## 6. Profils personnalisés
 
 Un profil personnalisé permet de publier une version alternative du site
@@ -214,8 +206,8 @@ ofceweb::deploy(profile = "review")
 ```
 
 Le site est alors accessible sous `staging/prev2603/review/` sur le
-serveur FTP (après chiffrement CI). Le fichier d’état FTP incrémental
-est maintenu séparément pour chaque profil (branche `site-review`).
+serveur (après chiffrement CI). La liste des fichiers publiés est tenue
+séparément pour chaque profil, dans son dossier sur le serveur.
 
 ### Différences avec staging/publish
 
@@ -225,7 +217,7 @@ est maintenu séparément pour chaque profil (branche `site-review`).
 | [`prev_version_up()`](https://ofceweb.github.io/ofceweb/reference/prev_version_up.md) | Applicable | Sans objet |
 | Workflow CI | `ftp_deploy_staging.yml` ou `ftp_deploy_publish.yml` | `ftp_deploy_profile.yml` |
 | Chiffrement | Oui (`STATICRYPT_PASSWORD`) / Non (publish) | Oui (`STATICRYPT_PASSWORD`) |
-| Credentials FTP | Staging ou publish | Staging |
+| Compte SSH | Staging ou publish | Staging |
 
 ## 7. Gestion des versions staging
 
@@ -240,7 +232,8 @@ ofceweb::prev_version_up()
 
 Cela met à jour `_quarto-staging.yml` et la variable GitHub
 `FTP_STAGING_DIR`. Le prochain déploiement staging atterrira dans un
-nouveau sous-dossier, laissant la version précédente intacte sur le FTP.
+nouveau sous-dossier, laissant la version précédente intacte sur le
+serveur.
 
 Indépendamment de ce numéro de version, le bandeau « Version
 préliminaire » affiché sur les pages staging complète automatiquement

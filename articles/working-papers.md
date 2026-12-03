@@ -68,7 +68,7 @@ et une seule. N’hésitez pas à demander de l’aide en cas de difficulté.
 |----|----|----|----|----|
 | Brouillon repo personnel | `null` | GitHub Pages | `ofce.github.io/{repo}/` |  |
 | Préliminaire repo sur OFCE | `null` | OFCE staging | `staging.ofce.fr/{repo}/{version}` |  |
-| Publié | `YYYY - N` | Serveur OFCE FTP | `www.ofce.fr/wp/{annee}/{N}/{version}/` |  |
+| Publié | `YYYY - N` | Serveur OFCE SSH | `www.ofce.fr/wp/{annee}/{N}/{version}/` |  |
 
 Lorsque le docuement de travail est *stagé* sur le site staging.ofce.fr,
 il est possible de versionner. Le versionnage est impossible sur github
@@ -234,7 +234,7 @@ Le comportement dépend de la valeur de `wp` dans `_quarto.yml` :
   indépendant du numéro de `version` (`v0`, `v1`, …).
 - **Publié** (`wp: N`) →
   [`site2branch()`](https://ofceweb.github.io/ofceweb/reference/site2branch.md)
-  vers `site-deploy`, puis le workflow FTP transfère vers
+  vers `site-deploy`, puis le workflow transfère par SSH vers
   `www.ofce.fr/wp/{annee}/{N}/{version}/`
 
 ------------------------------------------------------------------------
@@ -284,7 +284,8 @@ propre compte (`GET /user`) et pousser une branche sur
     [`setup_wp()`](https://ofceweb.github.io/ofceweb/reference/setup_wp.md)
     pour synchroniser `_quarto.yml` (`wp`, `annee`, `draft`,
     `site-path`, `citation.url`/`citation.issue`/`stable_url`) et mettre
-    à jour les variables FTP (`FTP_SERVER_DIR`, `FTP_REDIRECT_DIR`) :
+    à jour les variables de publication (`FTP_SERVER_DIR`,
+    `FTP_REDIRECT_DIR`) :
 
 ``` r
 
@@ -321,7 +322,7 @@ tant que le registre ne confirme rien).
 ## 6. Chiffrement (optionnel)
 
 Le chiffrement est géré **exclusivement en CI** (GitHub Actions), juste
-avant le transfert FTP. Aucune manipulation locale n’est requise.
+avant l’envoi par SSH. Aucune manipulation locale n’est requise.
 
 Si le secret `STATICRYPT_PASSWORD` est défini sur le dépôt, le workflow
 `ftp_deploy.yml` chiffre automatiquement tous les fichiers HTML avant
@@ -467,5 +468,5 @@ construire l’index des WPs de l’OFCE.
     ├── www/                 # assets OFCE (logos, icônes)
     ├── _extensions/ofce/    # extension Quarto ofce
     └── .github/workflows/
-        ├── ftp_deploy.yml   # déploiement FTP (WP publié)
+        ├── ftp_deploy.yml   # déploiement SSH (WP publié)
         └── gh-pages.yml     # déploiement GitHub Pages (brouillon)

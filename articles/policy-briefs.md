@@ -74,7 +74,7 @@ refuse d’être appliqué à un dépôt marqué `ofce_wp: true` ou
 | État | `pb` dans `_quarto.yml` | `version` | Hébergement | URL |
 |----|----|----|----|----|
 | Brouillon | absent | `v0`, `v1`, … | GitHub Pages ou OFCE staging | `ofce.github.io/{repo}/` ou `staging.ofce.fr/{repo}/{version}/` |
-| Publié | `N` (entier) | absente | Serveur OFCE FTP | `www.ofce.fr/pb/{path-prefix}{N}/` |
+| Publié | `N` (entier) | absente | Serveur OFCE SSH | `www.ofce.fr/pb/{path-prefix}{N}/` |
 
 Un brouillon passe par autant de versions de revue que nécessaire. Le
 numéro n’est attribué qu’au moment où le PB est prêt à être publié
@@ -244,7 +244,7 @@ Le comportement dépend de l’état `stage` (lu depuis `manifest.json`,
 [`render_pb()`](https://ofceweb.github.io/ofceweb/reference/render_pb.md))
 et, avant publication, de `stage-target` dans `_quarto.yml` :
 
-- **Publié** (`stage: FALSE`) → toujours vers FTP production
+- **Publié** (`stage: FALSE`) → toujours vers la production, par SSH
   (`ftp_deploy.yml`), quelle que soit la valeur de `stage-target`, à
   l’adresse unique `www.ofce.fr/pb/{path-prefix}{N}/`. Il n’y a pas de
   page de redirection : un PB publié n’a qu’une adresse. Redéployer
@@ -254,8 +254,8 @@ et, avant publication, de `stage-target` dans `_quarto.yml` :
   depuis `stage-target` : `"auto"` (réévalué à chaque appel selon le
   propriétaire GitHub actuel — `"ftp"` pour l’organisation `ofce`,
   `"gh-pages"` sinon), ou forcée via `"ftp"` / `"gh-pages"`. En staging
-  FTP, une redirection `staging.ofce.fr/{repo}/` pointe vers la dernière
-  version du brouillon
+  par SSH, une redirection `staging.ofce.fr/{repo}/` pointe vers la
+  dernière version du brouillon
   ([`push_pb_staging_redirect()`](https://ofceweb.github.io/ofceweb/reference/push_pb_staging_redirect.md)).
 
 ------------------------------------------------------------------------
@@ -411,7 +411,7 @@ avant d’écraser le PB existant — c’est la « vérification anti-collision
     ├── www/                 # assets OFCE (logos, icônes)
     ├── _extensions/ofce/    # extension Quarto ofce
     └── .github/workflows/
-        ├── ftp_deploy.yml           # déploiement FTP (PB publié)
-        ├── ftp_stage.yml            # déploiement FTP staging (brouillon)
+        ├── ftp_deploy.yml           # déploiement SSH (PB publié)
+        ├── ftp_stage.yml            # déploiement SSH staging (brouillon)
         ├── ftp_redirect_staging.yml # redirection staging vers la dernière version du brouillon
         └── gh-pages.yml             # déploiement GitHub Pages (brouillon)

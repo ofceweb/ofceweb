@@ -40,8 +40,8 @@ deploy_prev(
 
 - full_deploy:
 
-  Logique. Si \`TRUE\`, force la ré-émission de tous les fichiers vers
-  le FTP (ignore l'état incrémental). Défaut \`FALSE\`.
+  Logique. Conservé pour compatibilité, sans effet : la publication
+  compare chaque fichier à celui du serveur.
 
 ## Value
 

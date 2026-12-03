@@ -1,18 +1,32 @@
 # NA
 
-## FTP deployment architecture
+## Deployment architecture (SSH)
+
+Every workflow template publishes with `ofceweb/ssh-deploy@v1` (rsync
+over SSH), one account and one key per folder of the hosting: the
+`*_USER` secret and the `*_SSH_KEY` secret with the same prefix. The
+action only deletes the files that the previous publication of the same
+repo sent, listed in `.ssh-deploy-files.txt` on the server, and fails
+when `server-dir` is undefined. Workflow file names keep their `ftp_`
+prefix:
+[`trigger_action()`](https://ofceweb.github.io/ofceweb/reference/trigger_action.md)
+calls them by name, in repos already deployed. Variables keep their
+`FTP_` prefix for the same reason.
 
 ### Production — Content Deployment (`ftp_deploy.yml` / `ftp_deploy_publish.yml`)
 
-- Credentials : `FTP_SERVER` / `FTP_USER` / `FTP_PASSWORD`
+- Credentials : `WP_USER` / `WP_SSH_KEY` (WP), `PB_USER` / `PB_SSH_KEY`
+  (PB), `PREV_USER` / `PREV_SSH_KEY` (prevision publish); for a site,
+  the account chosen by `patch_ftp_workflow_secrets()`
 - Destination : `${{ vars.FTP_SERVER_DIR }}`
   - **WP**: `{annee}/{wp}/` or `{annee}/{wp}/v{n}` (with version suffix)
-  - **Prevision publish**: `prev/prev{YYMM}`
+  - **Prevision publish** (`FTP_PUBLISH_DIR`): `prev{YYMM}/` (the
+    account lands in `www/prev`)
 - Effective server path (production): paths under `/wp/` or `/prev/`
 
 ### Production — Redirection (`ftp_redirect.yml`)
 
-- Credentials : `FTP_SERVER` / `FTP_USER` / `FTP_PASSWORD`
+- Credentials : `WP_USER` / `WP_SSH_KEY` or `PREV_USER` / `PREV_SSH_KEY`
 - Variable `FTP_REDIRECT_DIR` : parent path for stable redirect (without
   version segment)
   - **WP**: `{annee}/{wp}/` → generates `index.html` redirecting to
@@ -40,8 +54,8 @@
 
 ### Staging — Content Deployment (`ftp_deploy_staging.yml`)
 
-- Credentials : `FTP_SERVER` / `STAGING_USER` / `STAGING_PASSWORD`
-- The staging FTP user has a **chroot on `www/staging/`**
+- Credentials : `STAGING_USER` / `STAGING_SSH_KEY`
+- The staging account has a **chroot on `www/staging/`**
 - `FTP_STAGING_DIR` is set by
   [`setup_prev()`](https://ofceweb.github.io/ofceweb/reference/setup_prev.md)
   /
@@ -51,7 +65,7 @@
 
 ### Staging — Redirection (`ftp_redirect_staging.yml`)
 
-- Credentials : `FTP_SERVER` / `STAGING_USER` / `STAGING_PASSWORD`
+- Credentials : `STAGING_USER` / `STAGING_SSH_KEY`
 - Variable `FTP_STAGING_REDIRECT_DIR` : parent path for staging redirect
   - **Prevision**: `prev{YYMM}/` → generates `index.html` redirecting to
     latest version
@@ -611,3 +625,18 @@
   `.{lang}.pdf`: `x.fr.qmd` → `x.fr.fr.pdf`) are shared with
   `copy_post()`, so the manifest announces the image and the PDF the
   render publishes.
+
+## Préparer un worktree
+
+- Le dépôt n’a pas de `renv.lock`. Les dépendances du package viennent
+  de la bibliothèque du poste, plus celles qui y manquent. `R_LIBS`
+  ajoute une bibliothèque qui les contient, par exemple celle de `renv`
+  d’`ife_webhome`, sans rien écrire dans le dépôt.
+- Installer `jsonvalidate` dans une bibliothèque à part et l’ajouter à
+  `R_LIBS` : sans lui, trois fichiers de tests
+  (`test-validate_manifest.R`, `test-check_registry.R`,
+  `test-collect_contents.R`) sont ignorés sans échouer.
+- Tests :
+  `Rscript -e 'testthat::test_local(".", stop_on_failure = FALSE)'`.
+- `roxygen2::roxygenise()` reformate `NAMESPACE` selon la version
+  installée : ne pas le commiter s’il n’est que reformaté.

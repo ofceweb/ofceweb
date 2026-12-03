@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ofceweb</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -26,6 +26,7 @@
     <li><a class="dropdown-item" href="../articles/flash-render.html">Stager un document en un clic (flash)</a></li>
     <li><a class="dropdown-item" href="../articles/manifestes.html">Valider un manifeste</a></li>
     <li><a class="dropdown-item" href="../articles/pdf-seul.html">Décrire une publication en PDF seul</a></li>
+    <li><a class="dropdown-item" href="../articles/mise-a-jour-ssh.html">Mettre à jour un dépôt pour publier par SSH</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -118,7 +119,7 @@
       </dl></div><div class="section level2">
       <h2 id="working-papers">Working papers<a class="anchor" aria-label="anchor" href="#working-papers"></a></h2>
 
-      <div class="section-desc"><p>Fonctions pour les dépôts de documents de travail OFCE (WP). Un WP peut être en mode brouillon (déployé sur GitHub Pages) ou publié (déployé via FTP sur <code>www.ofce.fr/wp/{annee}/{N}/</code>). Le chiffrement éventuel est appliqué par le workflow GitHub Actions — pas localement.</p></div>
+      <div class="section-desc"><p>Fonctions pour les dépôts de documents de travail OFCE (WP). Un WP peut être en mode brouillon (déployé sur GitHub Pages) ou publié (déployé via SSH sur <code>www.ofce.fr/wp/{annee}/{N}/</code>). Le chiffrement éventuel est appliqué par le workflow GitHub Actions — pas localement.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -141,7 +142,7 @@
       </dl></div><div class="section level2">
       <h2 id="policy-briefs">Policy briefs<a class="anchor" aria-label="anchor" href="#policy-briefs"></a></h2>
 
-      <div class="section-desc"><p>Fonctions pour les dépôts de policy briefs OFCE (PB). Équivalent PB des fonctions <em>Working papers</em> ci-dessus : un PB peut être en mode brouillon (déployé sur GitHub Pages ou en staging FTP) ou publié (déployé via FTP sur <code>www.ofce.fr/pb/{N}/</code>, numérotation séquentielle indépendante de l’année). Le registre central est partagé avec les WP (<code>ofceweb/wp-registry</code>, sous-dossier <code>pb/</code>, fichier plat <code>pb/pb.json</code>).</p></div>
+      <div class="section-desc"><p>Fonctions pour les dépôts de policy briefs OFCE (PB). Équivalent PB des fonctions <em>Working papers</em> ci-dessus : un PB peut être en mode brouillon (déployé sur GitHub Pages ou en staging) ou publié (déployé par SSH sur <code>www.ofce.fr/pb/{N}/</code>, numérotation séquentielle indépendante de l’année). Le registre central est partagé avec les WP (<code>ofceweb/wp-registry</code>, sous-dossier <code>pb/</code>, fichier plat <code>pb/pb.json</code>).</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -164,7 +165,7 @@
       </dl></div><div class="section level2">
       <h2 id="sites-g-n-riques">Sites génériques<a class="anchor" aria-label="anchor" href="#sites-g-n-riques"></a></h2>
 
-      <div class="section-desc"><p>Fonctions pour les sites Quarto génériques hébergés sur <code>www.ofce.fr</code>. Supporte l’hébergement OFCE (FTP via branche de déploiement) et GitHub Pages. Le chiffrement staticrypt est appliqué <strong>en CI</strong>, juste avant le transfert FTP, via le secret <code>STATICRYPT_PASSWORD</code> — aucune manipulation locale n’est requise.</p></div>
+      <div class="section-desc"><p>Fonctions pour les sites Quarto génériques hébergés sur <code>www.ofce.fr</code>. Supporte l’hébergement OFCE (SSH via branche de déploiement) et GitHub Pages. Le chiffrement staticrypt est appliqué <strong>en CI</strong>, juste avant le envoi par SSH, via le secret <code>STATICRYPT_PASSWORD</code> — aucune manipulation locale n’est requise.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -187,7 +188,7 @@
       </dl></div><div class="section level2">
       <h2 id="publication-flash-d-un-dossier">Publication flash d’un dossier<a class="anchor" aria-label="anchor" href="#publication-flash-d-un-dossier"></a></h2>
 
-      <div class="section-desc"><p>Fonctions pour mettre en ligne un .qmd sur <code>staging.ofce.fr</code>. Le chiffrement staticrypt est appliqué <strong>en CI</strong>, juste avant le transfert FTP, via le secret <code>STATICRYPT_PASSWORD</code> — aucune manipulation locale n’est requise.</p></div>
+      <div class="section-desc"><p>Fonctions pour mettre en ligne un .qmd sur <code>staging.ofce.fr</code>. Le chiffrement staticrypt est appliqué <strong>en CI</strong>, juste avant le envoi par SSH, via le secret <code>STATICRYPT_PASSWORD</code> — aucune manipulation locale n’est requise.</p></div>
 
       <dl></dl></div><div class="section level2">
 

@@ -33,25 +33,25 @@ site est-il hébergé, et le dépôt est-il public ou privé ?
 
 | Choix | `setup_site(ofce_host = …)` | Publication | Dépôt sous l’organisation OFCE ? |
 |----|----|----|----|
-| Serveurs OFCE (FTP) | `TRUE` (défaut) | `_site` → branche `site-deploy` → workflow GitHub Actions `ftp_deploy.yml` → FTP `www.ofce.fr` | Recommandé. Sinon contacter Xavier T. ou Anissa pour l’accès au serveur. |
+| Serveurs OFCE (SSH) | `TRUE` (défaut) | `_site` → branche `site-deploy` → workflow GitHub Actions `ftp_deploy.yml` → SSH `www.ofce.fr` | Recommandé. Sinon contacter Xavier T. ou Anissa pour l’accès au serveur. |
 | GitHub Pages | `FALSE` | `quarto publish gh-pages` (branche orpheline `gh-pages` créée par [`setup_site()`](https://ofceweb.github.io/ofceweb/reference/setup_site.md)) | Indifférent. |
 
 L’hébergement OFCE est le défaut historique :
 `site-url = https://www.ofce.fr/` et
 `site-path = <ofce_server_location>/<repo>[/v0]` (par défaut
-`staging/<repo>/v0`). Le workflow FTP est patché pour pointer sur les
-bons secrets (`STAGING_USER`/`STAGING_PASSWORD` pour `staging`,
-`WP_USER`/`WP_PASSWORD` pour `wp`, `THREEME_USER`/`THREEME_PASSWORD`
-pour `threeme`).
+`staging/<repo>/v0`). Le workflow de publication est patché pour pointer
+sur les bons secrets (`STAGING_USER`/`STAGING_SSH_KEY` pour `staging`,
+`WP_USER`/`WP_SSH_KEY` pour `wp`, `THREEME_USER`/`THREEME_SSH_KEY` pour
+`threeme`).
 
-GitHub Pages est plus simple côté infra : pas de secrets FTP à
+GitHub Pages est plus simple côté infra : pas de secrets SSH à
 configurer, juste une branche `gh-pages` que Quarto alimente.
 
 ### Dépôt public ou privé
 
 - **Public** : aucun réglage spécifique. C’est le cas le plus courant.
 - **Privé hébergé OFCE** : fonctionne tel quel — la publication passe
-  par FTP, donc la visibilité du dépôt n’a pas d’incidence sur le site
+  par SSH, donc la visibilité du dépôt n’a pas d’incidence sur le site
   rendu.
 - **Privé hébergé GitHub Pages** : GitHub Pages sur dépôt privé exige un
   plan GitHub Enterprise / Pro. En pratique : soit rendre le dépôt
@@ -107,7 +107,7 @@ Arguments principaux :
 | Argument | Défaut | Effet |
 |----|----|----|
 | `ofce_host` | `TRUE` | Hébergement OFCE vs GitHub Pages. |
-| `ofce_server_location` | `"staging"` | `"staging"`, `"wp"` ou `"threeme"`. Détermine le préfixe du `site-path` et les secrets FTP utilisés. |
+| `ofce_server_location` | `"staging"` | `"staging"`, `"wp"` ou `"threeme"`. Détermine le préfixe du `site-path` et les secrets SSH utilisés. |
 | `website_code` | `NULL` | Code court (lettres/chiffres/`_`) utilisé comme `site-path` à la place du nom du dépôt. Ignoré si `ofce_host = FALSE`. |
 | `website_title` | `NULL` | Force le titre. Sinon : titre de `index.qmd`, sinon nom du dépôt. |
 | `hypothesis` | `TRUE` | Active les commentaires Hypothesis. |
@@ -121,7 +121,7 @@ propre.
 ## 3. Chiffrer le site (optionnel)
 
 Le chiffrement est géré **exclusivement en CI** (GitHub Actions), juste
-avant le transfert FTP. Aucune manipulation locale n’est requise.
+avant l’envoi par SSH. Aucune manipulation locale n’est requise.
 
 **Principe :** si le secret `STATICRYPT_PASSWORD` est défini sur le
 dépôt GitHub, le workflow de déploiement chiffre automatiquement tous
@@ -149,14 +149,14 @@ Pré-requis : `gh` (GitHub CLI) installé et authentifié
 
 ### Comment fonctionne le chiffrement CI
 
-Lors du déploiement FTP, chaque workflow de déploiement
+Lors de la publication, chaque workflow de déploiement
 (`ftp_deploy.yml`, `render_and_stage.yml`, `render_and_publish.yml`) :
 
 1.  Lit le secret `STATICRYPT_PASSWORD` (vide → aucune action).
 2.  Si défini, installe staticrypt (`npm install -g staticrypt`),
     chiffre tous les fichiers HTML dans un répertoire temporaire, puis
-    les recopie sur place avant le transfert.
-3.  Lance le transfert FTP avec les fichiers chiffrés.
+    les recopie sur place avant l’envoi.
+3.  Lance l’envoi par SSH avec les fichiers chiffrés.
 
 Le rendu local
 ([`render()`](https://ofceweb.github.io/ofceweb/reference/render.md))
@@ -216,7 +216,7 @@ ofceweb::deploy()
   : copie `_site/` dans un dépôt temporaire, fait un commit unique,
   force-push vers `origin/site-deploy`, puis déclenche le workflow
   GitHub Actions `ftp_deploy.yml` (qui chiffre si `STATICRYPT_PASSWORD`
-  est défini, puis pousse en FTP). Les credentials sont lus dans
+  est défini, puis publie par SSH). Les credentials sont lus dans
   `DEPLOY_PAT` (à défaut, le keystore OS) — voir
   [*Pré-requis*](https://ofceweb.github.io/ofceweb/articles/prerequisites.html#stocker-github_pat-et-deploy_pat-dans-lenvironnement)
   pour la configuration de cette variable. `GITHUB_TOKEN` ne suffit pas
@@ -225,14 +225,6 @@ ofceweb::deploy()
   `quarto publish gh-pages --no-prompt --no-browser`.
 
 L’URL finale est affichée sur succès.
-
-Pour forcer un re-upload FTP complet (par exemple après nettoyage côté
-serveur) sans purger le serveur :
-
-``` r
-
-ofceweb::deploy(full_deploy = TRUE)
-```
 
 ## 6. Récapitulatif
 

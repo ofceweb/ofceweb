@@ -59,3 +59,20 @@ test_that("patch_ftp_workflow_secrets() points a site at the account of its loca
   expect_equal(step$with$username, "${{ secrets.THREEME_USER }}")
   expect_equal(step$with[["ssh-key"]], "${{ secrets.THREEME_SSH_KEY }}")
 })
+
+test_that("setup_site's deploy workflow publishes with the account of its location", {
+  src <- system.file("setup_site", "workflows", "ftp_deploy.yml", package = "ofceweb")
+  for (loc in c("staging", "wp", "threeme")) {
+    dir <- withr::local_tempdir()
+    wf_dir <- fs::path(dir, ".github", "workflows")
+    fs::dir_create(wf_dir)
+    fs::file_copy(src, fs::path(wf_dir, "ftp_deploy.yml"))
+
+    suppressMessages(ofceweb:::patch_ftp_workflow_secrets(dir, loc))
+
+    prefix <- toupper(loc)
+    step <- deploy_steps(fs::path(wf_dir, "ftp_deploy.yml"))[[1]]
+    expect_equal(step$with$username, paste0("${{ secrets.", prefix, "_USER }}"), label = loc)
+    expect_equal(step$with[["ssh-key"]], paste0("${{ secrets.", prefix, "_SSH_KEY }}"), label = loc)
+  }
+})

@@ -43,8 +43,8 @@ jobs:
       - name: Publication par SSH
         uses: ofceweb/ssh-deploy@v1
         with:
-          username: ${{ secrets.STAGING_USER }}
-          ssh-key: ${{ secrets.STAGING_SSH_KEY }}
+          username: ${{ secrets.FTP_USER }}
+          ssh-key: ${{ secrets.FTP_SSH_KEY }}
           local-dir: ./
           server-dir: ${{ vars.FTP_SERVER_DIR }}
           exclude: |

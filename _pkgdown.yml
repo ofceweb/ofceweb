@@ -31,6 +31,8 @@ navbar:
         href: articles/manifestes.html
       - text: Décrire une publication en PDF seul
         href: articles/pdf-seul.html
+      - text: Mettre à jour un dépôt pour publier par SSH
+        href: articles/mise-a-jour-ssh.html
     github:
       icon: fab fa-github
       href: https://github.com/ofceweb/ofceweb

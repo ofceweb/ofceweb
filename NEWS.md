@@ -1,3 +1,7 @@
+## ofceweb 1.1.1
+
+* Le workflow de publication installé par `setup_site()` (`ftp_deploy.yml`) publie un mini-site en production avec le compte de son emplacement : `WP_USER` et `WP_SSH_KEY` pour `ofce_server_location = "wp"`, `THREEME_USER` et `THREEME_SSH_KEY` pour `"threeme"`. Il publiait jusqu'ici avec le compte de staging, quel que soit l'emplacement. Un mini-site placé sous `wp` ou `threeme` prend la correction en relançant `setup_site()`.
+
 ## ofceweb 1.1.0
 
 ### Publication par SSH

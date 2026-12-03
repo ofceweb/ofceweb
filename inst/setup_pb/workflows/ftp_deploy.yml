@@ -14,9 +14,10 @@ jobs:
       STATICRYPT_PASSWORD: ${{ secrets.STATICRYPT_PASSWORD }}
 
     steps:
-      # Un PB publié ne part jamais sans FTP_SERVER_DIR : avec un server-dir
-      # vide, FTP-Deploy-Action écrirait à la racine du compte PB. La
-      # variable est posée par ofceweb::setup_pb() et ofceweb::deploy_pb().
+      # Un PB publié ne part jamais sans FTP_SERVER_DIR. ofceweb/ssh-deploy
+      # refuse déjà un server-dir vide : ce contrôle vérifie en plus son
+      # format et dit comment le reposer. La variable est posée par
+      # ofceweb::setup_pb() et ofceweb::deploy_pb().
       - name: Vérification de FTP_SERVER_DIR (PB publié)
         env:
           FTP_SERVER_DIR: ${{ vars.FTP_SERVER_DIR }}

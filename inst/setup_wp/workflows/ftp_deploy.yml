@@ -14,9 +14,10 @@ jobs:
       STATICRYPT_PASSWORD: ${{ secrets.STATICRYPT_PASSWORD }}
 
     steps:
-      # Un WP enregistré ne part jamais sans ses deux répertoires FTP : avec
-      # un server-dir vide, FTP-Deploy-Action écrirait à la racine du compte
-      # WP. Les deux variables sont posées par ofceweb::setup_wp() et
+      # Un WP enregistré ne part jamais sans ses deux répertoires de
+      # publication. ofceweb/ssh-deploy refuse déjà un server-dir vide : ce
+      # contrôle vérifie en plus leur format et dit comment les reposer. Les
+      # deux variables sont posées par ofceweb::setup_wp() et
       # ofceweb::deploy_wp().
       - name: Vérification des variables FTP (WP enregistré)
         env:

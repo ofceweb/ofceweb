@@ -52,6 +52,11 @@ Dans les deux cas, la variable GitHub Actions FTP correspondante
 `website.site-path` a été modifié en dehors de [pb_version_up()]/
 [setup_pb()] depuis le dernier déploiement.
 
+En production, cette resynchronisation est **bloquante** : sans
+`website.site-path`, ou si `FTP_SERVER_DIR` ne peut pas être posée, le
+déploiement est annulé avant tout push. Les workflows `ftp_deploy.yml` et
+`render_and_deploy.yml` refusent eux aussi de tourner sans cette variable.
+
 En production, avec `trigger = TRUE`, `deploy_pb()` attend ensuite la fin
 du workflow FTP et déclare le PB dans le journal de la base des contenus
 (`ofceweb/contentdb`), selon les mêmes règles que [deploy_wp()]. L'adresse

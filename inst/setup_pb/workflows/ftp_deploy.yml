@@ -14,6 +14,19 @@ jobs:
       STATICRYPT_PASSWORD: ${{ secrets.STATICRYPT_PASSWORD }}
 
     steps:
+      # Un PB publié ne part jamais sans FTP_SERVER_DIR : avec un server-dir
+      # vide, FTP-Deploy-Action écrirait à la racine du compte PB. La
+      # variable est posée par ofceweb::setup_pb() et ofceweb::deploy_pb().
+      - name: Vérification de FTP_SERVER_DIR (PB publié)
+        env:
+          FTP_SERVER_DIR: ${{ vars.FTP_SERVER_DIR }}
+        run: |
+          if ! echo "$FTP_SERVER_DIR" | grep -Eq '^([a-z][a-z0-9-]*/)?[0-9]+/$'; then
+            echo "::error::FTP_SERVER_DIR='$FTP_SERVER_DIR' absent ou hors format [{serie}/]{pb}/. Déploiement annulé. Lancer ofceweb::setup_pb() puis ofceweb::deploy_pb()."
+            exit 1
+          fi
+          echo "FTP_SERVER_DIR=$FTP_SERVER_DIR"
+
       - name: Checkout site-deploy branch
         uses: actions/checkout@v7
         with:
@@ -28,8 +41,8 @@ jobs:
       - name: Vérification anti-collision (numéro de PB déjà publié par un autre dépôt)
         run: |
           if [ -z "${{ vars.FTP_SERVER_DIR }}" ]; then
-            echo "FTP_SERVER_DIR non défini — vérification ignorée."
-            exit 0
+            echo "::error::FTP_SERVER_DIR non défini — déploiement annulé."
+            exit 1
           fi
           TARGET_URL="https://www.ofce.fr/pb/${{ vars.FTP_SERVER_DIR }}manifest.json"
           REMOTE_JSON=$(curl -fsSL "$TARGET_URL" || true)

@@ -21,6 +21,11 @@
 #' `website.site-path` a été modifié en dehors de [pb_version_up()]/
 #' [setup_pb()] depuis le dernier déploiement.
 #'
+#' En production, cette resynchronisation est **bloquante** : sans
+#' `website.site-path`, ou si `FTP_SERVER_DIR` ne peut pas être posée, le
+#' déploiement est annulé avant tout push. Les workflows `ftp_deploy.yml` et
+#' `render_and_deploy.yml` refusent eux aussi de tourner sans cette variable.
+#'
 #' En production, avec `trigger = TRUE`, `deploy_pb()` attend ensuite la fin
 #' du workflow FTP et déclare le PB dans le journal de la base des contenus
 #' (`ofceweb/contentdb`), selon les mêmes règles que [deploy_wp()]. L'adresse
@@ -95,8 +100,10 @@ deploy_pb <- function(
 
     # Resynchronise FTP_SERVER_DIR depuis le site-path actuel -- au cas où
     # _quarto.yml aurait été modifié (édition manuelle, merge, ...) sans
-    # repasser par setup_pb() depuis le dernier déploiement.
-    sync_ftp_dir_var(root, "FTP_SERVER_DIR", yml$website$`site-path`)
+    # repasser par setup_pb() depuis le dernier déploiement. Bloquant : un
+    # PB publié ne part jamais sans cette variable (sinon le FTP écrit à la
+    # racine du serveur).
+    require_pb_ftp_var(root, yml)
 
     res <- site2branch(
       path        = root,
@@ -204,4 +211,40 @@ deploy_pb <- function(
       "Disponible : {.url {sub('/$', '', gh_url)}}")
 
   invisible(NULL)
+}
+
+#' Garantit FTP_SERVER_DIR avant un déploiement PB en production
+#'
+#' Pose la variable GitHub Actions à partir du `site-path` actuel et
+#' interrompt le déploiement si elle ne peut pas l'être. Les workflows
+#' `ftp_deploy.yml` / `render_and_deploy.yml` refusent de toute façon de
+#' tourner sans elle ; cet arrêt côté R évite de pousser `site-deploy` pour
+#' rien et donne un message clair. Pas de `FTP_REDIRECT_DIR` pour un PB
+#' (une seule adresse, pas de page de redirection).
+#'
+#' @param root Racine du dépôt.
+#' @param yml `_quarto.yml` lu.
+#' @returns Invisiblement la valeur posée.
+#' @keywords internal
+#' @noRd
+require_pb_ftp_var <- function(root, yml) {
+  site_path <- yml$website$`site-path`
+  if (is.null(site_path) || !nzchar(site_path))
+    cli::cli_abort(c(
+      "{.field website.site-path} absent du {.file _quarto.yml} — \\
+       déploiement annulé.",
+      "i" = "Un PB publié ne peut pas être déployé sans {.envvar FTP_SERVER_DIR}.",
+      "i" = "Lancer {.run ofceweb::setup_pb()} pour le recalculer."
+    ))
+  server_dir <- paste0(sub("/$", "", as.character(site_path)), "/")
+  res <- set_gh_var(root, "FTP_SERVER_DIR", server_dir, verbose = FALSE)
+  if (!isTRUE(res$ok))
+    cli::cli_abort(c(
+      "Variable GitHub {.envvar FTP_SERVER_DIR} non définie — déploiement annulé.",
+      "x" = res$message,
+      "i" = "Valeur attendue : {.val {server_dir}}."
+    ))
+  cli::cli_alert_success(
+    "Variable GitHub {.envvar FTP_SERVER_DIR} = {.val {server_dir}}")
+  invisible(server_dir)
 }

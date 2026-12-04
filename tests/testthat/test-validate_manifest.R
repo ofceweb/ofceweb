@@ -263,6 +263,9 @@ test_that("cas limites valides de la spécification", {
   # department absent ou vide
   expect_valid(minimal())
   expect_valid(minimal_with(department = list()))
+  # code historique du Département des études, seul ou avec un code actuel
+  expect_valid(minimal_with(department = list("DET")))
+  expect_valid(minimal_with(department = list("DET", "DAP")))
   # thème ou zone hors des listes fermées (D6)
   expect_valid(minimal_with(categories = list("thème inconnu"), region = "mars"))
   # id du blog sans segment de langue (D5)

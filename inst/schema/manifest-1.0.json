@@ -120,10 +120,10 @@
       }
     },
     "department": {
-      "description": "Facultatif. Départements de l'institut auteurs du contenu ; une valeur, plusieurs, ou [].",
+      "description": "Facultatif. Départements de l'institut auteurs du contenu ; une valeur, plusieurs, ou []. DET : Département des études de l'OFCE, code historique pour les contenus publiés avant la fusion de juillet 2026 (création de l'IFE), qui l'a remplacé par le DEPMS.",
       "type": "array",
       "items": {
-        "enum": ["DEE", "DEPMS", "DAP", "DRIC", "DM", "DCI"]
+        "enum": ["DEE", "DEPMS", "DAP", "DRIC", "DM", "DCI", "DET"]
       }
     },
     "region": {

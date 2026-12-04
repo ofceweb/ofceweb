@@ -1,6 +1,6 @@
 ## ofceweb (en développement)
 
-* Le champ `department` du manifeste (`inst/schema/manifest-1.0.json`) accepte le code `DET`, pour le Département des études de l'OFCE. C'est un code historique, pour les contenus publiés avant 2023, avant la réorganisation des départements, par exemple les policy briefs des archives. Il ne sert pas aux nouveaux contenus.
+* Le champ `department` du manifeste (`inst/schema/manifest-1.0.json`) accepte le code `DET`, pour le Département des études de l'OFCE. C'est un code historique, pour les contenus publiés avant la fusion de juillet 2026 (création de l'IFE), qui a remplacé ce département par le DEPMS, par exemple les policy briefs et les documents de travail des archives. Il ne sert pas aux nouveaux contenus.
 
 ## ofceweb 1.1.1
 

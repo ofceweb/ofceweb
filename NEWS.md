@@ -1,3 +1,7 @@
+## ofceweb (en développement)
+
+* Le champ `department` du manifeste (`inst/schema/manifest-1.0.json`) accepte le code `DET`, pour le Département des études de l'OFCE. C'est un code historique, pour les contenus publiés avant la fusion de juillet 2026 (création de l'IFE), qui a remplacé ce département par le DEPMS, par exemple les policy briefs et les documents de travail des archives. Il ne sert pas aux nouveaux contenus.
+
 ## ofceweb 1.1.1
 
 * Le workflow de publication installé par `setup_site()` (`ftp_deploy.yml`) publie un mini-site en production avec le compte de son emplacement : `WP_USER` et `WP_SSH_KEY` pour `ofce_server_location = "wp"`, `THREEME_USER` et `THREEME_SSH_KEY` pour `"threeme"`. Il publiait jusqu'ici avec le compte de staging, quel que soit l'emplacement. Un mini-site placé sous `wp` ou `threeme` prend la correction en relançant `setup_site()`, sauf `OFCE/threeme_ref`, qui relève des dépôts particuliers de `vignette("mise-a-jour-ssh")`.

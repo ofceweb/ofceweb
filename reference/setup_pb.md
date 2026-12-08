@@ -94,9 +94,10 @@ dépend pas de \`pb_series\`, et une valeur existante n'est jamais
 modifiée.
 
 \`institution\` (propriétaire du contenu, préfixe de l'\`id\` du
-manifeste) vaut aussi \`"ife"\` par défaut : il est ajouté à
-\`\_quarto.yml\` s'il en est absent, et une valeur existante n'est
-jamais modifiée.
+manifeste) vaut toujours la série (\`pb_series\`) : l'\`id\` d'un PB ne
+porte pas la série, et la numérotation repart de 1 dans chaque série.
+Elle est écrite dans \`\_quarto.yml\` si elle est absente, et corrigée,
+avec un avertissement, si elle diffère.
 
 \`author\` est destiné à ne vivre que dans \`\_quarto.yml\` : si
 \`index.qmd\` en porte une (héritage d'un ancien gabarit, ou ajout

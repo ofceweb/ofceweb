@@ -157,17 +157,22 @@ calls them by name, in repos already deployed. Variables keep their
   adds `institut: ife` to `_quarto.yml` when `institut` is declared
   neither there nor in `index.qmd` (a plain default, deliberately not
   derived from `pb_series`); an existing value is never changed.
-- [`setup_pb()`](https://ofceweb.github.io/ofceweb/reference/setup_pb.md)
-  likewise adds `institution: ife` to `_quarto.yml` when it is absent
-  there
-  ([`pb_manifest()`](https://ofceweb.github.io/ofceweb/reference/pb_manifest.md)
-  reads `institution` from `_quarto.yml` only, so `index.qmd` is not
-  checked); the PB template ships `institution: ife`. `institution` is
-  the manifest’s content owner and the prefix of the PB `id`
-  (`{institution}-pb-{pb}-{lang}`, no series): an existing value is
-  never changed. Read `institut` with `yml[["institut"]]`:
-  `yml$institut` partial-matches `institution` when `institut` is
-  absent.
+- **A PB’s `institution` is its series** (`pb_institution_for_series()`,
+  `pb_manifest_institution()` in `R/manifest_v1.R`): the PB `id`
+  `{institution}-pb-{pb}-{lang}` carries no series and numbering
+  restarts at 1 in each series, so only this rule keeps the `id` unique.
+  [`pb_manifest()`](https://ofceweb.github.io/ofceweb/reference/pb_manifest.md)
+  takes `pb_series` and warns when the `institution` key differs;
+  [`setup_pb()`](https://ofceweb.github.io/ofceweb/reference/setup_pb.md)
+  writes `institution` when absent and overwrites it (warning) when it
+  differs;
+  [`check_pb()`](https://ofceweb.github.io/ofceweb/reference/check_pb.md)
+  adds an `institution` row (`"warning"` when absent or different). A
+  series outside the `institution` enum falls back to
+  `manifest_institution()` and is left alone by
+  [`setup_pb()`](https://ofceweb.github.io/ofceweb/reference/setup_pb.md)/[`check_pb()`](https://ofceweb.github.io/ofceweb/reference/check_pb.md).
+  Read `institut` with `yml[["institut"]]`: `yml$institut`
+  partial-matches `institution` when `institut` is absent.
 - On a fresh repo,
   [`setup_pb()`](https://ofceweb.github.io/ofceweb/reference/setup_pb.md)
   re-reads `_quarto.yml` right after copying the template: `yml` is read

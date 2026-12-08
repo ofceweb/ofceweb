@@ -61,6 +61,33 @@ manifest_institution <- function(yml) {
   inst_l
 }
 
+# Institution d'une série PB : la série elle-même quand c'est une valeur
+# admise d'`institution`, sinon NULL (série sans institution propre).
+pb_institution_for_series <- function(series) {
+  series <- tolower(series %||% "")
+  if (series %in% manifest_institutions) series else NULL
+}
+
+# Institution d'un PB : celle de sa série (`pb_series`), car l'id
+# `{institution}-pb-{pb}-{lang}` ne porte pas la série et la numérotation
+# repart de 1 dans chaque série. Une clé `institution` différente dans
+# _quarto.yml donne un avertissement et est ignorée. Série hors des valeurs
+# admises -> règle commune (manifest_institution()).
+pb_manifest_institution <- function(yml) {
+  series <- pb_series(yml)
+  target <- pb_institution_for_series(series)
+  if (is.null(target)) return(manifest_institution(yml))
+
+  local <- manifest_chr1(yml[["institution"]])
+  if (!is.null(local) && !identical(tolower(local), target)) {
+    cli::cli_warn(c(
+      "{.field institution} vaut {.val {local}} dans {.file _quarto.yml}, mais la série du PB est {.val {series}} : {.val {target}} utilisé.",
+      i = "Relancer {.fn setup_pb} pour corriger {.file _quarto.yml}."
+    ))
+  }
+  target
+}
+
 # Liste éditoriale (categories / keywords / jel) : `_quarto.yml` d'abord, puis
 # frontmatter de `index.qmd` si la clé est absente ou vide (le gabarit livre
 # `[]`), sinon `[]`.

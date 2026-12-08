@@ -32,8 +32,14 @@ Même schéma que [wp_manifest()] (`schema_version: "1.0"`), avec :
   stable d'une version à l'autre ; `NULL` tant que `pb` n'est pas
   enregistré (brouillon).
 * `type = "policy-brief"`, `media = "html"`, `auto_update = TRUE`.
-* `institution`, `translation_id`, `title`, `authors`, `categories`,
-  `keywords`, `jel`, `date_published` et `pdf` : voir [wp_manifest()].
+* `institution` : la série (`pb_series`, `"ofce"` si absente), et non la
+  clé `institution` de `_quarto.yml` : l'`id` ne porte pas la série, et la
+  numérotation repart de 1 dans chaque série, donc seule cette règle rend
+  l'`id` unique. Une clé `institution` différente donne un avertissement.
+  Une série qui n'est pas une valeur admise d'`institution` retombe sur la
+  règle des WP ([wp_manifest()]).
+* `translation_id`, `title`, `authors`, `categories`, `keywords`, `jel`,
+  `date_published` et `pdf` : voir [wp_manifest()].
 
 Les champs historiques `pb`, `version`, `stage`, `pdf-path`, `source-repo`
 et `ofceweb-version` sont conservés (lus par `deploy_pb()` et

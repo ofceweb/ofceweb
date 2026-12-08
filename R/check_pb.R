@@ -181,6 +181,23 @@ check_pb <- function(path = ".", verbose = TRUE) {
     add_diag(r$field, r$status, r$message)
   }
 
+  # ---- institution liée à pb_series ----------------------------------------
+  # L'id du manifeste ({institution}-pb-{pb}-{lang}) ne porte pas la série :
+  # pb_manifest() prend la série, mais _quarto.yml doit le dire aussi.
+  inst_target <- pb_institution_for_series(pb_series(yml))
+  inst_local  <- manifest_chr1(yml[["institution"]])
+  if (!is.null(inst_target)) {
+    if (identical(tolower(inst_local %||% ""), inst_target)) {
+      add_diag("institution", "ok",
+               sprintf("institution `%s` cohérente avec pb_series.", inst_target))
+    } else {
+      add_diag("institution", "warning",
+               sprintf(
+                 "institution `%s` différente de pb_series `%s` — le manifeste utilise `%s` ; relancer setup_pb().",
+                 inst_local %||% "(absente)", pb_series(yml), inst_target))
+    }
+  }
+
   # ---- project.type: ofce-website -------------------------------------------
   if (identical(yml$project$type, "ofce-website")) {
     add_diag("project.type", "ok",

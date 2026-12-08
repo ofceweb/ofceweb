@@ -125,3 +125,22 @@ test_that("pb_ofceweb_version_diag() compares versions numerically", {
   expect_equal(pb_ofceweb_version_diag(idx, installed = "1.0.10")$status, "ok")
   expect_equal(pb_ofceweb_version_diag(idx, installed = "1.1.0")$status, "ok")
 })
+
+test_that("check_pb() warns when institution differs from pb_series", {
+  dir <- local_git_tempdir()
+  local_mocked_bindings(
+    fetch_pb_entries = function(...) NULL,
+    fetch_pb_series_index = function(...) pb_test_series_index()
+  )
+
+  write_quarto_yml(dir, list(pb_series = "ife", institution = "ofce"))
+  df <- check_pb(dir, verbose = FALSE)
+  expect_equal(diag_status(df, "institution"), "warning")
+  expect_match(df$message[df$field == "institution"], "setup_pb()", fixed = TRUE)
+
+  write_quarto_yml(dir, list(pb_series = "ife"))
+  expect_equal(diag_status(check_pb(dir, verbose = FALSE), "institution"), "warning")
+
+  write_quarto_yml(dir, list(pb_series = "ife", institution = "ife"))
+  expect_equal(diag_status(check_pb(dir, verbose = FALSE), "institution"), "ok")
+})

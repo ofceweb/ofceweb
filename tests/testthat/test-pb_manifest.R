@@ -103,7 +103,7 @@ test_that("pb_manifest() emits the v1 constants and `date_published`", {
   expect_true(m$auto_update)
   expect_equal(m$date_published, "2026-06-15")
   expect_false("date" %in% names(m))
-  expect_equal(m$institution, "ofce")
+  expect_equal(m$institution, "ife")
   expect_null(m$translation_id)
   expect_equal(m$categories, list())
   expect_equal(m$keywords, list())
@@ -115,7 +115,7 @@ test_that("pb_manifest() builds an id without year, stable across versions", {
   build_pb_manifest_repo(dir, pb = 153L)
 
   m0 <- pb_manifest(dir, stage = FALSE)
-  expect_equal(m0$id, "ofce-pb-153-fr")
+  expect_equal(m0$id, "ife-pb-153-fr")
 
   yml <- yaml::read_yaml(fs::path(dir, "_quarto.yml"))
   yml$version <- "v1"
@@ -131,18 +131,40 @@ test_that("pb_manifest() writes a null id for a draft without pb", {
   expect_null(pb_manifest(dir)$id)
 })
 
-test_that("pb_manifest() handles institution: passthrough, default, unknown, `institut` ignored", {
+test_that("pb_manifest() takes institution from pb_series, warns on a different institution key", {
   dir <- withr::local_tempdir()
-  build_pb_manifest_repo(dir, pb = 7L, extra = list(institution = "cepii"))
-  m <- pb_manifest(dir)
-  expect_equal(m$institution, "cepii")
-  expect_equal(m$id, "cepii-pb-7-fr")
 
-  build_pb_manifest_repo(dir, pb = 7L, extra = list(institut = "ife-ofce"))
+  # Series wins over a different `institution` key, with a warning.
+  build_pb_manifest_repo(dir, pb = 7L, extra = list(institution = "ofce"))
+  expect_warning(m <- pb_manifest(dir), "institution")
+  expect_equal(m$institution, "ife")
+  expect_equal(m$id, "ife-pb-7-fr")
+
+  # Same value, or no key: no warning; `institut` is never read.
+  build_pb_manifest_repo(dir, pb = 7L, extra = list(institution = "IFE"))
   expect_no_warning(m <- pb_manifest(dir))
-  expect_equal(m$institution, "ofce")
+  expect_equal(m$institution, "ife")
 
-  build_pb_manifest_repo(dir, pb = 7L, extra = list(institution = "ifo"))
+  build_pb_manifest_repo(dir, pb = 7L, extra = list(pb_series = "cepii", institut = "ife-ofce"))
+  expect_no_warning(m <- pb_manifest(dir))
+  expect_equal(m$id, "cepii-pb-7-fr")
+})
+
+test_that("pb_manifest() defaults to the ofce series when pb_series is absent", {
+  dir <- withr::local_tempdir()
+  write_quarto_yml(dir, list(ofce_pb = TRUE, pb = 158L, lang = "fr"))
+  write_qmd(dir, "index.qmd", yaml_lines = "title: Un PB")
+
+  expect_no_warning(m <- pb_manifest(dir))
+  expect_equal(m$id, "ofce-pb-158-fr")
+})
+
+test_that("pb_manifest() falls back to the institution key for a series outside the enum", {
+  dir <- withr::local_tempdir()
+  build_pb_manifest_repo(dir, pb = 7L, extra = list(pb_series = "autre", institution = "cepii"))
+  expect_equal(pb_manifest(dir)$institution, "cepii")
+
+  build_pb_manifest_repo(dir, pb = 7L, extra = list(pb_series = "autre", institution = "ifo"))
   expect_warning(m <- pb_manifest(dir), "institution")
   expect_equal(m$institution, "ofce")
 })

@@ -24,7 +24,7 @@ lang: fr
 
 # Institution porteuse du contenu, lue par pb_manifest() pour le champ
 # `institution` du manifeste (modèle de données v1) et préfixe de son `id`.
-# Valeurs : ofce, cepii, ife (ajouté par setup_pb() si absent).
+# Valeurs : ofce, cepii, ife ; toujours égale à `pb_series` (setup_pb() la corrige).
 # Pour le logo / co-branding des gabarits Typst (ife, ife-ofce, ife-cepii,
 # ife-ofce-cepii), utiliser le champ séparé `institut` (ofce-quarto-extensions).
 institution: ife

@@ -47,8 +47,10 @@
 #' pas de `pb_series`, et une valeur existante n'est jamais modifiée.
 #'
 #' `institution` (propriétaire du contenu, préfixe de l'`id` du manifeste)
-#' vaut aussi `"ife"` par défaut : il est ajouté à `_quarto.yml` s'il en est
-#' absent, et une valeur existante n'est jamais modifiée.
+#' vaut toujours la série (`pb_series`) : l'`id` d'un PB ne porte pas la
+#' série, et la numérotation repart de 1 dans chaque série. Elle est écrite
+#' dans `_quarto.yml` si elle est absente, et corrigée, avec un
+#' avertissement, si elle diffère.
 #'
 #' `author` est destiné à ne vivre que dans `_quarto.yml` : si `index.qmd`
 #' en porte une (héritage d'un ancien gabarit, ou ajout manuel), elle est
@@ -481,15 +483,25 @@ setup_pb <- function(
   }
 
   # institution (propriétaire du contenu, champ `institution` et préfixe de
-  # l'`id` du manifeste) : "ife" par défaut s'il est absent de _quarto.yml,
-  # seul fichier lu par pb_manifest(). Indépendant de institut et de
-  # pb_series ; une valeur existante n'est jamais modifiée.
-  if (is.null(yml[["institution"]])) {
-    yml$institution <- "ife"
-    lines <- yaml_patch_scalar(lines, "institution", "ife")
-    cli::cli_alert_info(
-      "{.field institution} absent — {.val ife} ajouté à {.file _quarto.yml} \\
-       (propriétaire du contenu dans le manifeste ; ofce, cepii ou ife).")
+  # l'`id` du manifeste) : liée à pb_series, car l'id d'un PB ne porte pas la
+  # série et la numérotation repart de 1 dans chaque série. Écrite quand elle
+  # est absente, corrigée (avec un avertissement) quand elle diffère. Une
+  # série qui n'est pas une valeur admise d'institution n'y touche pas.
+  inst_target <- pb_institution_for_series(series)
+  inst_local  <- manifest_chr1(yml[["institution"]])
+  if (!is.null(inst_target) && !identical(tolower(inst_local %||% ""), inst_target)) {
+    yml$institution <- inst_target
+    lines <- yaml_patch_scalar(lines, "institution", inst_target)
+    if (is.null(inst_local)) {
+      cli::cli_alert_info(
+        "{.field institution} absent — {.val {inst_target}} ajouté à \
+         {.file _quarto.yml} (valeur de {.field pb_series}).")
+    } else {
+      cli::cli_alert_warning(
+        "{.field institution} valait {.val {inst_local}} — remplacé par \
+         {.val {inst_target}} dans {.file _quarto.yml} : l'institution d'un \
+         PB est celle de sa série ({.field pb_series}).")
+    }
   }
 
   if (pb_provided)    { yml[["pb"]]    <- pb;    lines <- yaml_patch_scalar_or_delete(lines, "pb", pb) }

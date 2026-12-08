@@ -779,23 +779,25 @@ test_that("setup_pb() adds institut: ife when it is declared neither in _quarto.
   expect_equal(yaml::read_yaml(fs::path(dir, "_quarto.yml"))[["institut"]], "ife")
 })
 
-test_that("setup_pb() adds institution: ife when _quarto.yml has none", {
+test_that("setup_pb() writes institution from pb_series when _quarto.yml has none", {
   local_stub_pb_side_effects()
   dir <- local_git_tempdir()
-  build_draft_pb_repo(dir)
-
-  suppressMessages(setup_pb(dir))
-  expect_equal(yaml::read_yaml(fs::path(dir, "_quarto.yml"))$institution, "ife")
-})
-
-test_that("setup_pb() never changes an existing institution", {
-  local_stub_pb_side_effects()
-  dir <- local_git_tempdir()
-  write_quarto_yml(dir, list(ofce_pb = TRUE, lang = "fr", institution = "ofce"))
+  write_quarto_yml(dir, list(ofce_pb = TRUE, lang = "fr", pb_series = "ife"))
   write_qmd(dir, "index.qmd", yaml_lines = "title: Brouillon")
 
   suppressMessages(setup_pb(dir))
-  expect_equal(yaml::read_yaml(fs::path(dir, "_quarto.yml"))$institution, "ofce")
+  expect_equal(yaml::read_yaml(fs::path(dir, "_quarto.yml"))[["institution"]], "ife")
+})
+
+test_that("setup_pb() replaces an institution that differs from pb_series", {
+  local_stub_pb_side_effects()
+  dir <- local_git_tempdir()
+  write_quarto_yml(dir, list(ofce_pb = TRUE, lang = "fr", pb_series = "ife", institution = "ofce"))
+  write_qmd(dir, "index.qmd", yaml_lines = "title: Brouillon")
+
+  msgs <- capture_messages(setup_pb(dir))
+  expect_true(any(grepl("institution", msgs)))
+  expect_equal(yaml::read_yaml(fs::path(dir, "_quarto.yml"))[["institution"]], "ife")
 })
 
 test_that("setup_pb() never changes an existing institut, in _quarto.yml or in index.qmd", {

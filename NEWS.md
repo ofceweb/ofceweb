@@ -1,6 +1,6 @@
 ## ofceweb (en développement)
 
-* `setup_pb()` ajoute `institution: ife` à `_quarto.yml` quand la clé en est absente, et le gabarit des PB livre `institution: ife` au lieu de `ofce`. `institution` est le propriétaire du contenu dans le manifeste et le préfixe de son `id` (`ife-pb-12-fr`) ; une valeur existante n'est jamais modifiée. Un dépôt créé avec l'ancien gabarit garde `institution: ofce` : à corriger à la main si le PB appartient à l'IFE.
+* L'`institution` d'un PB est maintenant celle de sa série (`pb_series`) : l'`id` du manifeste (`{institution}-pb-{pb}-{lang}`) ne porte pas la série et la numérotation repart de 1 dans chaque série, si bien qu'un PB IFE avec `institution: ofce` prenait l'id d'un PB OFCE de même numéro. `pb_manifest()` prend la série et avertit quand la clé `institution` de `_quarto.yml` diffère ; `setup_pb()` écrit la clé quand elle est absente et la corrige, avec un avertissement, quand elle diffère ; `check_pb()` signale l'écart par une ligne `institution` en `warning`. Le gabarit des PB livre `institution: ife`, comme `pb_series`.
 
 * Le champ `department` du manifeste (`inst/schema/manifest-1.0.json`) accepte le code `DET`, pour le Département des études de l'OFCE. C'est un code historique, pour les contenus publiés avant la fusion de juillet 2026 (création de l'IFE), qui a remplacé ce département par le DEPMS, par exemple les policy briefs et les documents de travail des archives. Il ne sert pas aux nouveaux contenus.
 

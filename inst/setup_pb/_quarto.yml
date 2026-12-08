@@ -23,11 +23,11 @@ author:
 lang: fr
 
 # Institution porteuse du contenu, lue par pb_manifest() pour le champ
-# `institution` du manifeste (modèle de données v1).
-# Valeurs : ofce (défaut si absent), cepii, ife.
+# `institution` du manifeste (modèle de données v1) et préfixe de son `id`.
+# Valeurs : ofce, cepii, ife (ajouté par setup_pb() si absent).
 # Pour le logo / co-branding des gabarits Typst (ife, ife-ofce, ife-cepii,
 # ife-ofce-cepii), utiliser le champ séparé `institut` (ofce-quarto-extensions).
-institution: ofce
+institution: ife
 
 # Métadonnées éditoriales (modèle de données v1) : listes, vides si aucune.
 # categories : classification éditoriale libre ; keywords : mots-clés libres ;

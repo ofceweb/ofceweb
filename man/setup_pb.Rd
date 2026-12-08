@@ -77,6 +77,10 @@ publié) est écrit à la publication et retiré pour un brouillon.
 `_quarto.yml` s'il n'est déclaré ni là ni dans `index.qmd`. Il ne dépend
 pas de `pb_series`, et une valeur existante n'est jamais modifiée.
 
+`institution` (propriétaire du contenu, préfixe de l'`id` du manifeste)
+vaut aussi `"ife"` par défaut : il est ajouté à `_quarto.yml` s'il en est
+absent, et une valeur existante n'est jamais modifiée.
+
 `author` est destiné à ne vivre que dans `_quarto.yml` : si `index.qmd`
 en porte une (héritage d'un ancien gabarit, ou ajout manuel), elle est
 déplacée vers `_quarto.yml` -- remplaçant la valeur qui y était déjà,

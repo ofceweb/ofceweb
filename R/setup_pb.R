@@ -46,6 +46,10 @@
 #' `_quarto.yml` s'il n'est déclaré ni là ni dans `index.qmd`. Il ne dépend
 #' pas de `pb_series`, et une valeur existante n'est jamais modifiée.
 #'
+#' `institution` (propriétaire du contenu, préfixe de l'`id` du manifeste)
+#' vaut aussi `"ife"` par défaut : il est ajouté à `_quarto.yml` s'il en est
+#' absent, et une valeur existante n'est jamais modifiée.
+#'
 #' `author` est destiné à ne vivre que dans `_quarto.yml` : si `index.qmd`
 #' en porte une (héritage d'un ancien gabarit, ou ajout manuel), elle est
 #' déplacée vers `_quarto.yml` -- remplaçant la valeur qui y était déjà,
@@ -474,6 +478,18 @@ setup_pb <- function(
     cli::cli_alert_info(
       "{.field institut} absent — {.val ife} ajouté à {.file _quarto.yml} \\
        (logo du PB ; à modifier si besoin : ofce, ife-ofce, ife-cepii, …).")
+  }
+
+  # institution (propriétaire du contenu, champ `institution` et préfixe de
+  # l'`id` du manifeste) : "ife" par défaut s'il est absent de _quarto.yml,
+  # seul fichier lu par pb_manifest(). Indépendant de institut et de
+  # pb_series ; une valeur existante n'est jamais modifiée.
+  if (is.null(yml[["institution"]])) {
+    yml$institution <- "ife"
+    lines <- yaml_patch_scalar(lines, "institution", "ife")
+    cli::cli_alert_info(
+      "{.field institution} absent — {.val ife} ajouté à {.file _quarto.yml} \\
+       (propriétaire du contenu dans le manifeste ; ofce, cepii ou ife).")
   }
 
   if (pb_provided)    { yml[["pb"]]    <- pb;    lines <- yaml_patch_scalar_or_delete(lines, "pb", pb) }

@@ -157,6 +157,17 @@ calls them by name, in repos already deployed. Variables keep their
   adds `institut: ife` to `_quarto.yml` when `institut` is declared
   neither there nor in `index.qmd` (a plain default, deliberately not
   derived from `pb_series`); an existing value is never changed.
+- [`setup_pb()`](https://ofceweb.github.io/ofceweb/reference/setup_pb.md)
+  likewise adds `institution: ife` to `_quarto.yml` when it is absent
+  there
+  ([`pb_manifest()`](https://ofceweb.github.io/ofceweb/reference/pb_manifest.md)
+  reads `institution` from `_quarto.yml` only, so `index.qmd` is not
+  checked); the PB template ships `institution: ife`. `institution` is
+  the manifest’s content owner and the prefix of the PB `id`
+  (`{institution}-pb-{pb}-{lang}`, no series): an existing value is
+  never changed. Read `institut` with `yml[["institut"]]`:
+  `yml$institut` partial-matches `institution` when `institut` is
+  absent.
 - On a fresh repo,
   [`setup_pb()`](https://ofceweb.github.io/ofceweb/reference/setup_pb.md)
   re-reads `_quarto.yml` right after copying the template: `yml` is read

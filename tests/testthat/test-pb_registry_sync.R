@@ -218,3 +218,34 @@ test_that("fetch_pb_series_index() carries min-ofceweb-version as an attribute",
   expect_equal(names(idx), "ife")
   expect_equal(attr(idx, "min_ofceweb_version"), "1.0.6")
 })
+
+test_that("publish_pb() runs for a registered PB and warns when the registry changes pb/pb_series", {
+  dir <- withr::local_tempdir()
+  build_sync_repo_pb(dir, pb = 3L)
+  calls <- character()
+  local_mocked_bindings(
+    render_pb = function(...) calls <<- c(calls, "render"),
+    deploy_pb = function(...) calls <<- c(calls, "deploy")
+  )
+
+  # Registered, same number and series: no error, no warning.
+  local_mocked_bindings(fetch_pb_entries = function(...) list(
+    list(pb = 3L, pb_series = "ofce", type = "repo", `source-repo` = "ofce/pb2026-1")
+  ))
+  expect_no_error(suppressMessages(publish_pb(dir, render_site = FALSE)))
+  expect_equal(calls, c("render", "deploy"))
+
+  # Registry gives another series: publish_pb() warns, then still renders.
+  local_mocked_bindings(fetch_pb_entries = function(...) list(
+    list(pb = 3L, pb_series = "ife", type = "repo", `source-repo` = "ofce/pb2026-1")
+  ))
+  msgs <- character()
+  withCallingHandlers(
+    publish_pb(dir, render_site = FALSE),
+    message = function(m) {
+      msgs <<- c(msgs, conditionMessage(m))
+      invokeRestart("muffleMessage")
+    }
+  )
+  expect_true(any(grepl("rie PB mise", msgs)))
+})

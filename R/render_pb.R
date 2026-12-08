@@ -222,9 +222,9 @@ publish_pb <- function(
     fs::path_norm()
 
   qyml_path <- fs::path(root, "_quarto.yml")
-  pb_before <- if (fs::file_exists(qyml_path)) {
+  yml_before <- if (fs::file_exists(qyml_path)) {
     tryCatch(
-      yaml::read_yaml(qyml_path)$pb,
+      yaml::read_yaml(qyml_path),
       error = function(e) {
         cli::cli_abort(
           "Erreur lors de la lecture de {.file _quarto.yml} : {e$message}"
@@ -234,6 +234,10 @@ publish_pb <- function(
   } else {
     NULL
   }
+  # [[ ]] et non $ : `$pb` attrape `pb_series` par correspondance partielle
+  # quand `pb` est absent (brouillon).
+  pb_before <- yml_before[["pb"]]
+  series_before <- if (!is.null(yml_before)) pb_series(yml_before) else NULL
 
   cli::cli_h2("Registre central")
   reg <- tryCatch(sync_pb_registry_state(root), error = function(e) {

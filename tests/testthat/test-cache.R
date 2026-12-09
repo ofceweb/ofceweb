@@ -57,3 +57,32 @@ test_that("cache_posts() does not flag a post as copied when its HTML is missing
   expect_false(posts$copied)
   expect_false(dir.exists(posts$cache))
 })
+
+test_that("hash_folder() ignores .sourcoise/ and is stable after sync_back_sourcoise()", {
+  dir <- withr::local_tempdir()
+  name <- "2026/mon-article"
+  post <- fs::path(dir, "posts", name)
+  copy <- fs::path(dir, "_fr", "fr", name)
+  fs::dir_create(c(post, copy))
+  writeLines("texte", fs::path(post, "index.qmd"))
+  writeLines("data.frame(x = 1)", fs::path(post, "script.r"))
+
+  # The render wrote a cache entry (JSON + data) in the ephemeral copy
+  fs::dir_create(fs::path(copy, ".sourcoise"))
+  writeLines('{"src":["fr/2026/mon-article/script.r"]}',
+             fs::path(copy, ".sourcoise", "script-4262323b_0a1b2c3d-1.json"))
+  writeLines("bin", fs::path(copy, ".sourcoise", "script-4262323b_abc.qs2"))
+
+  before <- hash_folder(post)
+  cached <- tibble::tibble(
+    from_cache = FALSE, origin = copy, source = post, name = name)
+  withr::with_dir(dir, suppressMessages(sync_back_sourcoise(cached, "fr")))
+
+  expect_true(file.exists(fs::path(post, ".sourcoise",
+                                   "script-4262323b_0a1b2c3d-1.json")))
+  expect_identical(hash_folder(post), before)
+
+  # Real inputs are still taken into account
+  writeLines("data.frame(x = 2)", fs::path(post, "script.r"))
+  expect_false(identical(hash_folder(post), before))
+})

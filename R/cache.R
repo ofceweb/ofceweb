@@ -23,6 +23,12 @@ hash_folder <- function(
   else
     regexp <- stringr::str_c("\\.(", stringr::str_c(include, collapse = "|"), ")$")
   files <- fs::dir_ls(path, recurse=TRUE, all= TRUE, type = "file", regexp = regexp)
+  # .sourcoise/ holds cache outputs written back after the render
+  # (sync_back_sourcoise()): hashing them would change the key just after
+  # cache_posts() stored the post, so the next run would always miss.
+  in_sourcoise <- fs::path_rel(files, path) |>
+    stringr::str_detect("(^|/)\\.sourcoise/")
+  files <- files[!in_sourcoise]
   ok_files <- purrr::map_lgl(files, file.exists)
   if(any(ok_files))
     return(hash_file(as.character(files[ok_files])) |>

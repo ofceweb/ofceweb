@@ -117,6 +117,11 @@ get_from_cache <- function(lang, root, force_freeze = TRUE, progress = TRUE) {
     fs::path_rel(path_origin) |>
     purrr::discard(~stringr::str_detect(.x, "^_|/_"))
 
+  # Les dossiers des années sont créés ici, avant la copie en parallèle : créés
+  # par plusieurs workers à la fois, fs::dir_copy() échoue parfois en EACCES
+  # (« Failed to make directory '_site/en/2025': permission denied »).
+  fs::dir_create(fs::path(path_html, years))
+
   posts <- purrr::map_dfr(posts_list, \(.f) {
     .f_o <- fs::path_join(c(path_origin,.f))
     .f_h <- fs::path_join(c(path_html, .f))

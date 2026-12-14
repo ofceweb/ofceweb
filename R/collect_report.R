@@ -258,6 +258,7 @@ collect_type_labels <- list(
   report = c("rapport", "rapports"),
   revue = c("revue", "revues"),
   `revue-article` = c("article de revue", "articles de revue"),
+  lettre = c("lettre", "lettres"),
   page = c("page", "pages")
 )
 

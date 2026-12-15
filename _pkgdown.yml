@@ -139,6 +139,7 @@ reference:
   - collect_contents
   - collect_contents_ci
   - collect_report_ci
+  - backup_contents_ci
   - write_contents
 
 - title: Déploiement & utilitaires

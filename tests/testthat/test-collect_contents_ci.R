@@ -73,7 +73,7 @@ test_that("S10 : le message nomme l'adresse de la base illisible et le déblocag
   danger <- grep("non publiée", msgs, value = TRUE)
   expect_length(danger, 1L)
   expect_match(danger, online_url, fixed = TRUE)
-  expect_match(danger, "supprimez-la du FTP", fixed = TRUE)
+  expect_match(danger, "remettez à sa place la dernière sauvegarde", fixed = TRUE)
 })
 
 test_that("CA5 : une erreur de téléchargement autre que 404 arrête le passage avant la collecte", {

@@ -35,6 +35,10 @@
 #'   seule fois tant que l'échec dure ; la description garde le lien du
 #'   dernier passage. Sans fichier `report` (collecte qui n'a pas abouti), les
 #'   problèmes du passage précédent sont repris tels quels.
+#' * Base publiée mais sauvegarde en échec (`backed_up = FALSE`, étape de
+#'   [backup_contents_ci()]) : signalée comme un problème, une seule fois tant
+#'   que l'échec dure, puis retirée au premier passage dont la sauvegarde
+#'   réussit. Ignorée quand la base n'est pas publiée : rien n'a été sauvegardé.
 #' * Description marquée par l'étape de secours du workflow
 #'   (`<!-- ofceweb-collect-fallback -->`, passage échoué avant R) : traitée
 #'   comme un rapport changé. La description est réécrite sans le marqueur,
@@ -60,6 +64,7 @@
 #' @param token Jeton GitHub qui peut écrire les issues du dépôt.
 #' @param summary Fichier du résumé de la page du passage
 #'   (`GITHUB_STEP_SUMMARY`) ; `""` : pas de résumé.
+#' @param backed_up `TRUE` si la sauvegarde de la base publiée a réussi.
 #'
 #' @returns `NULL`, invisible.
 #'
@@ -80,8 +85,10 @@ collect_report_ci <- function(report = "collect-report.json",
                               repo = Sys.getenv("GITHUB_REPOSITORY"),
                               mentions = Sys.getenv("REPORT_MENTIONS"),
                               token = Sys.getenv("GITHUB_TOKEN"),
-                              summary = Sys.getenv("GITHUB_STEP_SUMMARY")) {
+                              summary = Sys.getenv("GITHUB_STEP_SUMMARY"),
+                              backed_up = TRUE) {
   logins <- collect_report_logins(mentions)
+  backup_failed <- isTRUE(published) && !isTRUE(backed_up)
   rep <- if (file.exists(report)) collect_report_read(report)
   base <- paste0("/repos/", repo)
 
@@ -103,7 +110,9 @@ collect_report_ci <- function(report = "collect-report.json",
   # L'issue du rapport et son état.
   found <- api("GET", "/issues?labels=rapport-de-collecte&state=all&per_page=100&sort=created&direction=asc")
   if (!ok(found)) {
-    md <- collect_report_markdown(rep %||% list(problems = list(), stock = list()), published, run_url)
+    md <- collect_report_markdown(rep %||% list(problems = list(), stock = list()), published, run_url,
+      backup_failed = backup_failed
+    )
     collect_report_summary(summary, md, logins)
     return(fail("recherche de l'issue", found))
   }
@@ -112,10 +121,13 @@ collect_report_ci <- function(report = "collect-report.json",
   state <- collect_report_state(issue$body)
 
   # Problèmes du passage.
-  keys <- if (!is.null(rep)) unique(vapply(rep$problems, function(p) p$key, "")) else setdiff(state$keys, "unpublished")
+  keys <- if (!is.null(rep)) unique(vapply(rep$problems, function(p) p$key, "")) else setdiff(state$keys, c("unpublished", "backup_failed"))
   if (!published) keys <- c(keys, "unpublished")
+  if (backup_failed) keys <- c(keys, "backup_failed")
   report_md <- function(reserve = 0) {
-    if (!is.null(rep)) return(collect_report_markdown(rep, published, run_url, reserve = reserve))
+    if (!is.null(rep)) {
+      return(collect_report_markdown(rep, published, run_url, reserve = reserve, backup_failed = backup_failed))
+    }
     collect_report_markdown(list(problems = list(), stock = list()), published, run_url, carried = state$sections)
   }
   collect_report_summary(summary, report_md(), logins)
@@ -190,6 +202,7 @@ collect_report_new_text <- function(new, problems, at, max_chars = 60000) {
   problem_keys <- vapply(problems, function(p) p$key, "")
   lines <- vapply(new, function(k) {
     if (k == "unpublished") return(paste0("- **Base non publiée** : voir le ", at, "."))
+    if (k == "backup_failed") return(paste0("- **Sauvegarde en échec** : voir le ", at, "."))
     p <- problems[[match(k, problem_keys)]]
     paste0("- **", collect_report_titles[[p$section]], "** : ", sub("^- ", "", collect_report_line(p)))
   }, "", USE.NAMES = FALSE)
@@ -240,9 +253,14 @@ collect_report_fixes <- list(
 )
 
 collect_report_fix_unpublished <- paste(
-  "Ouvrez le passage pour voir l'étape en échec. Si la base en ligne est illisible, supprimez `contents.json`",
-  "du dossier `data/` sur le FTP, puis relancez le workflow (voir le README de `contentdb`).",
+  "Ouvrez le passage pour voir l'étape en échec. Si la base en ligne est illisible, remettez la dernière sauvegarde",
+  "de `data/backups/` à la place de `contents.json`, puis relancez le workflow (voir le README de `contentdb`).",
   "Le passage réussi suivant rattrape tout."
+)
+
+collect_report_fix_backup <- paste(
+  "ouvrez l'étape « Sauvegarder la base » du passage pour voir l'erreur. Le passage suivant refait une copie :",
+  "le problème disparaît dès qu'une sauvegarde réussit (voir le README de `contentdb`)."
 )
 
 # Libellés des types de contenus du schéma du manifeste (singulier, pluriel).
@@ -385,10 +403,11 @@ collect_report_sections <- function(problems, stock, max_lines = Inf) {
   paste(out, collapse = "\n\n")
 }
 
-# Rend list(header, unpublished, sections). `carried` : sections reprises
-# telles quelles, quand la collecte n'a pas produit de rapport. `reserve` :
-# caractères à laisser, en plus des sections, à l'état caché de l'issue.
-collect_report_markdown <- function(report, published, run_url, carried = NULL, reserve = 0) {
+# Rend list(header, unpublished, backup, sections). `carried` : sections
+# reprises telles quelles, quand la collecte n'a pas produit de rapport.
+# `reserve` : caractères à laisser, en plus des sections, à l'état caché de
+# l'issue. `backup_failed` : base publiée, sauvegarde en échec.
+collect_report_markdown <- function(report, published, run_url, carried = NULL, reserve = 0, backup_failed = FALSE) {
   when <- sub("^(\\d{4}-\\d{2}-\\d{2})T(\\d{2}:\\d{2}).*$", "\\1 à \\2 UTC", collect_now())
   n <- report$n_records
   header <- paste0(
@@ -402,6 +421,15 @@ collect_report_markdown <- function(report, published, run_url, carried = NULL, 
       "la précédente.\n\n**Pour corriger** : ", collect_report_fix_unpublished
     )
   }
+  # Hors des sections et de leur empreinte : la clé backup_failed suffit à
+  # signaler le problème une seule fois tant qu'il dure.
+  backup <- if (backup_failed) {
+    paste0(
+      "### Sauvegarde en échec\n\nLe [passage](", run_url, ") a bien publié la base, mais sa copie dans ",
+      "`data/backups/` ou le nettoyage des anciennes copies a échoué : la base publiée n'est pas en cause.",
+      "\n\n**Pour corriger** : ", collect_report_fix_backup
+    )
+  }
   sections <- if (!is.null(carried)) {
     carried
   } else {
@@ -413,11 +441,11 @@ collect_report_markdown <- function(report, published, run_url, carried = NULL, 
     }
     sections
   }
-  list(header = header, unpublished = unpublished, sections = sections)
+  list(header = header, unpublished = unpublished, backup = backup, sections = sections)
 }
 
 collect_report_display <- function(md) {
-  paste(c(md$header, md$unpublished, if (nzchar(md$sections)) md$sections else "Aucune anomalie."), collapse = "\n\n")
+  paste(c(md$header, md$unpublished, md$backup, if (nzchar(md$sections)) md$sections else "Aucune anomalie."), collapse = "\n\n")
 }
 
 collect_report_state_text <- function(keys, hash) {
@@ -428,6 +456,7 @@ collect_report_issue_body <- function(md, keys, hash) {
   paste0(
     md$header, "\n\n",
     if (!is.null(md$unpublished)) paste0(md$unpublished, "\n\n"),
+    if (!is.null(md$backup)) paste0(md$backup, "\n\n"),
     if (!nzchar(md$sections)) "Aucune anomalie.\n\n",
     "<!-- sections -->\n", md$sections, "\n<!-- /sections -->\n\n",
     collect_report_state_text(keys, hash)

@@ -14,6 +14,9 @@
 #   toute la base : ne pas y toucher ;
 # - une entrée invalide est écartée du manifeste (avertissement), pour qu'un
 #   post fautif ne fige pas tout le blog dans la base ;
+# - `categories` (séries retirées) et `region` sont écrits dans la forme des
+#   listes du classement ; les valeurs hors liste sont gardées et signalées
+#   par un avertissement, sans rien écarter ;
 # - sans `jsonvalidate`, le manifeste est écrit sans contrôle.
 
 blog_title <- "Le blog de l'OFCE"
@@ -74,7 +77,8 @@ blog_date <- function(x) {
   if (is.na(d)) NULL else format(d, "%Y-%m-%d")
 }
 
-# Entrée d'un fichier de post (`file`, relatif à `posts/`).
+# Entrée d'un fichier de post (`file`, relatif à `posts/`). Ses valeurs hors
+# des listes du classement sont dans l'attribut `unlisted` (tibble field/value).
 blog_post_entry <- function(file, translated, gow, ecograph, root, base) {
   # posts_db() a déjà averti une fois pour chaque fichier sans fin de ligne
   # finale : pas de second avertissement ici.
@@ -100,6 +104,7 @@ blog_post_entry <- function(file, translated, gow, ecograph, root, base) {
   categories <- manifest_str_list(yml[["categories"]])
   if (serie)
     categories <- Filter(function(x) !tolower(x) %in% blog_series_labels, categories)
+  classement <- manifest_classement(categories, yml[["region"]])
 
   url <- paste0(base, lang, "/", folder, "/")
   image <- post_image_name(manifest_chr1(yml[["image"]]))
@@ -118,9 +123,10 @@ blog_post_entry <- function(file, translated, gow, ecograph, root, base) {
     subtitle = manifest_chr1(yml[["subtitle"]]),
     authors = manifest_authors(yml),
     abstract = manifest_chr1(yml[["description"]]),
-    categories = unname(categories),
+    categories = unname(classement$categories),
     keywords = list(),
     jel = list(),
+    region = classement$region,
     date_published = blog_date(yml[["date"]]),
     url = url,
     pdf = paste0(url, post_pdf_name(file, lang)),
@@ -128,6 +134,7 @@ blog_post_entry <- function(file, translated, gow, ecograph, root, base) {
     auto_update = TRUE
   )
   if (serie && !is.null(yml[["nb"]])) e$nb <- yml[["nb"]]
+  attr(e, "unlisted") <- classement$unlisted
   e
 }
 
@@ -152,20 +159,25 @@ blog_excluded_rows <- function(file = character(0), id = character(0),
 # `list(manifest, excluded, validated)` : `manifest` est la liste des entrées
 # (blog en tête), `excluded` le tibble des entrées écartées (`file`, `id`,
 # `field`, `message`), `validated` vaut FALSE si le contrôle n'a pas pu se
-# faire (jsonvalidate absent).
+# faire (jsonvalidate absent), `unlisted` le tibble des valeurs hors des listes
+# du classement (`file`, `field`, `value`), `classified` vaut FALSE si les
+# listes étaient injoignables.
 blog_manifest <- function(posts, root = ".") {
   base <- blog_base_url(root)
   posts <- posts[!vapply(posts$draft, isTRUE, logical(1)), , drop = FALSE]
 
   entries <- list()
   files <- character(0)
+  unlisted <- tibble::tibble(file = character(), field = character(), value = character())
   for (i in seq_len(nrow(posts))) {
     p <- posts[i, ]
     translated <- isTRUE(p$translated) && !is.na(p$file_en)
     for (file in c(p$file_fr, if (translated) p$file_en)) {
-      entries[[length(entries) + 1L]] <- blog_post_entry(
-        file, translated, p$gow, p$ecograph, root, base
-      )
+      e <- blog_post_entry(file, translated, p$gow, p$ecograph, root, base)
+      u <- attr(e, "unlisted")
+      attr(e, "unlisted") <- NULL
+      if (nrow(u)) unlisted <- rbind(unlisted, tibble::tibble(file = file, field = u$field, value = u$value))
+      entries[[length(entries) + 1L]] <- e
       files <- c(files, file)
     }
   }
@@ -231,7 +243,10 @@ blog_manifest <- function(posts, root = ".") {
       ))
   }
 
-  list(manifest = c(list(blog), entries), excluded = excluded, validated = validated)
+  list(
+    manifest = c(list(blog), entries), excluded = excluded, validated = validated,
+    unlisted = unlisted, classified = !is.null(classement_fetch())
+  )
 }
 
 # Écrit `{root}/_site/manifest.json`. Ne lève jamais d'erreur R : la
@@ -267,6 +282,19 @@ write_blog_manifest <- function(posts, root = ".") {
     cli::cli_warn(c(
       "{n} post{?s} écarté{?s} du manifeste du blog :",
       stats::setNames(lines, rep("x", length(lines)))
+    ))
+  }
+
+  if (!res$classified) {
+    cli::cli_alert_warning("Classement du blog non contrôlé : listes injoignables ({.url {classement_url}}).")
+  } else if (nrow(res$unlisted) > 0L) {
+    esc <- function(x) gsub("\\}", "}}", gsub("\\{", "{{", x))
+    lines <- esc(paste0(res$unlisted$file, " : ", res$unlisted$field, " : « ", res$unlisted$value, " »"))
+    n <- length(unique(res$unlisted$file))
+    cli::cli_warn(c(
+      "{n} post{?s} avec un thème ou une zone hors des listes du classement (gardés dans le manifeste) :",
+      stats::setNames(lines, rep("!", length(lines))),
+      i = "Listes : {.url {classement_page}} (la casse et les accents n'ont pas d'importance)."
     ))
   }
 

@@ -32,11 +32,18 @@ as_json <- function(x) as.character(jsonlite::toJSON(x, auto_unbox = TRUE, null 
 
 # Référentiel des auteurs des journaux d'essai.
 authors_yml <- "- id: xavier-timbeau\n  name: Xavier Timbeau\n"
+classement_yml <- paste(
+  "themes:", "  - fr: Politique budgétaire", "    en: Fiscal policy", "  - fr: Emploi", "    en: Employment",
+  "regions:", "  - code: fr", "    fr: France", "    en: France",
+  sep = "\n"
+)
 
 # Journal d'essai : `decls` est une liste de déclarations (listes R), ou de
 # textes bruts nommés par leur chemin. `authors` est le texte de
-# authors.yml ; NULL : pas de référentiel.
-local_journal <- function(decls = list(), raw = list(), authors = authors_yml, env = parent.frame()) {
+# authors.yml ; NULL : pas de référentiel. `classement` est le texte de
+# classement.yml ; NULL : pas de listes.
+local_journal <- function(decls = list(), raw = list(), authors = authors_yml, classement = classement_yml,
+                          env = parent.frame()) {
   root <- withr::local_tempdir(.local_envir = env)
   dir.create(file.path(root, "registry"))
   write <- function(path, text) {
@@ -45,6 +52,7 @@ local_journal <- function(decls = list(), raw = list(), authors = authors_yml, e
     writeLines(enc2utf8(text), full, useBytes = TRUE)
   }
   if (!is.null(authors)) write("authors.yml", authors)
+  if (!is.null(classement)) write("classement.yml", classement)
   for (d in decls) write(file.path("registry", "2026", paste0(d$id, ".json")), as_json(d))
   for (p in names(raw)) write(p, raw[[p]])
   root

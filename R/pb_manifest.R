@@ -25,7 +25,7 @@
 #'   Une série qui n'est pas une valeur admise d'`institution` retombe sur la
 #'   règle des WP ([wp_manifest()]).
 #' * `translation_id`, `title`, `authors`, `categories`, `keywords`, `jel`,
-#'   `date_published` et `pdf` : voir [wp_manifest()].
+#'   `region`, `date_published` et `pdf` : voir [wp_manifest()].
 #'
 #' Les champs historiques `pb`, `version`, `stage`, `pdf-path`, `source-repo`
 #' et `ofceweb-version` sont conservés (lus par `deploy_pb()` et
@@ -100,7 +100,11 @@ pb_manifest <- function(path = ".", stage = NULL) {
   # Champs v1 : institution, listes éditoriales, identifiants (PB : pas
   # d'année dans l'id, numérotation séquentielle)
   institution    <- pb_manifest_institution(yml)
-  categories     <- manifest_list_field("categories", yml, idx_yml)
+  # Thèmes et zone dans la forme des listes du classement (casse et accents
+  # ignorés) ; valeurs hors liste gardées, et signalées par check_pb().
+  classement     <- manifest_classement(manifest_list_field("categories", yml, idx_yml), manifest_region(yml, idx_yml))
+  categories     <- classement$categories
+  region         <- classement$region
   keywords       <- manifest_list_field("keywords",   yml, idx_yml)
   jel            <- lapply(manifest_list_field("jel", yml, idx_yml), toupper)
   translation_id <- manifest_chr1(yml[["translation_id"]])
@@ -184,6 +188,7 @@ pb_manifest <- function(path = ".", stage = NULL) {
     categories     = categories,
     keywords       = keywords,
     jel            = jel,
+    region         = region,
     date_published = date_val,
     date_modified  = date_mod,
     url            = url,

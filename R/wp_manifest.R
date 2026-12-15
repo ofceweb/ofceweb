@@ -27,6 +27,13 @@
 #'   `_quarto.yml`.
 #' * `categories`, `keywords`, `jel` : listes lues dans `_quarto.yml`, sinon
 #'   dans le frontmatter de `index.qmd`, sinon `[]` ; codes JEL en majuscules.
+#' * `region` : zone lue dans `_quarto.yml`, sinon dans `index.qmd`, sinon
+#'   `null`.
+#' * `categories` et `region` sont écrits dans la forme des listes du
+#'   classement (`classement.yml` de `ofceweb/contentdb`, lu en ligne une fois
+#'   par session) quand la valeur n'en diffère que par la casse ou les
+#'   accents ; une valeur hors liste est gardée telle quelle ([check_wp()] la
+#'   signale). Sans accès aux listes, les valeurs sont écrites telles quelles.
 #' * `date_published` (clé YAML `date`) et `date_modified`.
 #' * `url` : pour un WP publié, URL **stable** `https://www.ofce.fr/wp/{annee}/{wp}/`,
 #'   sans segment de version (une redirection y mène à la dernière version) ;
@@ -107,7 +114,11 @@ wp_manifest <- function(path = ".", stage = NULL) {
 
   # Champs v1 : institution, listes éditoriales, identifiants
   institution    <- manifest_institution(yml)
-  categories     <- manifest_list_field("categories", yml, idx_yml)
+  # Thèmes et zone dans la forme des listes du classement (casse et accents
+  # ignorés) ; valeurs hors liste gardées, et signalées par check_wp().
+  classement     <- manifest_classement(manifest_list_field("categories", yml, idx_yml), manifest_region(yml, idx_yml))
+  categories     <- classement$categories
+  region         <- classement$region
   keywords       <- manifest_list_field("keywords",   yml, idx_yml)
   jel            <- lapply(manifest_list_field("jel", yml, idx_yml), toupper)
   translation_id <- manifest_chr1(yml[["translation_id"]])
@@ -197,6 +208,7 @@ wp_manifest <- function(path = ".", stage = NULL) {
     categories     = categories,
     keywords       = keywords,
     jel            = jel,
+    region         = region,
     date_published = date_val,
     date_modified  = date_mod,
     url            = url,

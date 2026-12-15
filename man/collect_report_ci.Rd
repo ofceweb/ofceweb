@@ -49,16 +49,20 @@ aucune logique.
 \details{
 Le rapport regroupe, par section : la base non publiée, les manifestes et
 déclarations en erreur, les auteurs non reconnus (ou le référentiel
-invalide), les contenus publiés sans thème, et les autres anomalies de
-[collect_contents()]. Un contenu sans thème publié depuis 30 jours au plus
-est listé ; les plus anciens sont seulement comptés, par type. La zone
-(`region`) n'est pas contrôlée.
+invalide), le classement, et les autres anomalies de [collect_contents()].
+La section du classement signale les contenus publiés sans thème, les
+thèmes et les zones hors des listes du classement (`classement.yml`, casse
+et accents ignorés), ou les listes invalides. Un contenu publié depuis 30
+jours au plus est listé ; les plus anciens sont seulement comptés, par
+type, et ce décompte ne garde pas l'issue ouverte. Une zone absente n'est
+pas signalée.
 
 L'issue est celle qui porte l'étiquette `rapport-de-collecte` (la plus
 ancienne). Son état d'un passage à l'autre est gardé dans un commentaire
 HTML de sa description : les clés des problèmes et une empreinte des
 sections. Un problème se reconnaît à son type et à son contenu (et au nom,
-pour un auteur non reconnu), pas à son message.
+pour un auteur non reconnu, ou à la valeur, pour un thème ou une zone hors
+liste), pas à son message.
 
 * Aucun problème et pas d'issue : rien.
 * Des problèmes et pas d'issue : l'étiquette et l'issue sont créées, et un

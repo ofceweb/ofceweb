@@ -65,6 +65,15 @@
 #'    précédente reprend ses `author_ids`, les autres reçoivent des `null`.
 #'    Une seule anomalie `authors_invalid` reprend les erreurs du référentiel,
 #'    sans anomalie `author_unknown`.
+#' 7. Les thèmes (`categories`) et la zone (`region`) de chaque
+#'    enregistrement, y compris ceux repris, sont comparés aux listes du
+#'    classement (`classement.yml`, contrôlé par [check_classement()]), casse
+#'    et accents ignorés. Une valeur reconnue est remplacée par la forme de la
+#'    liste, les doublons qui en résultent sont retirés ; une valeur hors
+#'    liste est gardée telle qu'elle est écrite. Les valeurs hors liste ne
+#'    sont pas des anomalies : le rapport de collecte les calcule. Si les
+#'    listes sont absentes ou invalides, rien n'est remplacé, et une seule
+#'    anomalie `classement_invalid` reprend leurs erreurs.
 #'
 #' Le package `jsonvalidate` est nécessaire. Il n'est pas installé avec
 #' ofceweb : la fonction propose de l'installer au premier appel.
@@ -76,6 +85,8 @@
 #'   base est signalé, et la collecte se fait sans base précédente.
 #' @param authors Chemin du référentiel des auteurs, par défaut `authors.yml`
 #'   à la racine du dépôt.
+#' @param classement Chemin des listes du classement, par défaut
+#'   `classement.yml` à la racine du dépôt.
 #'
 #' @returns Une liste de classe `ofceweb_contents_collection` :
 #'   * `contents` : la base, liste d'enregistrements triée par `id` ;
@@ -95,7 +106,12 @@
 #'       par nom et par contenu ;
 #'     - `authors_invalid` : référentiel des auteurs absent ou invalide (une
 #'       seule anomalie, `id` vaut `NA`, `file` le chemin du référentiel) ;
-#'   * `n_declarations` : le nombre de fichiers trouvés dans `registry/`.
+#'     - `classement_invalid` : listes du classement absentes ou invalides
+#'       (une seule anomalie, `id` vaut `NA`, `file` le chemin des listes) ;
+#'   * `n_declarations` : le nombre de fichiers trouvés dans `registry/` ;
+#'   * `classement` : les listes du classement quand elles sont valides,
+#'     sinon `NULL`. Le rapport de collecte s'en sert pour signaler les
+#'     valeurs hors liste.
 #'
 #' @seealso [write_contents()] pour écrire `contents.json`,
 #'   [check_registry()], [validate_manifest()].
@@ -109,7 +125,8 @@
 #' write_contents(res, "contents.json")
 #' }
 #' @export
-collect_contents <- function(root = ".", previous = NULL, authors = file.path(root, "authors.yml")) {
+collect_contents <- function(root = ".", previous = NULL, authors = file.path(root, "authors.yml"),
+                             classement = file.path(root, "classement.yml")) {
   anomalies <- list(collect_anomaly_rows())
   note <- function(type, id, file, message) {
     anomalies[[length(anomalies) + 1L]] <<- collect_anomaly_rows(type, id, file, message)
@@ -267,9 +284,32 @@ collect_contents <- function(root = ".", previous = NULL, authors = file.path(ro
     base[[id]]["author_ids"] <- list(author_ids)
   }
 
+  # 7. Classement
+  cl_chk <- check_classement(classement)
+  cl_label <- if (identical(classement, file.path(root, "classement.yml"))) "classement.yml" else classement
+  if (cl_chk$valid) {
+    index <- classement_index(cl_chk$classement)
+    for (id in ids) {
+      th <- classement_apply(base[[id]][["categories"]], index$themes)
+      base[[id]]["categories"] <- list(as.list(th$values))
+      region <- base[[id]][["region"]]
+      if (is.character(region) && length(region) == 1L) {
+        base[[id]]["region"] <- list(classement_apply(region, index$regions)$values[[1]])
+      }
+    }
+  } else {
+    note("classement_invalid", NA_character_, cl_label, paste0(
+      "listes du classement invalides, thèmes et zones gardés tels qu'écrits jusqu'à leur correction : ",
+      paste(classement_error_text(cl_chk$errors), collapse = " ; ")
+    ))
+  }
+
   base <- unname(base[order(ids, method = "radix")])
   structure(
-    list(contents = base, anomalies = do.call(rbind, anomalies), n_declarations = chk$n_declarations),
+    list(
+      contents = base, anomalies = do.call(rbind, anomalies), n_declarations = chk$n_declarations,
+      classement = if (cl_chk$valid) cl_chk$classement
+    ),
     class = "ofceweb_contents_collection"
   )
 }

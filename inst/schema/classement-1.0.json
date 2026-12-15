@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/ofceweb/ofceweb/main/inst/schema/classement-1.0.json",
+  "title": "Listes du classement de la base des contenus, version 1.0",
+  "description": "Les listes fermées du classement vivent dans le dépôt ofceweb/contentdb, dans le fichier classement.yml : la liste des thèmes (champ categories des manifestes) et la liste des zones (champ region). L'institut les modifie par pull request. Une valeur d'un manifeste est reconnue quand elle est égale, casse et accents ignorés, à un libellé d'un thème ou au code d'une zone ; elle est alors écrite dans la forme de la liste. Une valeur hors liste ne bloque rien : elle est signalée au rendu et par le rapport de collecte. Les règles qui portent sur plusieurs entrées (un libellé ne désigne qu'un thème, un code ou un libellé ne désigne qu'une zone, casse et accents ignorés) ne peuvent pas s'exprimer ici et sont vérifiées par ofceweb::check_classement(). Un champ inconnu est refusé.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["themes", "regions"],
+  "definitions": {
+    "chaine_non_vide": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "properties": {
+    "themes": {
+      "description": "Thèmes éditoriaux, un par entrée. L'auteur écrit l'un des deux libellés dans categories, en général celui de la langue du contenu ; les deux sont acceptés quelle que soit la langue.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["fr", "en"],
+        "properties": {
+          "fr": {
+            "description": "Libellé français du thème (ex. Politique budgétaire).",
+            "$ref": "#/definitions/chaine_non_vide"
+          },
+          "en": {
+            "description": "Libellé anglais du thème (ex. Fiscal policy). Il peut être égal au libellé français (ex. Agriculture).",
+            "$ref": "#/definitions/chaine_non_vide"
+          }
+        }
+      }
+    },
+    "regions": {
+      "description": "Zones géographiques, une par entrée. L'auteur écrit le code de la zone dans region ; les libellés servent à l'affichage.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "fr", "en"],
+        "properties": {
+          "code": {
+            "description": "Code de la zone, écrit dans region : minuscules sans accents, lettres, chiffres et tirets, commençant par une lettre (ex. fr, eu, world).",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "fr": {
+            "description": "Libellé français de la zone (ex. France).",
+            "$ref": "#/definitions/chaine_non_vide"
+          },
+          "en": {
+            "description": "Libellé anglais de la zone (ex. France).",
+            "$ref": "#/definitions/chaine_non_vide"
+          }
+        }
+      }
+    }
+  }
+}

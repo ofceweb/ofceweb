@@ -1,0 +1,8 @@
+themes: []
+regions:
+  - code: fr
+    fr: France
+    en: France
+  - code: fr
+    fr: France métropolitaine
+    en: Metropolitan France

@@ -1,0 +1,78 @@
+# Exemples invalides des listes du classement v1 et erreurs attendues.
+#
+# Une entrée par fichier de exemples-classement/invalides/. Chaque fichier est
+# un fichier de listes complet (classement.yml), contrôlé par
+# ofceweb::check_classement().
+#
+# Pour chaque erreur attendue :
+#   field   : champ concerné (null pour une erreur qui porte sur tout le
+#             fichier ou sur une entrée entière)
+#   message : extrait du message rendu par ofceweb::check_classement()
+#
+# Les tests du package lisent ce fichier : la liste des cas n'existe qu'ici.
+
+theme-sans-en.yml:
+  description: Thème sans libellé anglais.
+  errors:
+    - field: en
+      message: 'champ obligatoire manquant'
+champ-inconnu.yml:
+  description: Thème avec un libellé allemand, champ qui n'existe pas.
+  errors:
+    - field: de
+      message: 'champ inconnu'
+code-majuscules.yml:
+  description: Code de zone en majuscules.
+  errors:
+    - field: code
+      message: 'doit être un code en minuscules'
+libelle-vide.yml:
+  description: Libellé français vide.
+  errors:
+    - field: fr
+      message: 'ne doit pas être vide'
+theme-doublon-casse-accents.yml:
+  description: Deux thèmes dont les libellés ne diffèrent que par la casse et les accents.
+  errors:
+    - field: fr
+      message: "un libellé ne désigne qu'un thème"
+theme-doublon-langues.yml:
+  description: Le libellé français d'un thème est le libellé anglais d'un autre.
+  errors:
+    - field: fr
+      message: "un libellé ne désigne qu'un thème"
+zone-code-double.yml:
+  description: Deux zones de même code.
+  errors:
+    - field: code
+      message: "un code ne désigne qu'une zone"
+zone-libelle-double.yml:
+  description: Deux zones dont les libellés ne diffèrent que par la casse.
+  errors:
+    - field: fr
+      message: "un libellé ne désigne qu'une zone"
+regions-absent.yml:
+  description: Liste des zones absente.
+  errors:
+    - field: regions
+      message: 'champ obligatoire manquant'
+racine-liste.yml:
+  description: Une liste de thèmes seule, sans les clés themes et regions.
+  errors:
+    - field: null
+      message: 'doit contenir les deux listes'
+entree-chaine.yml:
+  description: Thème écrit comme une chaîne au lieu d'un objet fr/en.
+  errors:
+    - field: null
+      message: 'une entrée doit être un objet'
+yaml-illisible.yml:
+  description: YAML mal formé (crochet non fermé).
+  errors:
+    - field: null
+      message: 'YAML illisible'
+vide.yml:
+  description: Fichier sans aucune liste.
+  errors:
+    - field: null
+      message: 'fichier vide'

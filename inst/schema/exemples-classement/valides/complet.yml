@@ -1,0 +1,17 @@
+themes:
+  - fr: Politique budgétaire
+    en: Fiscal policy
+  - fr: Agriculture
+    en: Agriculture
+  - fr: Commerce extérieur
+    en: International trade
+regions:
+  - code: fr
+    fr: France
+    en: France
+  - code: eu
+    fr: Union européenne
+    en: European Union
+  - code: world
+    fr: Monde
+    en: World

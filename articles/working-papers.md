@@ -148,8 +148,11 @@ Après
 [`setup_wp()`](https://ofceweb.github.io/ofceweb/reference/setup_wp.md),
 `_quarto.yml` est déjà correct et cohérent (`draft`, `wp`, `annee`,
 `site-path`, `citation.*`) : éditez-le ainsi que `index.qmd` pour
-renseigner les métadonnées définitives (auteurs, résumé, date) et bien
-sûr le contenu avant de commiter.
+renseigner les métadonnées définitives (auteurs, résumé, date, thèmes et
+zone) et bien sûr le contenu avant de commiter. Les thèmes
+(`categories`) et la zone (`region`) se choisissent dans les listes
+fermées de l’institut : voir
+[`vignette("classement")`](https://ofceweb.github.io/ofceweb/articles/classement.md).
 
 Vous trouverez dans le package `{ofce}` de nombreux outils pour
 faciliter le travail de rédaction et de mise en page. le [site de
@@ -179,6 +182,8 @@ vérifie :
 - Si WP publié : cohérence `version` / `site-path`, `annee` valide
 - Tous les `.qmd` non-index référencés dans `website.other-links`
 - Unicité des `output-file` PDF
+- Thèmes et zone dans les listes du classement (warning non bloquant
+  sinon, ou si les listes sont injoignables)
 
 Elle retourne un data frame de diagnostics et est automatiquement
 appelée par

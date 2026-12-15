@@ -196,7 +196,8 @@ explique le modèle.
 | `lang` | `"fr"` ou `"en"` |
 | `title` | le titre imprimé sur le PDF |
 | `authors` | les noms tels qu’imprimés, par exemple `["Sébastien Bock", "Aya Elewa"]` ; `[]` si aucun |
-| `categories`, `keywords`, `jel` | des listes, `[]` si vides |
+| `categories` | des thèmes de la liste fermée de l’institut ([`classement.yml`](https://github.com/ofceweb/contentdb/blob/main/classement.yml)), en français ou en anglais ; `[]` si aucun |
+| `keywords`, `jel` | des listes, `[]` si vides |
 | `date_published` | la date de publication, `AAAA-MM-JJ` |
 | `url` | l’adresse de la publication ; pour un PDF seul, celle du PDF |
 | `pdf` | l’adresse `https://` du PDF (obligatoire dès que `media` vaut `"pdf"`) |
@@ -204,7 +205,12 @@ explique le modèle.
 
 **Facultatifs**, à remplir quand l’information existe : `parent` (pour
 un article de la Revue, l’`id` de son numéro), `subtitle`, `abstract`,
-`department`, `region`, `date_modified`, `image`, `doi`.
+`department`, `region` (le code d’une zone de `classement.yml`, par
+exemple `"fr"`), `date_modified`, `image`, `doi`. La casse et les
+accents des thèmes et de la zone n’ont pas d’importance : la base garde
+la forme de la liste. Une valeur hors liste est signalée par le rapport
+de collecte (voir
+[`vignette("classement")`](https://ofceweb.github.io/ofceweb/articles/classement.md)).
 
 Toutes les adresses sont absolues et commencent par `https://`.
 

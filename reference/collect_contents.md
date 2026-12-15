@@ -13,7 +13,8 @@ base précédente, ou absent, et l'anomalie est signalée.
 collect_contents(
   root = ".",
   previous = NULL,
-  authors = file.path(root, "authors.yml")
+  authors = file.path(root, "authors.yml"),
+  classement = file.path(root, "classement.yml")
 )
 ```
 
@@ -36,6 +37,11 @@ collect_contents(
   Chemin du référentiel des auteurs, par défaut \`authors.yml\` à la
   racine du dépôt.
 
+- classement:
+
+  Chemin des listes du classement, par défaut \`classement.yml\` à la
+  racine du dépôt.
+
 ## Value
 
 Une liste de classe \`ofceweb_contents_collection\` : \* \`contents\` :
@@ -54,8 +60,13 @@ aucun enregistrement ; - \`previous_invalid\` : base précédente
 illisible ; - \`author_unknown\` : nom d'auteur absent du référentiel,
 une anomalie par nom et par contenu ; - \`authors_invalid\` :
 référentiel des auteurs absent ou invalide (une seule anomalie, \`id\`
-vaut \`NA\`, \`file\` le chemin du référentiel) ; \* \`n_declarations\`
-: le nombre de fichiers trouvés dans \`registry/\`.
+vaut \`NA\`, \`file\` le chemin du référentiel) ; -
+\`classement_invalid\` : listes du classement absentes ou invalides (une
+seule anomalie, \`id\` vaut \`NA\`, \`file\` le chemin des listes) ; \*
+\`n_declarations\` : le nombre de fichiers trouvés dans \`registry/\` ;
+\* \`classement\` : les listes du classement quand elles sont valides,
+sinon \`NULL\`. Le rapport de collecte s'en sert pour signaler les
+valeurs hors liste.
 
 ## Details
 
@@ -115,7 +126,16 @@ Si le référentiel est absent ou invalide, la collecte continue : un
 enregistrement dont \`authors\` est identique à celui de la base
 précédente reprend ses \`author_ids\`, les autres reçoivent des
 \`null\`. Une seule anomalie \`authors_invalid\` reprend les erreurs du
-référentiel, sans anomalie \`author_unknown\`.
+référentiel, sans anomalie \`author_unknown\`. 7. Les thèmes
+(\`categories\`) et la zone (\`region\`) de chaque enregistrement, y
+compris ceux repris, sont comparés aux listes du classement
+(\`classement.yml\`, contrôlé par \[check_classement()\]), casse et
+accents ignorés. Une valeur reconnue est remplacée par la forme de la
+liste, les doublons qui en résultent sont retirés ; une valeur hors
+liste est gardée telle qu'elle est écrite. Les valeurs hors liste ne
+sont pas des anomalies : le rapport de collecte les calcule. Si les
+listes sont absentes ou invalides, rien n'est remplacé, et une seule
+anomalie \`classement_invalid\` reprend leurs erreurs.
 
 Le package \`jsonvalidate\` est nécessaire. Il n'est pas installé avec
 ofceweb : la fonction propose de l'installer au premier appel.

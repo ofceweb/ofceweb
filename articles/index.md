@@ -4,6 +4,8 @@
 
 - [Construire un site avec
   ofceweb](https://ofceweb.github.io/ofceweb/articles/build-a-site.md):
+- [Classer un contenu : thèmes et
+  zone](https://ofceweb.github.io/ofceweb/articles/classement.md):
 - [Rendre un document en un clic (rendu
   flash)](https://ofceweb.github.io/ofceweb/articles/flash-render.md):
 - [Valider un

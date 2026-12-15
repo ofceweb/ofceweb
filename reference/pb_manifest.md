@@ -43,7 +43,7 @@ cette règle rend l'\`id\` unique. Une clé \`institution\` différente
 donne un avertissement. Une série qui n'est pas une valeur admise
 d'\`institution\` retombe sur la règle des WP (\[wp_manifest()\]). \*
 \`translation_id\`, \`title\`, \`authors\`, \`categories\`,
-\`keywords\`, \`jel\`, \`date_published\` et \`pdf\` : voir
+\`keywords\`, \`jel\`, \`region\`, \`date_published\` et \`pdf\` : voir
 \[wp_manifest()\].
 
 Les champs historiques \`pb\`, \`version\`, \`stage\`, \`pdf-path\`,

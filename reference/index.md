@@ -131,6 +131,10 @@ puis collecte de la base des contenus.
   : Contrôle le référentiel des auteurs de la base des contenus
 - [`check_authors_ci()`](https://ofceweb.github.io/ofceweb/reference/check_authors_ci.md)
   : Point d'entrée de la CI du référentiel des auteurs de \`contentdb\`
+- [`check_classement()`](https://ofceweb.github.io/ofceweb/reference/check_classement.md)
+  : Contrôle les listes du classement de la base des contenus
+- [`check_classement_ci()`](https://ofceweb.github.io/ofceweb/reference/check_classement_ci.md)
+  : Point d'entrée de la CI des listes du classement de \`contentdb\`
 - [`collect_contents()`](https://ofceweb.github.io/ofceweb/reference/collect_contents.md)
   : Collecte la base des contenus depuis le journal des déclarations
 - [`collect_contents_ci()`](https://ofceweb.github.io/ofceweb/reference/collect_contents_ci.md)

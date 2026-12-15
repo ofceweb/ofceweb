@@ -1,5 +1,72 @@
 # Changelog
 
+## ofceweb 1.2.0
+
+- Les thèmes (`categories`) et la zone (`region`) d’un contenu se
+  choisissent dans les listes fermées de l’institut, le fichier
+  `classement.yml` du dépôt `ofceweb/contentdb`, décrit par le schéma
+  `inst/schema/classement-1.0.json`.
+  [`check_classement()`](https://ofceweb.github.io/ofceweb/reference/check_classement.md)
+  contrôle ce fichier, et
+  [`check_classement_ci()`](https://ofceweb.github.io/ofceweb/reference/check_classement_ci.md)
+  est le point d’entrée de son workflow de contrôle. La comparaison avec
+  les listes ignore la casse et les accents. Au rendu,
+  [`wp_manifest()`](https://ofceweb.github.io/ofceweb/reference/wp_manifest.md),
+  [`pb_manifest()`](https://ofceweb.github.io/ofceweb/reference/pb_manifest.md)
+  et le manifeste du blog lisent maintenant `region`, et écrivent les
+  valeurs reconnues dans la forme de la liste ;
+  [`check_wp()`](https://ofceweb.github.io/ofceweb/reference/check_wp.md),
+  [`check_pb()`](https://ofceweb.github.io/ofceweb/reference/check_pb.md)
+  et
+  [`check_blog()`](https://ofceweb.github.io/ofceweb/reference/check_blog.md)
+  affichent une ligne `classement`, en avertissement pour une valeur
+  hors liste ou des listes injoignables, sans jamais bloquer. À la
+  collecte,
+  [`collect_contents()`](https://ofceweb.github.io/ofceweb/reference/collect_contents.md)
+  remet les valeurs dans la forme de la liste (anomalie
+  `classement_invalid` si les listes sont invalides), et le rapport de
+  collecte signale les thèmes et les zones hors liste dans sa section «
+  Classement », avec la règle des 30 jours des contenus sans thème. Les
+  gabarits des WP et des PB reçoivent la clé `region`. Voir
+  [`vignette("classement")`](https://ofceweb.github.io/ofceweb/articles/classement.md).
+
+- [`backup_contents_ci()`](https://ofceweb.github.io/ofceweb/reference/backup_contents_ci.md)
+  sauvegarde la base des contenus à chaque publication par le workflow
+  de collecte de `contentdb` : une copie horodatée de la base publiée,
+  `contents-AAAA-MM-JJTHHMMZ.json`, est envoyée par SSH dans
+  `data/backups/` à côté de la base, relue à son adresse publique, puis
+  les anciennes copies sont élaguées (toutes gardées 30 jours, puis la
+  première de chaque mois, sans limite).
+  [`collect_report_ci()`](https://ofceweb.github.io/ofceweb/reference/collect_report_ci.md)
+  prend `backed_up` : une sauvegarde en échec est signalée une fois dans
+  l’issue « Rapport de collecte », sans faire échouer le passage. Pour
+  une base en ligne corrompue, les messages de
+  [`collect_contents_ci()`](https://ofceweb.github.io/ofceweb/reference/collect_contents_ci.md)
+  et du rapport disent maintenant de remettre la dernière sauvegarde, au
+  lieu de supprimer la base.
+
+- L’`institution` d’un PB est maintenant celle de sa série (`pb_series`)
+  : l’`id` du manifeste (`{institution}-pb-{pb}-{lang}`) ne porte pas la
+  série et la numérotation repart de 1 dans chaque série, si bien qu’un
+  PB IFE avec `institution: ofce` prenait l’id d’un PB OFCE de même
+  numéro.
+  [`pb_manifest()`](https://ofceweb.github.io/ofceweb/reference/pb_manifest.md)
+  prend la série et avertit quand la clé `institution` de `_quarto.yml`
+  diffère ;
+  [`setup_pb()`](https://ofceweb.github.io/ofceweb/reference/setup_pb.md)
+  écrit la clé quand elle est absente et la corrige, avec un
+  avertissement, quand elle diffère ;
+  [`check_pb()`](https://ofceweb.github.io/ofceweb/reference/check_pb.md)
+  signale l’écart par une ligne `institution` en `warning`. Le gabarit
+  des PB livre `institution: ife`, comme `pb_series`.
+
+- Le champ `department` du manifeste (`inst/schema/manifest-1.0.json`)
+  accepte le code `DET`, pour le Département des études de l’OFCE. C’est
+  un code historique, pour les contenus publiés avant la fusion de
+  juillet 2026 (création de l’IFE), qui a remplacé ce département par le
+  DEPMS, par exemple les policy briefs et les documents de travail des
+  archives. Il ne sert pas aux nouveaux contenus.
+
 ## ofceweb 1.1.1
 
 - Le workflow de publication installé par

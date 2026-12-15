@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ofceweb</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,6 +48,7 @@
     <li><a class="dropdown-item" href="../articles/flash-render.html">Stager un document en un clic (flash)</a></li>
     <li><a class="dropdown-item" href="../articles/manifestes.html">Valider un manifeste</a></li>
     <li><a class="dropdown-item" href="../articles/pdf-seul.html">Décrire une publication en PDF seul</a></li>
+    <li><a class="dropdown-item" href="../articles/classement.html">Classer un contenu (thèmes et zone)</a></li>
     <li><a class="dropdown-item" href="../articles/mise-a-jour-ssh.html">Mettre à jour un dépôt pour publier par SSH</a></li>
   </ul>
 </li>
@@ -260,8 +261,10 @@ sont laissées inchangées.</li>
 correct et cohérent (<code>draft</code>, <code>wp</code>,
 <code>annee</code>, <code>site-path</code>, <code>citation.*</code>) :
 éditez-le ainsi que <code>index.qmd</code> pour renseigner les
-métadonnées définitives (auteurs, résumé, date) et bien sûr le contenu
-avant de commiter.</p>
+métadonnées définitives (auteurs, résumé, date, thèmes et zone) et bien
+sûr le contenu avant de commiter. Les thèmes (<code>categories</code>)
+et la zone (<code>region</code>) se choisissent dans les listes fermées
+de l’institut : voir <code><a href="../articles/classement.html">vignette("classement")</a></code>.</p>
 <p>Vous trouverez dans le package <code>{ofce}</code> de nombreux outils
 pour faciliter le travail de rédaction et de mise en page. le <a href="https://ofce.github.io/ofce" class="external-link">site de référence du package
 <code>{ofce}</code></a> documente les meilleurs pratiques.</p>
@@ -294,6 +297,8 @@ bloquant si absent)</li>
 <code>website.other-links</code>
 </li>
 <li>Unicité des <code>output-file</code> PDF</li>
+<li>Thèmes et zone dans les listes du classement (warning non bloquant
+sinon, ou si les listes sont injoignables)</li>
 </ul>
 <p>Elle retourne un data frame de diagnostics et est automatiquement
 appelée par <code><a href="../reference/render_wp.html">render_wp()</a></code>.</p>

@@ -45,8 +45,10 @@ Quelques règles à connaître :
   `collected_at` sont réservés à l’agrégateur et interdits dans un
   manifeste source ;
 - pour `categories` et `region`, seule la forme est contrôlée ; les
-  valeurs hors des listes fermées sont signalées par le rapport de
-  collecte, sans écarter le contenu.
+  valeurs hors des listes fermées de `classement.yml` (dépôt
+  `contentdb`) sont signalées au rendu et par le rapport de collecte,
+  sans écarter le contenu (voir
+  [`vignette("classement")`](https://ofceweb.github.io/ofceweb/articles/classement.md)).
 
 ## Valider en R
 
@@ -141,11 +143,15 @@ vient du nom du fichier (`.en.qmd`), pas de l’en-tête.
 
 Les autres champs viennent de l’en-tête du post : `title`, `subtitle`,
 `authors` (les noms de `author`), `abstract` (`description`),
-`categories`, `date_published` (`date`) et `image`. `url` et `pdf` sont
-les adresses publiées du post et de son PDF. `keywords` et `jel` sont
-vides. Pour un `gow`, les libellés de série « Écographe » et « EcoGraph
-» sont retirés des catégories, et le numéro `nb` est recopié ; la
-collecte ne le garde pas, car il n’est pas dans le schéma.
+`categories`, `region`, `date_published` (`date`) et `image`.
+`categories` et `region` sont écrits dans la forme des listes du
+classement quand la valeur n’en diffère que par la casse ou les accents,
+et les billets qui ont une valeur hors liste sont signalés dans un
+avertissement. `url` et `pdf` sont les adresses publiées du post et de
+son PDF. `keywords` et `jel` sont vides. Pour un `gow`, les libellés de
+série « Écographe » et « EcoGraph » sont retirés des catégories, et le
+numéro `nb` est recopié ; la collecte ne le garde pas, car il n’est pas
+dans le schéma.
 
 Chaque entrée est contrôlée au rendu. Une entrée invalide est écartée du
 manifeste, avec un avertissement qui nomme le fichier du post et
@@ -389,9 +395,10 @@ Les anomalies de chaque passage arrivent dans le rapport de collecte :
 l’issue « Rapport de collecte » de `contentdb`, tenue à jour par
 [`collect_report_ci()`](https://ofceweb.github.io/ofceweb/reference/collect_report_ci.md),
 dernière étape du workflow. Elle regroupe les problèmes par section
-(manifestes et déclarations, auteurs, contenus sans thème, autres), dit
-comment corriger chacun et prévient les personnes de la variable
+(manifestes et déclarations, auteurs, classement, autres), dit comment
+corriger chacun et prévient les personnes de la variable
 `REPORT_MENTIONS` du dépôt, seulement quand un problème nouveau
-apparaît. Un contenu publié sans thème depuis 30 jours au plus y est
-listé ; les plus anciens sont seulement comptés. Le README de
-`contentdb` explique comment lire et tenir cette issue.
+apparaît. La section du classement liste les contenus publiés depuis 30
+jours au plus sans thème, ou avec un thème ou une zone hors des listes
+de `classement.yml` ; les plus anciens sont seulement comptés. Le README
+de `contentdb` explique comment lire et tenir cette issue.

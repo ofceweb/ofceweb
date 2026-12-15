@@ -17,7 +17,7 @@ ou absent, et l'anomalie est signalée."><meta property="og:image" content="http
 
     <a class="navbar-brand me-2" href="../index.html">ofceweb</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,6 +36,7 @@ ou absent, et l'anomalie est signalée."><meta property="og:image" content="http
     <li><a class="dropdown-item" href="../articles/flash-render.html">Stager un document en un clic (flash)</a></li>
     <li><a class="dropdown-item" href="../articles/manifestes.html">Valider un manifeste</a></li>
     <li><a class="dropdown-item" href="../articles/pdf-seul.html">Décrire une publication en PDF seul</a></li>
+    <li><a class="dropdown-item" href="../articles/classement.html">Classer un contenu (thèmes et zone)</a></li>
     <li><a class="dropdown-item" href="../articles/mise-a-jour-ssh.html">Mettre à jour un dépôt pour publier par SSH</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -68,7 +69,8 @@ ou absent, et l'anomalie est signalée.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">collect_contents</span><span class="op">(</span></span>
 <span>  root <span class="op">=</span> <span class="st">"."</span>,</span>
 <span>  previous <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  authors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">root</span>, <span class="st">"authors.yml"</span><span class="op">)</span></span>
+<span>  authors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">root</span>, <span class="st">"authors.yml"</span><span class="op">)</span>,</span>
+<span>  classement <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">root</span>, <span class="st">"classement.yml"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -91,6 +93,11 @@ base est signalé, et la collecte se fait sans base précédente.</p></dd>
 <dd><p>Chemin du référentiel des auteurs, par défaut `authors.yml`
 à la racine du dépôt.</p></dd>
 
+
+<dt id="arg-classement">classement<a class="anchor" aria-label="anchor" href="#arg-classement"></a></dt>
+<dd><p>Chemin des listes du classement, par défaut
+`classement.yml` à la racine du dépôt.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -112,7 +119,12 @@ base est signalé, et la collecte se fait sans base précédente.</p></dd>
       par nom et par contenu ;
     - `authors_invalid` : référentiel des auteurs absent ou invalide (une
       seule anomalie, `id` vaut `NA`, `file` le chemin du référentiel) ;
-  * `n_declarations` : le nombre de fichiers trouvés dans `registry/`.</p>
+    - `classement_invalid` : listes du classement absentes ou invalides
+      (une seule anomalie, `id` vaut `NA`, `file` le chemin des listes) ;
+  * `n_declarations` : le nombre de fichiers trouvés dans `registry/` ;
+  * `classement` : les listes du classement quand elles sont valides,
+    sinon `NULL`. Le rapport de collecte s'en sert pour signaler les
+    valeurs hors liste.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -170,7 +182,16 @@ les manifestes sont retéléchargés, en HTTP à leur `manifest_url`.</p>
    enregistrement dont `authors` est identique à celui de la base
    précédente reprend ses `author_ids`, les autres reçoivent des `null`.
    Une seule anomalie `authors_invalid` reprend les erreurs du référentiel,
-   sans anomalie `author_unknown`.</p>
+   sans anomalie `author_unknown`.
+7. Les thèmes (`categories`) et la zone (`region`) de chaque
+   enregistrement, y compris ceux repris, sont comparés aux listes du
+   classement (`classement.yml`, contrôlé par [check_classement()]), casse
+   et accents ignorés. Une valeur reconnue est remplacée par la forme de la
+   liste, les doublons qui en résultent sont retirés ; une valeur hors
+   liste est gardée telle qu'elle est écrite. Les valeurs hors liste ne
+   sont pas des anomalies : le rapport de collecte les calcule. Si les
+   listes sont absentes ou invalides, rien n'est remplacé, et une seule
+   anomalie `classement_invalid` reprend leurs erreurs.</p>
 <p>Le package `jsonvalidate` est nécessaire. Il n'est pas installé avec
 ofceweb : la fonction propose de l'installer au premier appel.</p>
     </div>

@@ -149,8 +149,10 @@ Différences notables :
 Après
 [`setup_pb()`](https://ofceweb.github.io/ofceweb/reference/setup_pb.md),
 éditez `_quarto.yml` et `index.qmd` pour les métadonnées définitives
-(auteurs, résumé, date, `institut`, `pb_series`) et le contenu avant de
-commiter.
+(auteurs, résumé, date, `institut`, `pb_series`, thèmes et zone) et le
+contenu avant de commiter. Les thèmes (`categories`) et la zone
+(`region`) se choisissent dans les listes fermées de l’institut : voir
+[`vignette("classement")`](https://ofceweb.github.io/ofceweb/articles/classement.md).
 
 ------------------------------------------------------------------------
 
@@ -186,7 +188,9 @@ des contrôles spécifiques aux PB :
   [`setup_pb()`](https://ofceweb.github.io/ofceweb/reference/setup_pb.md)
   ;
 - convention de nommage du dépôt `pb-{initiales}-{nom court}` (warning
-  non bloquant, org GitHub `ofce` uniquement).
+  non bloquant, org GitHub `ofce` uniquement) ;
+- thèmes et zone dans les listes du classement (warning non bloquant,
+  comme pour les WP).
 
 Elle retourne un data frame de diagnostics et est appelée
 automatiquement par

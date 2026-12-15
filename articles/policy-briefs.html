@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ofceweb</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,6 +48,7 @@
     <li><a class="dropdown-item" href="../articles/flash-render.html">Stager un document en un clic (flash)</a></li>
     <li><a class="dropdown-item" href="../articles/manifestes.html">Valider un manifeste</a></li>
     <li><a class="dropdown-item" href="../articles/pdf-seul.html">Décrire une publication en PDF seul</a></li>
+    <li><a class="dropdown-item" href="../articles/classement.html">Classer un contenu (thèmes et zone)</a></li>
     <li><a class="dropdown-item" href="../articles/mise-a-jour-ssh.html">Mettre à jour un dépôt pour publier par SSH</a></li>
   </ul>
 </li>
@@ -391,8 +392,11 @@ brouillon est toujours versionné, un PB publié ne l’est plus.</li>
 </ul>
 <p>Après <code><a href="../reference/setup_pb.html">setup_pb()</a></code>, éditez <code>_quarto.yml</code> et
 <code>index.qmd</code> pour les métadonnées définitives (auteurs,
-résumé, date, <code>institut</code>, <code>pb_series</code>) et le
-contenu avant de commiter.</p>
+résumé, date, <code>institut</code>, <code>pb_series</code>, thèmes et
+zone) et le contenu avant de commiter. Les thèmes
+(<code>categories</code>) et la zone (<code>region</code>) se
+choisissent dans les listes fermées de l’institut : voir
+<code><a href="../articles/classement.html">vignette("classement")</a></code>.</p>
 <hr>
 </div>
 <div class="section level2">
@@ -424,7 +428,9 @@ l’extension Quarto <code>pb</code>, sans lequel le PB s’affiche comme un
 brouillon). Tout se corrige en relançant <code><a href="../reference/setup_pb.html">setup_pb()</a></code> ;</li>
 <li>convention de nommage du dépôt
 <code>pb-{initiales}-{nom court}</code> (warning non bloquant, org
-GitHub <code>ofce</code> uniquement).</li>
+GitHub <code>ofce</code> uniquement) ;</li>
+<li>thèmes et zone dans les listes du classement (warning non bloquant,
+comme pour les WP).</li>
 </ul>
 <p>Elle retourne un data frame de diagnostics et est appelée
 automatiquement par <code><a href="../reference/render_pb.html">render_pb()</a></code>.

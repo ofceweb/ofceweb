@@ -491,6 +491,60 @@ calls them by name, in repos already deployed. Variables keep their
   the `contentdb` README, in `vignettes/manifestes.Rmd` and in `webdocs`
   (`architecture-base-contenus.qmd` §3.3, `modele-donnees-v1.qmd`).
 
+## Classification lists (`check_classement()`)
+
+- The closed lists of themes (`categories`) and zones (`region`) are
+  `classement.yml` in `ofceweb/contentdb`: an object
+  `{themes: [{fr, en}], regions: [{code, fr, en}]}`, defined by
+  `inst/schema/classement-1.0.json` (draft-07, same `$id` convention as
+  the manifest schema). An author writes either label of a theme and the
+  `code` of a zone; zone labels are for display only.
+- [`check_classement()`](https://ofceweb.github.io/ofceweb/reference/check_classement.md)
+  (`R/classement.R`) reads the YAML with `authors_read()` (sequences
+  stay lists), validates it with ajv, translates errors with
+  `manifest_translate_one()` (paths `/themes/k/field` and
+  `/regions/k/field` are mapped to entry k + 1), then checks what the
+  schema cannot: a label (fr and en together) pointing to two themes, a
+  zone code or label pointing to two zones. The two labels of one theme
+  may be equal (“Agriculture”). Entries may be removed (no comparison
+  with a previous version, unlike
+  [`check_authors()`](https://ofceweb.github.io/ofceweb/reference/check_authors.md)).
+  Missing, empty or unreadable file: one error, never an R error.
+- `classement_key()` is the only normalization of the classification:
+  `stringi::stri_trans_general(trimws(x), "Latin-ASCII; Lower")`,
+  i.e. case and accents only. Never reuse `author_key()`, which also
+  ignores punctuation. No aliases: a renamed label makes its contents
+  unlisted.
+- `classement_index()` maps each key to the form of the list (a theme
+  label to itself, so the base keeps the language written; a zone code
+  to the code), `classement_apply()` replaces recognized values, keeps
+  unlisted ones as written and drops duplicates after replacement.
+- At render time, `classement_fetch()` downloads the lists from
+  `raw.githubusercontent.com` (10 s, no token) once per session (result
+  cached in `.manifest_cache`, `NULL` when unreachable or invalid;
+  without `jsonvalidate` the lists are taken unchecked).
+  `manifest_classement()` is used by
+  [`wp_manifest()`](https://ofceweb.github.io/ofceweb/reference/wp_manifest.md),
+  [`pb_manifest()`](https://ofceweb.github.io/ofceweb/reference/pb_manifest.md)
+  and `blog_post_entry()`; `classement_diag()` adds a `classement` row
+  to
+  [`check_wp()`](https://ofceweb.github.io/ofceweb/reference/check_wp.md),
+  [`check_pb()`](https://ofceweb.github.io/ofceweb/reference/check_pb.md)
+  and
+  [`check_blog()`](https://ofceweb.github.io/ofceweb/reference/check_blog.md),
+  never `"error"`. Tests never download:
+  `tests/testthat/helper-classement.R` marks the lists as fetched and
+  unreachable, and a test that needs lists mocks `classement_fetch()`.
+- [`check_classement_ci()`](https://ofceweb.github.io/ofceweb/reference/check_classement_ci.md)
+  is the only entry point of `contentdb`’s
+  `.github/workflows/check-classement.yml`. Changing its signature
+  breaks that workflow.
+- `inst/schema/exemples-classement/invalides.yml` is the only list of
+  invalid cases; `tests/testthat/test-check_classement.R` loops over it.
+- A change to the lists schema must be mirrored in the examples, in the
+  `contentdb` README, in `vignettes/classement.Rmd` and in `webdocs`
+  (`architecture-base-contenus.qmd`, `modele-donnees-v1.qmd`).
+
 ## Content collection (`collect_contents()`)
 
 - [`collect_contents()`](https://ofceweb.github.io/ofceweb/reference/collect_contents.md)
@@ -552,17 +606,29 @@ calls them by name, in repos already deployed. Variables keep their
   record’s reuses its `author_ids`, others get `NULL`s; one single
   `authors_invalid` anomaly (`id` `NA`, `file` `"authors.yml"`), no
   `author_unknown`.
+- **Classification** (step 7, after the authors, on the whole base
+  including reused records): `classement` (default
+  `{root}/classement.yml`) is checked by
+  [`check_classement()`](https://ofceweb.github.io/ofceweb/reference/check_classement.md).
+  Valid: `categories` and `region` of every record go through
+  `classement_apply()` (form of the list, unlisted values kept as
+  written), and the lists are returned in `res$classement`. Absent or
+  invalid: nothing is replaced, `res$classement` is `NULL`, one single
+  `classement_invalid` anomaly (`id` `NA`, `file` `"classement.yml"`).
+  Unlisted values are not anomalies: the report computes them from the
+  records.
 - Anomaly `type` codes (`declaration_invalid`, `manifest_unreachable`,
   `manifest_invalid`, `id_mismatch`, `duplicate_id`,
   `parent_unresolved`, `previous_invalid`, `author_unknown`,
-  `authors_invalid`) are a contract with the collection report: renaming
-  one breaks it.
+  `authors_invalid`, `classement_invalid`) are a contract with the
+  collection report: renaming one breaks it.
 - Tests mock `manifest_read_url()` and `collect_now()` with
   `local_mocked_bindings()`: no network call. The shared
   journal/manifest fixtures live in
   `tests/testthat/helper-collect_contents.R`; `local_journal()` writes a
-  one-author `authors.yml` by default (`authors = NULL` for none), so a
-  test without it would see an `authors_invalid` anomaly.
+  one-author `authors.yml` and a small `classement.yml` by default
+  (`authors = NULL`, `classement = NULL` for none), so a test without
+  them would see an `authors_invalid` or `classement_invalid` anomaly.
 - [`collect_contents_ci()`](https://ofceweb.github.io/ofceweb/reference/collect_contents_ci.md)
   is the collection entry point of `contentdb`’s
   `.github/workflows/collect.yml` (which then uploads the file over
@@ -572,9 +638,13 @@ calls them by name, in repos already deployed. Variables keep their
   stripped of its reused records. `collect_fetch_previous()` and
   `collect_ci_exit()` are mocked in tests. Changing its signature breaks
   that workflow. With `report`, it writes the collection report
-  (`collect_report()`: anomalies plus published records without
-  `categories` and dated within 30 days, older ones counted by type in
-  `stock`) before the `previous_invalid` exit.
+  (`collect_report()`: anomalies plus published records dated within 30
+  days without `categories` (`categories_missing`) or with a theme or
+  zone outside the lists (`category_unlisted`, `region_unlisted`, one
+  problem per value, only when `res$classement` is not `NULL`), older
+  ones counted by type in `stock` and `stock_unlisted`) before the
+  `previous_invalid` exit. A record whose themes are all unlisted is not
+  `categories_missing`.
 - [`backup_contents_ci()`](https://ofceweb.github.io/ofceweb/reference/backup_contents_ci.md)
   (`R/backup_contents.R`) is the step “Sauvegarder la base” of
   `collect.yml`, run only once the online base has been published and
@@ -607,31 +677,33 @@ calls them by name, in repos already deployed. Variables keep their
   between `<!-- sections -->` markers, reused as is when the collection
   wrote no report. A problem key is type + content
   (`collect_problem_key()`), never the message, except for
-  `author_unknown` (message = name + fixed text), stored as the first 10
-  hex characters of its md5 so that thousands of keys fit in the body.
-  New keys and changes are always compared with the stored state,
-  whether the issue is open or closed: closing by the report stores an
-  empty state, and an issue closed by hand keeps its keys and stays
-  closed until the report changes. It comments (with `REPORT_MENTIONS`)
-  only on new keys or when closing, and posts the comment before writing
-  the keys into the body (an issue is created with an empty state), so a
+  `author_unknown` (message = name + fixed text) and the unlisted types
+  (type + id + value, passed as `value`), stored as the first 10 hex
+  characters of its md5 so that thousands of keys fit in the body. New
+  keys and changes are always compared with the stored state, whether
+  the issue is open or closed: closing by the report stores an empty
+  state, and an issue closed by hand keeps its keys and stays closed
+  until the report changes. It comments (with `REPORT_MENTIONS`) only on
+  new keys or when closing, and posts the comment before writing the
+  keys into the body (an issue is created with an empty state), so a
   failed comment is sent again by the next run; the comment is truncated
-  like the body (`collect_report_new_text()`). The old stock without
-  theme never keeps the issue open; `published = FALSE` adds the key
-  `unpublished`; `published = TRUE` with `backed_up = FALSE` (outcome of
-  the backup step) adds the key `backup_failed` and a “Sauvegarde en
-  échec” block outside the sections (so outside the md5: the key alone
-  makes it commented once and removed by the next successful backup); a
-  run without report drops both carried keys. A body carrying the marker
-  `<!-- ofceweb-collect-fallback -->` (appended by the shell fallback
-  step of `collect.yml` when R could not be installed) counts as a
-  changed report: the body is rewritten without it, which re-arms the
-  fallback step, and an issue left with no problem is closed with a
-  comment. Any GitHub API error exits 1. Categories are computed from
-  records, not as an anomaly of
-  [`collect_contents()`](https://ofceweb.github.io/ofceweb/reference/collect_contents.md).
-  Tests mock `contentdb_api()` with an in-memory GitHub,
-  `collect_today()`, `collect_now()` and `collect_ci_exit()`
+  like the body (`collect_report_new_text()`). The old stocks (without
+  theme, unlisted) never keep the issue open; `published = FALSE` adds
+  the key `unpublished`; `published = TRUE` with `backed_up = FALSE`
+  (outcome of the backup step) adds the key `backup_failed` and a
+  “Sauvegarde en échec” block outside the sections (so outside the md5:
+  the key alone makes it commented once and removed by the next
+  successful backup); a run without report drops both carried keys. A
+  body carrying the marker `<!-- ofceweb-collect-fallback -->` (appended
+  by the shell fallback step of `collect.yml` when R could not be
+  installed) counts as a changed report: the body is rewritten without
+  it, which re-arms the fallback step, and an issue left with no problem
+  is closed with a comment. Any GitHub API error exits 1. Categories and
+  unlisted values are computed from records, not as anomalies of
+  [`collect_contents()`](https://ofceweb.github.io/ofceweb/reference/collect_contents.md);
+  `collect_report_read()` reads an older report without `stock_unlisted`
+  as an empty one. Tests mock `contentdb_api()` with an in-memory
+  GitHub, `collect_today()`, `collect_now()` and `collect_ci_exit()`
   (`tests/testthat/test-collect_report.R`). Section titles map the
   anomaly types above: a new type falls into “Autres anomalies”.
 
@@ -652,6 +724,11 @@ calls them by name, in repos already deployed. Variables keep their
 - `id` = `{institution}-{post|gow}-{annee}-{dossier}-{lang}`, folder
   lowercased with `_` → `-`. The `id` is immutable in the content base:
   never change this rule.
+- `categories` (series labels removed first) and `region` go through
+  `manifest_classement()`; unlisted values are kept and returned in
+  `unlisted` (`file`, `field`, `value`), reported by
+  `write_blog_manifest()` in one warning, never excluded. Unreachable
+  lists: one `cli_alert_warning()` line.
 - Each entry is checked with `manifest_check_one()`; an invalid entry,
   or a second entry with the same `id`, is dropped and reported in one
   warning, so that one faulty post never freezes the whole blog in the

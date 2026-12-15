@@ -29,8 +29,8 @@ Le résultat de [collect_contents()], invisible, quand la base a été
 \description{
 Collecte la base des contenus pour la publier : c'est la seule fonction
 qu'appelle le workflow de collecte de `ofceweb/contentdb`
-(`.github/workflows/collect.yml`), qui envoie ensuite le fichier écrit sur
-le FTP. Le dépôt ne contient aucune logique.
+(`.github/workflows/collect.yml`), qui publie ensuite le fichier écrit par
+SSH. Le dépôt ne contient aucune logique.
 }
 \details{
 1. La base en ligne, à `previous_url`, est téléchargée (délai de 60

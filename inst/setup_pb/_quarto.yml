@@ -29,12 +29,17 @@ lang: fr
 # ife-ofce-cepii), utiliser le champ séparé `institut` (ofce-quarto-extensions).
 institution: ife
 
-# Métadonnées éditoriales (modèle de données v1) : listes, vides si aucune.
-# categories : classification éditoriale libre ; keywords : mots-clés libres ;
-# jel : codes JEL en majuscules (ex. [E24, E25]).
+# Métadonnées éditoriales (modèle de données v1).
+# categories : thèmes choisis dans la liste fermée de l'institut, en français
+#   ou en anglais (ex. [Politique budgétaire]) ; [] si aucun.
+# region : code d'une zone de la même liste (ex. fr), ou vide.
+#   Listes : https://github.com/ofceweb/contentdb/blob/main/classement.yml
+#   (la casse et les accents n'ont pas d'importance).
+# keywords : mots-clés libres ; jel : codes JEL en majuscules (ex. [E24, E25]).
 categories: []
 keywords: []
 jel: []
+region:
 
 date-modified: last-modified
 

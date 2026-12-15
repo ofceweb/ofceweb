@@ -263,8 +263,8 @@ test_that("CA3, S9, S10, S12 : thèmes manquants récents listés, anciens compt
   expect_equal(rep$stock, list(blog = 1L, `working-paper` = 1L))
 
   md <- collect_report_markdown(rep, published = TRUE, run_url = run_url())
-  expect_match(md$sections, "Contenus sans thème", fixed = TRUE)
-  expect_match(md$sections, "1 blog, 1 document de travail", fixed = TRUE)
+  expect_match(md$sections, "### Classement", fixed = TRUE)
+  expect_match(md$sections, "Contenus plus anciens sans thème, non listés : 1 blog, 1 document de travail", fixed = TRUE)
   expect_match(md$sections, "`ofce-wp-2026-20-fr` (registry/2026/ofce-wp-2026-20-fr.json) : document de travail du 21/11/2026, sans thème.", fixed = TRUE)
   expect_match(md$sections, "billet du 25/11/2026, sans thème.", fixed = TRUE)
   expect_no_match(md$sections, "ofce-wp-2026-21-fr", fixed = TRUE)
@@ -307,6 +307,106 @@ test_that("D13 : le stock ancien seul ne garde pas l'issue ouverte", {
   expect_match(issue$body, "1 document de travail", fixed = TRUE)
   expect_length(gh$comments[[1]], 2L)
   expect_match(gh$comments[[1]][2], "Plus aucun problème", fixed = TRUE)
+})
+
+# --- Valeurs hors liste (D6, S5 à S7) ---------------------------------------
+
+test_that("CA6, S5, S7 : thèmes et zones hors liste récents listés, anciens comptés à part", {
+  local_report_env()
+  root <- local_journal(list(
+    declaration("ofce-wp-2026-20-fr"), declaration("ofce-wp-2026-21-fr"), declaration("ofce-wp-2026-22-fr"),
+    declaration("ofce-wp-2026-23-fr", status = "retired"), declaration("ofce-wp-2026-24-fr"),
+    declaration("ofce-blog")
+  ))
+  wp <- function(id, date, ...) manifest(id, date_published = date, ...)
+  local_site(list(
+    # récent : un thème hors liste, un thème de la liste, une zone hors liste
+    "https://www.ofce.fr/test/ofce-wp-2026-20-fr/v0/manifest.json" =
+      wp("ofce-wp-2026-20-fr", "2026-11-21", categories = list("Budget de l'État", "Emploi"), region = "france"),
+    # récent, tous les thèmes hors liste : pas « sans thème »
+    "https://www.ofce.fr/test/ofce-wp-2026-21-fr/v0/manifest.json" =
+      wp("ofce-wp-2026-21-fr", "2026-11-22", categories = list("Croissance")),
+    # récent, valeurs reconnues malgré la casse et les accents ; zone absente
+    "https://www.ofce.fr/test/ofce-wp-2026-22-fr/v0/manifest.json" =
+      wp("ofce-wp-2026-22-fr", "2026-11-23", categories = list("politique budgetaire"), region = "FR"),
+    # retiré : ignoré
+    "https://www.ofce.fr/test/ofce-wp-2026-23-fr/v0/manifest.json" =
+      wp("ofce-wp-2026-23-fr", "2026-11-24", categories = list("Croissance")),
+    # ancien, hors liste : compté
+    "https://www.ofce.fr/test/ofce-wp-2026-24-fr/v0/manifest.json" =
+      wp("ofce-wp-2026-24-fr", "2026-06-01", categories = list("Croissance"), region = "monde"),
+    # deux billets anciens hors liste, dont un sans thème mais avec une zone hors liste
+    "https://www.ofce.fr/test/ofce-blog/v0/manifest.json" = list(
+      blog(categories = list("Emploi")),
+      post("ofce-post-2026-1-fr", "2026-05-25", categories = list("France")),
+      post("ofce-post-2026-2-fr", "2026-05-26", region = "usa")
+    )
+  ))
+  res <- suppressMessages(collect_contents(root))
+  rep <- collect_report(res, root, today = as.Date("2026-12-01"))
+
+  types <- vapply(rep$problems, function(p) p$type, "")
+  ids <- vapply(rep$problems, function(p) p$id %||% "", "")
+  expect_equal(sort(paste(types, ids)), sort(c(
+    "category_unlisted ofce-wp-2026-20-fr", "region_unlisted ofce-wp-2026-20-fr",
+    "category_unlisted ofce-wp-2026-21-fr"
+  )))
+  expect_equal(rep$stock_unlisted, list(post = 2L, `working-paper` = 1L))
+  expect_equal(rep$stock, list(post = 1L))
+
+  md <- collect_report_markdown(rep, published = TRUE, run_url = run_url())
+  expect_match(md$sections, "document de travail du 21/11/2026, thème hors liste : « Budget de l'État ».", fixed = TRUE)
+  expect_match(md$sections, "document de travail du 21/11/2026, zone hors liste : « france ».", fixed = TRUE)
+  expect_match(md$sections, "Contenus plus anciens avec un thème ou une zone hors liste, non listés : 2 billets, 1 document de travail.", fixed = TRUE)
+  expect_match(md$sections, "classement.yml", fixed = TRUE)
+  expect_no_match(md$sections, "ofce-wp-2026-22-fr", fixed = TRUE)
+  expect_no_match(md$sections, "ofce-wp-2026-23-fr", fixed = TRUE)
+})
+
+test_that("la clé d'une valeur hors liste dépend de la valeur, pas du message", {
+  k <- function(v, msg) collect_problem("category_unlisted", "ofce-wp-2026-6-fr", "f", msg, value = v)$key
+  expect_equal(k("X", "message 1"), k("X", "message 2"))
+  expect_false(k("X", "m") == k("Y", "m"))
+  expect_false(
+    collect_problem("region_unlisted", "a", "f", "m", value = "X")$key ==
+      collect_problem("category_unlisted", "a", "f", "m", value = "X")$key
+  )
+})
+
+test_that("listes invalides : une seule ligne dans la section du classement, aucune valeur hors liste", {
+  local_report_env()
+  root <- local_journal(list(declaration("ofce-wp-2026-20-fr")), classement = "themes: []\n")
+  local_site(list("https://www.ofce.fr/test/ofce-wp-2026-20-fr/v0/manifest.json" =
+                    manifest("ofce-wp-2026-20-fr", date_published = "2026-11-21", categories = list("Croissance"))))
+  res <- suppressMessages(collect_contents(root))
+  rep <- collect_report(res, root, today = as.Date("2026-12-01"))
+  expect_equal(vapply(rep$problems, function(p) p$type, ""), "classement_invalid")
+  expect_equal(rep$problems[[1]]$section, "classement")
+  expect_equal(rep$stock_unlisted, setNames(list(), character()))
+})
+
+test_that("D6 : le stock hors liste seul ne garde pas l'issue ouverte", {
+  gh <- local_github()
+  local_report_env()
+  root <- local_journal(list(declaration("ofce-wp-2026-20-fr")))
+  local_site(list("https://www.ofce.fr/test/ofce-wp-2026-20-fr/v0/manifest.json" =
+                    manifest("ofce-wp-2026-20-fr", date_published = "2026-11-21", categories = list("Croissance"))))
+  run_report(write_report(root), n = 1)
+  expect_match(gh$comments[[1]][1], "thème hors liste : « Croissance »", fixed = TRUE)
+
+  local_report_env("2026-12-26")
+  run_report(write_report(root, "2026-12-26"), n = 2)
+  issue <- the_issue(gh)
+  expect_equal(issue$state, "closed")
+  expect_match(issue$body, "hors liste, non listés : 1 document de travail", fixed = TRUE)
+})
+
+test_that("un rapport écrit avant les valeurs hors liste se relit sans stock_unlisted", {
+  path <- withr::local_tempfile(fileext = ".json")
+  writeLines('{"n_records": 1, "problems": [], "stock": {}}', path)
+  rep <- collect_report_read(path)
+  expect_equal(rep$stock_unlisted, list())
+  expect_no_error(collect_report_markdown(rep, published = TRUE, run_url = run_url()))
 })
 
 test_that("CA4, S13, D12 : base non publiée signalée une fois, lien mis à jour, puis retirée", {

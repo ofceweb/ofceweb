@@ -102,7 +102,7 @@
       "type": ["string", "null"]
     },
     "categories": {
-      "description": "Thèmes éditoriaux ; [] si aucun. Le schéma ne contrôle que la forme : l'appartenance à la liste fermée des thèmes est signalée par le rapport de collecte.",
+      "description": "Thèmes éditoriaux ; [] si aucun. Chaque thème est un libellé, français ou anglais, de la liste fermée des thèmes (fichier classement.yml du dépôt ofceweb/contentdb) ; la casse et les accents sont ignorés, et la base garde la forme de la liste. Le schéma ne contrôle que la forme : une valeur hors liste est signalée au rendu et par le rapport de collecte.",
       "type": "array",
       "items": { "$ref": "#/definitions/chaine_non_vide" }
     },
@@ -127,7 +127,7 @@
       }
     },
     "region": {
-      "description": "Facultatif. Portée géographique du contenu (valeurs candidates : fr, eu, world), ou null. Le schéma ne contrôle que la forme : l'appartenance à la liste fermée des zones est signalée par le rapport de collecte.",
+      "description": "Facultatif. Portée géographique du contenu : code d'une zone de la liste fermée des zones (fichier classement.yml du dépôt ofceweb/contentdb, ex. fr, eu, world), ou null. La casse et les accents sont ignorés, et la base garde la forme de la liste. Le schéma ne contrôle que la forme : une valeur hors liste est signalée au rendu et par le rapport de collecte.",
       "type": ["string", "null"]
     },
     "date_published": {

@@ -21,6 +21,27 @@ test_that("check_blog() reports no error on a fully valid post with all dependen
   expect_equal(nrow(df[df$status == "error", ]), 0L)
 })
 
+test_that("check_blog() warns for a value outside the lists, series removed first (CA4)", {
+  local_mocked_bindings(classement_fetch = function() list(
+    themes = list(list(fr = "Environnement", en = "Environment")),
+    regions = list(list(code = "fr", fr = "France", en = "France"))
+  ))
+  dir <- withr::local_tempdir()
+  write_qmd(dir, "index.qmd", yaml_lines = c(
+    "title: Mer", "author: Alice", "date: 2024-01-01", "ecograph: true",
+    "categories: [environnement, EcoGraph]", "region: FR"
+  ))
+  expect_equal(diag_status(check_blog(dir, verbose = FALSE), "classement"), "ok")
+
+  write_qmd(dir, "index.qmd", yaml_lines = c(
+    "title: Mer", "author: Alice", "date: 2024-01-01", "categories: [Climat]", "region: france"
+  ))
+  df <- check_blog(dir, verbose = FALSE)
+  expect_equal(diag_status(df, "classement"), "warning")
+  expect_match(df$message[df$field == "classement"], "« Climat »", fixed = TRUE)
+  expect_equal(nrow(df[df$status == "error", ]), 0L)
+})
+
 test_that("check_blog() errors when required frontmatter fields are missing", {
   dir <- withr::local_tempdir()
   write_qmd(dir, "index.qmd", yaml_lines = "title: Post incomplet")

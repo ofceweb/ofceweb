@@ -97,6 +97,12 @@ manifest_list_field <- function(name, yml, idx_yml = NULL) {
   v
 }
 
+# Zone (`region`) : `_quarto.yml` d'abord, puis frontmatter de `index.qmd`,
+# sinon NULL (écrit `null`).
+manifest_region <- function(yml, idx_yml = NULL) {
+  manifest_chr1(yml[["region"]]) %||% manifest_chr1(idx_yml[["region"]])
+}
+
 # Identifiant stable `{institution}-{type}-{segments...}-{lang}`, en minuscules,
 # sans zero-padding. `segments` : liste des composantes numériques (annee, wp)
 # pour un WP ; (pb) pour un PB (numérotation séquentielle, pas d'année).

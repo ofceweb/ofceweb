@@ -181,6 +181,14 @@ check_pb <- function(path = ".", verbose = TRUE) {
     add_diag(r$field, r$status, r$message)
   }
 
+  # ---- classement (thèmes et zone) -----------------------------------------
+  # Lu comme par pb_manifest() ; jamais bloquant : une valeur hors liste ou des
+  # listes injoignables donnent un avertissement.
+  cl_idx_path <- fs::path(root, "index.qmd")
+  cl_idx_yml <- if (fs::file_exists(cl_idx_path)) tryCatch(get_yaml(cl_idx_path), error = function(e) NULL)
+  cl_diag <- classement_diag(manifest_list_field("categories", yml, cl_idx_yml), manifest_region(yml, cl_idx_yml))
+  add_diag(cl_diag$field, cl_diag$status, cl_diag$message)
+
   # ---- institution liée à pb_series ----------------------------------------
   # L'id du manifeste ({institution}-pb-{pb}-{lang}) ne porte pas la série :
   # pb_manifest() prend la série, mais _quarto.yml doit le dire aussi.

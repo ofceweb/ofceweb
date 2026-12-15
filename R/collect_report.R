@@ -8,16 +8,20 @@
 #'
 #' Le rapport regroupe, par section : la base non publiée, les manifestes et
 #' déclarations en erreur, les auteurs non reconnus (ou le référentiel
-#' invalide), les contenus publiés sans thème, et les autres anomalies de
-#' [collect_contents()]. Un contenu sans thème publié depuis 30 jours au plus
-#' est listé ; les plus anciens sont seulement comptés, par type. La zone
-#' (`region`) n'est pas contrôlée.
+#' invalide), le classement, et les autres anomalies de [collect_contents()].
+#' La section du classement signale les contenus publiés sans thème, les
+#' thèmes et les zones hors des listes du classement (`classement.yml`, casse
+#' et accents ignorés), ou les listes invalides. Un contenu publié depuis 30
+#' jours au plus est listé ; les plus anciens sont seulement comptés, par
+#' type, et ce décompte ne garde pas l'issue ouverte. Une zone absente n'est
+#' pas signalée.
 #'
 #' L'issue est celle qui porte l'étiquette `rapport-de-collecte` (la plus
 #' ancienne). Son état d'un passage à l'autre est gardé dans un commentaire
 #' HTML de sa description : les clés des problèmes et une empreinte des
 #' sections. Un problème se reconnaît à son type et à son contenu (et au nom,
-#' pour un auteur non reconnu), pas à son message.
+#' pour un auteur non reconnu, ou à la valeur, pour un thème ou une zone hors
+#' liste), pas à son message.
 #'
 #' * Aucun problème et pas d'issue : rien.
 #' * Des problèmes et pas d'issue : l'étiquette et l'issue sont créées, et un
@@ -227,7 +231,7 @@ collect_today <- function() as.Date(format(Sys.time(), "%Y-%m-%d", tz = "UTC"))
 collect_report_titles <- list(
   manifestes = "Manifestes et déclarations en erreur",
   auteurs = "Auteurs non reconnus",
-  classement = "Contenus sans thème",
+  classement = "Classement",
   autres = "Autres anomalies"
 )
 
@@ -244,7 +248,10 @@ collect_report_fixes <- list(
   ),
   classement = paste(
     "ajoutez les thèmes (`categories`) dans l'en-tête du document ou du billet, puis redéployez-le ;",
-    "pour une publication en PDF seul, dans son manifeste."
+    "pour une publication en PDF seul, dans son manifeste.",
+    "Une valeur hors liste se corrige dans l'en-tête avec un thème ou une zone de `classement.yml`",
+    "(la casse et les accents n'ont pas d'importance), ou en ajoutant la valeur à la liste ;",
+    "des listes invalides se corrigent dans `classement.yml` : leur contrôle donne leurs erreurs."
   ),
   autres = paste(
     "un `parent` qui ne désigne aucun contenu se corrige en déclarant le contenu parent, ou dans le manifeste ;",
@@ -288,36 +295,40 @@ collect_problem_section <- function(type) {
   switch(type,
     declaration_invalid = , manifest_unreachable = , manifest_invalid = , id_mismatch = , duplicate_id = "manifestes",
     author_unknown = , authors_invalid = "auteurs",
-    categories_missing = "classement",
+    categories_missing = , category_unlisted = , region_unlisted = , classement_invalid = "classement",
     "autres"
   )
 }
 
 # Clé d'un problème : son type et son contenu, jamais son message, sauf pour un
 # auteur non reconnu, dont le message ne contient que le nom et un texte fixe.
-# Gardée en empreinte courte : l'état de l'issue contient une clé par problème
-# et doit tenir dans sa description, même avec des milliers de problèmes.
-collect_problem_key <- function(type, id, file, message) {
+# Une valeur hors liste se reconnaît à sa valeur. Gardée en empreinte courte :
+# l'état de l'issue contient une clé par problème et doit tenir dans sa
+# description, même avec des milliers de problèmes.
+collect_problem_key <- function(type, id, file, message, value = NULL) {
   key <- switch(type,
     author_unknown = paste(type, id, message, sep = "|"),
-    authors_invalid = , previous_invalid = type,
+    category_unlisted = , region_unlisted = paste(type, id, value, sep = "|"),
+    authors_invalid = , previous_invalid = , classement_invalid = type,
     categories_missing = paste(type, id, sep = "|"),
     paste(type, id, file, sep = "|")
   )
   substr(digest::digest(key, algo = "md5", serialize = FALSE), 1, 10)
 }
 
-collect_problem <- function(type, id, file, detail) {
+collect_problem <- function(type, id, file, detail, value = NULL) {
   na_null <- function(x) if (is.null(x) || is.na(x)) NULL else x
   list(
-    key = collect_problem_key(type, id, file, detail),
+    key = collect_problem_key(type, id, file, detail, value),
     section = collect_problem_section(type),
     type = type, id = na_null(id), file = na_null(file), detail = detail
   )
 }
 
-# Problèmes d'une collecte : ses anomalies, puis les contenus publiés sans
-# thème depuis 30 jours au plus ; `stock` compte, par type, les plus anciens.
+# Problèmes d'une collecte : ses anomalies, puis les contenus publiés depuis 30
+# jours au plus sans thème, ou avec un thème ou une zone hors liste (si les
+# listes du classement sont valides, `res$classement`) ; `stock` et
+# `stock_unlisted` comptent, par type, les plus anciens.
 collect_report <- function(res, root = ".", today = collect_today()) {
   a <- res$anomalies
   problems <- lapply(seq_len(nrow(a)), function(i) {
@@ -328,28 +339,51 @@ collect_report <- function(res, root = ".", today = collect_today()) {
 
   decl_files <- collect_registry_files(root)
   by_id <- stats::setNames(decl_files, sub("\\.json$", "", basename(decl_files)))
+  index <- if (!is.null(res$classement)) classement_index(res$classement)
   old_types <- character()
+  old_unlisted <- character()
   for (r in res$contents) {
-    if (!identical(r$status, "published") || length(r$categories) > 0L) next
+    if (!identical(r$status, "published")) next
+    missing <- length(r$categories) == 0L
+    unlisted <- if (!is.null(index)) {
+      list(
+        category_unlisted = classement_apply(r$categories, index$themes)$unlisted,
+        region_unlisted = classement_apply(r$region, index$regions)$unlisted
+      )
+    }
+    if (!missing && !length(unlist(unlisted))) next
     date <- tryCatch(as.Date(substr(as.character(r$date_published %||% ""), 1, 10)), error = function(e) NA)
     if (!is.na(date) && date < today - 30) {
-      old_types <- c(old_types, r$type)
+      if (missing) old_types <- c(old_types, r$type)
+      if (length(unlist(unlisted))) old_unlisted <- c(old_unlisted, r$type)
       next
     }
     file <- unname(by_id[r$id])
     if (is.na(file) && is.character(r$parent) && length(r$parent) == 1L) file <- unname(by_id[r$parent])
-    problems[[length(problems) + 1L]] <- collect_problem(
-      "categories_missing", r$id, file, sprintf(
-        "%s du %s, sans thème.", collect_type_label(r$type),
-        if (is.na(date)) r$date_published else format(date, "%d/%m/%Y")
-      )
+    what <- sprintf(
+      "%s du %s", collect_type_label(r$type), if (is.na(date)) r$date_published else format(date, "%d/%m/%Y")
     )
+    if (missing) {
+      problems[[length(problems) + 1L]] <- collect_problem("categories_missing", r$id, file, paste0(what, ", sans thème."))
+    }
+    for (type in names(unlisted)) {
+      label <- if (type == "category_unlisted") "thème" else "zone"
+      for (v in unlisted[[type]]) {
+        problems[[length(problems) + 1L]] <- collect_problem(
+          type, r$id, file, sprintf("%s, %s hors liste : « %s ».", what, label, v), value = v
+        )
+      }
+    }
   }
-  types <- sort(unique(old_types), method = "radix")
+  count <- function(x) {
+    types <- sort(unique(x), method = "radix")
+    stats::setNames(lapply(types, function(t) sum(x == t)), types)
+  }
   list(
     n_records = length(res$contents),
     problems = problems,
-    stock = stats::setNames(lapply(types, function(t) sum(old_types == t)), types)
+    stock = count(old_types),
+    stock_unlisted = count(old_unlisted)
   )
 }
 
@@ -365,6 +399,7 @@ collect_report_read <- function(path) {
   rep <- jsonlite::read_json(path, simplifyVector = FALSE)
   rep$problems <- rep$problems %||% list()
   rep$stock <- rep$stock %||% list()
+  rep$stock_unlisted <- rep$stock_unlisted %||% list()
   rep
 }
 
@@ -380,7 +415,7 @@ collect_report_line <- function(p) {
   paste0("- ", if (length(where)) paste0(paste(where, collapse = " "), " : "), detail)
 }
 
-collect_report_sections <- function(problems, stock, max_lines = Inf) {
+collect_report_sections <- function(problems, stock, max_lines = Inf, stock_unlisted = list()) {
   out <- character()
   for (s in names(collect_report_titles)) {
     ps <- Filter(function(p) identical(p$section, s), problems)
@@ -388,10 +423,15 @@ collect_report_sections <- function(problems, stock, max_lines = Inf) {
     if (length(lines) > max_lines) {
       lines <- c(lines[seq_len(max_lines)], sprintf("- … et %d autres, voir la page du passage.", length(lines) - max_lines))
     }
+    # Décomptes du stock : affichés, mais sans clé, ils ne gardent pas l'issue
+    # ouverte.
+    count_text <- function(x) paste(unlist(x), mapply(collect_type_label, names(x), unlist(x)), collapse = ", ")
     if (s == "classement" && length(stock)) {
+      lines <- c(lines, paste0("\nContenus plus anciens sans thème, non listés : ", count_text(stock), "."))
+    }
+    if (s == "classement" && length(stock_unlisted)) {
       lines <- c(lines, paste0(
-        "\nContenus plus anciens sans thème, non listés : ",
-        paste(unlist(stock), mapply(collect_type_label, names(stock), unlist(stock)), collapse = ", "), "."
+        "\nContenus plus anciens avec un thème ou une zone hors liste, non listés : ", count_text(stock_unlisted), "."
       ))
     }
     if (!length(lines)) next
@@ -435,7 +475,7 @@ collect_report_markdown <- function(report, published, run_url, carried = NULL, 
   } else {
     max_lines <- Inf
     repeat {
-      sections <- collect_report_sections(report$problems, report$stock, max_lines)
+      sections <- collect_report_sections(report$problems, report$stock, max_lines, report$stock_unlisted %||% list())
       if (nchar(sections) + reserve < 55000 || max_lines < 1) break
       max_lines <- if (is.infinite(max_lines)) 200 else floor(max_lines / 2)
     }

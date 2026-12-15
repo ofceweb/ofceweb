@@ -181,6 +181,21 @@ test_that("pb_manifest() reads the editorial lists with index.qmd fallback and J
   expect_equal(m$categories, list("fiscalité"))
 })
 
+test_that("pb_manifest() reads region and writes the values in the form of the lists", {
+  local_mocked_bindings(classement_fetch = function() list(
+    themes = list(list(fr = "Fiscalité", en = "Taxation")),
+    regions = list(list(code = "eu", fr = "Union européenne", en = "European Union"))
+  ))
+  dir <- withr::local_tempdir()
+  build_pb_manifest_repo(dir)
+  write_qmd(dir, "index.qmd", yaml_lines = c("title: Un PB", "categories: [fiscalite, taxation]", "region: EU"))
+
+  m <- pb_manifest(dir)
+  expect_equal(m$categories, list("Fiscalité", "Taxation"))
+  expect_equal(m$region, "eu")
+  expect_equal(jsonlite::read_json(fs::path(dir, "manifest.json"))$region, "eu")
+})
+
 test_that("pb_manifest() flattens authors to name strings", {
   dir <- withr::local_tempdir()
   build_pb_manifest_repo(dir, extra = list(author = list(

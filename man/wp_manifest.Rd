@@ -41,6 +41,13 @@ Le manifeste suit le schéma v1 (`schema_version: "1.0"`, voir
   `_quarto.yml`.
 * `categories`, `keywords`, `jel` : listes lues dans `_quarto.yml`, sinon
   dans le frontmatter de `index.qmd`, sinon `[]` ; codes JEL en majuscules.
+* `region` : zone lue dans `_quarto.yml`, sinon dans `index.qmd`, sinon
+  `null`.
+* `categories` et `region` sont écrits dans la forme des listes du
+  classement (`classement.yml` de `ofceweb/contentdb`, lu en ligne une fois
+  par session) quand la valeur n'en diffère que par la casse ou les
+  accents ; une valeur hors liste est gardée telle quelle ([check_wp()] la
+  signale). Sans accès aux listes, les valeurs sont écrites telles quelles.
 * `date_published` (clé YAML `date`) et `date_modified`.
 * `url` : pour un WP publié, URL **stable** `https://www.ofce.fr/wp/{annee}/{wp}/`,
   sans segment de version (une redirection y mène à la dernière version) ;

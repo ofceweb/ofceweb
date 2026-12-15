@@ -1,4 +1,5 @@
 test_that("check_wp() reports no error/warning on a fully valid published WP repo", {
+  local_mocked_bindings(classement_fetch = function() list(themes = list(), regions = list()))
   dir <- local_git_tempdir()
   build_valid_wp_repo(dir)
 
@@ -7,6 +8,40 @@ test_that("check_wp() reports no error/warning on a fully valid published WP rep
   expect_s3_class(df, "data.frame")
   expect_equal(nrow(df[df$status == "error", ]), 0L)
   expect_equal(nrow(df[df$status == "warning", ]), 0L)
+})
+
+# Listes du classement d'essai.
+classement_check <- list(
+  themes = list(list(fr = "Politique budgétaire", en = "Fiscal policy")),
+  regions = list(list(code = "fr", fr = "France", en = "France"))
+)
+
+test_that("check_wp() warns, without blocking, for a theme or zone outside the lists (CA4)", {
+  local_mocked_bindings(classement_fetch = function() classement_check)
+  dir <- local_git_tempdir()
+  build_valid_wp_repo(dir)
+  yml <- yaml::read_yaml(fs::path(dir, "_quarto.yml"))
+  write_quarto_yml(dir, utils::modifyList(yml, list(categories = list("politique budgetaire"), region = "FR")))
+  expect_equal(diag_status(check_wp(dir, verbose = FALSE), "classement"), "ok")
+
+  write_quarto_yml(dir, utils::modifyList(yml, list(region = "france")))
+  write_qmd(dir, "index.qmd", yaml_lines = c("title: WP", "categories: [\"Budget de l'État\"]"))
+  df <- check_wp(dir, verbose = FALSE)
+  expect_equal(diag_status(df, "classement"), "warning")
+  msg <- df$message[df$field == "classement"]
+  expect_match(msg, "categories : « Budget de l'État »", fixed = TRUE)
+  expect_match(msg, "region : « france »", fixed = TRUE)
+  expect_equal(nrow(df[df$status == "error", ]), 0L)
+})
+
+test_that("check_wp() says the classification was not checked when the lists are unreachable (S4)", {
+  local_mocked_bindings(classement_fetch = function() NULL)
+  dir <- local_git_tempdir()
+  build_valid_wp_repo(dir)
+  df <- check_wp(dir, verbose = FALSE)
+  expect_equal(diag_status(df, "classement"), "warning")
+  expect_match(df$message[df$field == "classement"], "non contrôlé", fixed = TRUE)
+  expect_equal(nrow(df[df$status == "error", ]), 0L)
 })
 
 test_that("check_wp() errors when _quarto.yml is absent", {

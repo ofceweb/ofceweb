@@ -23,6 +23,21 @@ test_that("check_pb() proceeds past the git-repo check for an actual git reposit
   expect_equal(diag_status(df, "_quarto.yml"), "error")
 })
 
+test_that("check_pb() warns for a value outside the lists, read in index.qmd (CA4)", {
+  dir <- local_git_tempdir()
+  local_mocked_bindings(
+    fetch_pb_entries = function(...) NULL,
+    fetch_pb_series_index = function(...) pb_test_series_index(),
+    classement_fetch = function() list(themes = list(list(fr = "Fiscalité", en = "Taxation")), regions = list())
+  )
+  write_quarto_yml(dir, list(ofce_pb = TRUE, pb_series = "ife"))
+  write_qmd(dir, "index.qmd", yaml_lines = c("title: Un PB", "categories: [\"Budget de l'État\", fiscalite]"))
+  df <- check_pb(dir, verbose = FALSE)
+  expect_equal(diag_status(df, "classement"), "warning")
+  expect_match(df$message[df$field == "classement"], "categories : « Budget de l'État »", fixed = TRUE)
+  expect_no_match(df$message[df$field == "classement"], "fiscalite", fixed = TRUE)
+})
+
 test_that("check_pb() passes the local pb_series (default 'ofce') to the registry diagnostic", {
   dir <- local_git_tempdir()
   gert::git_remote_add(url = "https://github.com/ofce/pb-x.git", name = "origin", repo = dir)

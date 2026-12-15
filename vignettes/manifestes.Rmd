@@ -54,8 +54,9 @@ Quelques règles à connaître :
   `collected_at` sont réservés à l'agrégateur et interdits dans un
   manifeste source ;
 - pour `categories` et `region`, seule la forme est contrôlée ; les
-  valeurs hors des listes fermées sont signalées par le rapport de
-  collecte, sans écarter le contenu.
+  valeurs hors des listes fermées de `classement.yml` (dépôt
+  `contentdb`) sont signalées au rendu et par le rapport de collecte,
+  sans écarter le contenu (voir `vignette("classement")`).
 
 ## Valider en R
 
@@ -143,7 +144,10 @@ nom du fichier (`.en.qmd`), pas de l'en-tête.
 
 Les autres champs viennent de l'en-tête du post : `title`, `subtitle`,
 `authors` (les noms de `author`), `abstract` (`description`), `categories`,
-`date_published` (`date`) et `image`. `url` et `pdf` sont les adresses
+`region`, `date_published` (`date`) et `image`. `categories` et `region` sont
+écrits dans la forme des listes du classement quand la valeur n'en diffère
+que par la casse ou les accents, et les billets qui ont une valeur hors liste
+sont signalés dans un avertissement. `url` et `pdf` sont les adresses
 publiées du post et de son PDF. `keywords` et `jel` sont vides. Pour un `gow`,
 les libellés de série « Écographe » et « EcoGraph » sont retirés des
 catégories, et le numéro `nb` est recopié ; la collecte ne le garde pas, car il
@@ -374,9 +378,10 @@ README de `contentdb` décrit la procédure.
 Les anomalies de chaque passage arrivent dans le rapport de collecte :
 l'issue « Rapport de collecte » de `contentdb`, tenue à jour par
 `collect_report_ci()`, dernière étape du workflow. Elle regroupe les
-problèmes par section (manifestes et déclarations, auteurs, contenus
-sans thème, autres), dit comment corriger chacun et prévient les
-personnes de la variable `REPORT_MENTIONS` du dépôt, seulement quand un
-problème nouveau apparaît. Un contenu publié sans thème depuis 30 jours
-au plus y est listé ; les plus anciens sont seulement comptés. Le README
+problèmes par section (manifestes et déclarations, auteurs, classement,
+autres), dit comment corriger chacun et prévient les personnes de la
+variable `REPORT_MENTIONS` du dépôt, seulement quand un problème nouveau
+apparaît. La section du classement liste les contenus publiés depuis 30
+jours au plus sans thème, ou avec un thème ou une zone hors des listes
+de `classement.yml` ; les plus anciens sont seulement comptés. Le README
 de `contentdb` explique comment lire et tenir cette issue.

@@ -179,6 +179,69 @@ test_that("un GoW reste à l'OFCE ; un billet garde la catégorie Écographe (S5
   expect_equal(p$subtitle, "Quelques éléments")
 })
 
+# --- Classement : thèmes et zone (CA2, CA4, CA11) -------------------------------
+
+classement_blog <- list(
+  themes = list(
+    list(fr = "Fiscalité", en = "Taxation"),
+    list(fr = "Changement climatique", en = "Climate change"),
+    list(fr = "Environnement", en = "Environment")
+  ),
+  regions = list(list(code = "fr", fr = "France", en = "France"))
+)
+
+test_that("la zone d'un billet est lue, et un libellé anglais est accepté (S2)", {
+  skip_if_not_installed("jsonvalidate")
+  local_mocked_bindings(classement_fetch = function() classement_blog)
+  avec_zone <- blog_post(
+    "2026/20261117_GAMB", "Billet_IFE",
+    yaml = c("title: Fiscalité foncière", "date: 2026-11-17", "author: X",
+             "categories: [\"fiscalite\"]", "region: FR"),
+    yaml_en = c("title: Taxing land", "date: 2026-11-17", "author: X",
+                "categories: [\"Taxation\"]", "region: fr")
+  )
+  b <- local_blog(list(avec_zone))
+  res <- blog_manifest(b$posts, b$root)
+
+  fr <- entry(res, "ofce-post-2026-20261117-gamb-fr")
+  expect_equal(fr$categories, list("Fiscalité"))
+  expect_equal(fr$region, "fr")
+  en <- entry(res, "ofce-post-2026-20261117-gamb-en")
+  expect_equal(en$categories, list("Taxation"))
+  expect_equal(nrow(res$unlisted), 0L)
+  expect_true(res$classified)
+  expect_equal(nrow(res$excluded), 0L)
+})
+
+test_that("les séries sont retirées avant le contrôle ; les valeurs hors liste sont gardées et listées", {
+  skip_if_not_installed("jsonvalidate")
+  local_mocked_bindings(classement_fetch = function() classement_blog)
+  b <- local_blog(list(ecographe, billet))
+  res <- blog_manifest(b$posts, b$root)
+
+  e <- entry(res, "ife-gow-2026-20261124-dg-eg-fr")
+  expect_equal(e$categories, list("Environnement", "Changement climatique"))
+  expect_null(e$region)
+  # « France » est une zone, pas un thème : hors liste, gardé.
+  expect_equal(entry(res, "ofce-post-2026-20261117-gamb-fr")$categories, list("France", "Fiscalité"))
+  expect_equal(res$unlisted$file, "2026/20261117_GAMB/Billet_IFE.qmd")
+  expect_equal(res$unlisted$field, "categories")
+  expect_equal(res$unlisted$value, "France")
+})
+
+test_that("write_blog_manifest() avertit pour les valeurs hors liste, ou pour des listes injoignables (CA4)", {
+  skip_if_not_installed("jsonvalidate")
+  b <- local_blog(list(billet))
+  fs::dir_create(fs::path(b$root, "_site"))
+
+  local_mocked_bindings(classement_fetch = function() classement_blog)
+  expect_warning(res <- suppressMessages(write_blog_manifest(b$posts, b$root)), "hors des listes du classement")
+  expect_true(fs::file_exists(fs::path(b$root, "_site", "manifest.json")))
+
+  local_mocked_bindings(classement_fetch = function() NULL)
+  expect_message(write_blog_manifest(b$posts, b$root), "non contrôlé")
+})
+
 test_that("cas limites des en-têtes", {
   skip_if_not_installed("jsonvalidate")
   brouillon <- blog_post("2026/20260101_BR", "20260101_BR",

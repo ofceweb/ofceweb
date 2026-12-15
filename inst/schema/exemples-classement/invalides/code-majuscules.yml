@@ -1,0 +1,5 @@
+themes: []
+regions:
+  - code: FR
+    fr: France
+    en: France

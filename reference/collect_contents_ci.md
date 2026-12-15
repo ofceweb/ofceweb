@@ -2,8 +2,8 @@
 
 Collecte la base des contenus pour la publier : c'est la seule fonction
 qu'appelle le workflow de collecte de \`ofceweb/contentdb\`
-(\`.github/workflows/collect.yml\`), qui envoie ensuite le fichier écrit
-sur le FTP. Le dépôt ne contient aucune logique.
+(\`.github/workflows/collect.yml\`), qui publie ensuite le fichier écrit
+par SSH. Le dépôt ne contient aucune logique.
 
 ## Usage
 
@@ -56,9 +56,10 @@ passage, contenus sans thème) y est écrit, pour \[collect_report_ci()\],
 même quand la base n'est ensuite pas écrite. 3. Si la base en ligne est
 illisible (anomalie \`previous_invalid\`), la session se termine avec le
 code de sortie 1 et \`path\` n'est pas écrit : la base en ligne reste
-inchangée. Si elle est réellement corrompue, la supprimer du FTP
-débloque la collecte : le passage suivant la reconstruit sans base
-précédente. 4. Sinon, la base est écrite dans \`path\` par
+inchangée. Si elle est réellement corrompue, remettre à sa place la
+dernière sauvegarde (voir \[backup_contents_ci()\] et le README de
+\`contentdb\`) débloque la collecte, sans perdre les contenus dont le
+manifeste ne répond pas. 4. Sinon, la base est écrite dans \`path\` par
 \[write_contents()\]. Les autres anomalies ne changent pas le code de
 sortie.
 

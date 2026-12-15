@@ -565,8 +565,8 @@ calls them by name, in repos already deployed. Variables keep their
   test without it would see an `authors_invalid` anomaly.
 - [`collect_contents_ci()`](https://ofceweb.github.io/ofceweb/reference/collect_contents_ci.md)
   is the collection entry point of `contentdb`’s
-  `.github/workflows/collect.yml` (which then uploads the file to the
-  FTP): a 404 on the online base means no previous base; any other
+  `.github/workflows/collect.yml` (which then uploads the file over
+  SSH): a 404 on the online base means no previous base; any other
   download error, or a `previous_invalid` anomaly, exits 1 without
   writing `path`, so the online base is never replaced by a base
   stripped of its reused records. `collect_fetch_previous()` and
@@ -575,6 +575,27 @@ calls them by name, in repos already deployed. Variables keep their
   (`collect_report()`: anomalies plus published records without
   `categories` and dated within 30 days, older ones counted by type in
   `stock`) before the `previous_invalid` exit.
+- [`backup_contents_ci()`](https://ofceweb.github.io/ofceweb/reference/backup_contents_ci.md)
+  (`R/backup_contents.R`) is the step “Sauvegarder la base” of
+  `collect.yml`, run only once the online base has been published and
+  checked, with `continue-on-error` (a failed backup never fails the run
+  nor blocks publication). It uploads `path` over SSH as
+  `backups/contents-AAAA-MM-JJTHHMMZ.json` (UTC minute from
+  `collect_now()`, written as a hidden `.tmp` then renamed), downloads
+  it again next to `CONTENTS_URL` and compares bytes, then deletes what
+  `backup_rotation()` returns: every copy of the last 30 days (reference
+  time = the copy’s own minute) and the first copy of each calendar
+  month are kept; a file not matching the name pattern is never deleted.
+  Any error stops there (a failed upload deletes nothing) and exits 1.
+  SSH goes through `backup_ssh()` (`system2("ssh")`, key and
+  `known_hosts` written LF-only to temp files); host and host keys are
+  copied from `ofceweb/ssh-deploy`’s `action.yml` (`backup_ssh_host`,
+  `backup_known_hosts`): change both together. `backups/` is not in the
+  deploy step’s `.ssh-deploy-files.txt`, so that step never touches it.
+  Tests mock `backup_ssh()`, `backup_fetch()`, `collect_now()` and
+  `collect_ci_exit()` with an in-memory hosting
+  (`tests/testthat/test-backup_contents.R`). Changing its signature
+  breaks that workflow.
 - [`collect_report_ci()`](https://ofceweb.github.io/ofceweb/reference/collect_report_ci.md)
   (`R/collect_report.R`) is the last step of `collect.yml`: it writes
   the step summary and keeps one issue “Rapport de collecte” up to date,
@@ -597,7 +618,11 @@ calls them by name, in repos already deployed. Variables keep their
   failed comment is sent again by the next run; the comment is truncated
   like the body (`collect_report_new_text()`). The old stock without
   theme never keeps the issue open; `published = FALSE` adds the key
-  `unpublished`. A body carrying the marker
+  `unpublished`; `published = TRUE` with `backed_up = FALSE` (outcome of
+  the backup step) adds the key `backup_failed` and a “Sauvegarde en
+  échec” block outside the sections (so outside the md5: the key alone
+  makes it commented once and removed by the next successful backup); a
+  run without report drops both carried keys. A body carrying the marker
   `<!-- ofceweb-collect-fallback -->` (appended by the shell fallback
   step of `collect.yml` when R could not be installed) counts as a
   changed report: the body is rewritten without it, which re-arms the

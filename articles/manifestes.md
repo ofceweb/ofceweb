@@ -370,13 +370,20 @@ La base publiée est collectée par le workflow de collecte de
 `contentdb`, qui appelle
 [`collect_contents_ci()`](https://ofceweb.github.io/ofceweb/reference/collect_contents_ci.md).
 Cette fonction télécharge la base en ligne et s’en sert comme base
-précédente, puis écrit la nouvelle base, que le workflow envoie sur le
-FTP. Quand la base en ligne n’existe pas encore, la collecte se fait
-sans base précédente. Quand elle ne répond pas ou est illisible, rien
-n’est écrit et la base en ligne reste inchangée : sans elle, un
-manifeste qui ne répond pas au même moment ferait disparaître son
-contenu de la base publiée. Le README de `contentdb` dit quand la
-collecte se lance et comment la débloquer.
+précédente, puis écrit la nouvelle base, que le workflow publie par SSH.
+Quand la base en ligne n’existe pas encore, la collecte se fait sans
+base précédente. Quand elle ne répond pas ou est illisible, rien n’est
+écrit et la base en ligne reste inchangée : sans elle, un manifeste qui
+ne répond pas au même moment ferait disparaître son contenu de la base
+publiée. Le README de `contentdb` dit quand la collecte se lance et
+comment la débloquer.
+
+Après chaque publication, le workflow appelle
+[`backup_contents_ci()`](https://ofceweb.github.io/ofceweb/reference/backup_contents_ci.md),
+qui copie la base publiée dans `data/backups/`, à côté de la base, sous
+un nom horodaté. Les copies sont gardées 30 jours, puis une par mois.
+Remettre une copie en ligne ramène les contenus dont le manifeste ne
+répond pas ; le README de `contentdb` décrit la procédure.
 
 Les anomalies de chaque passage arrivent dans le rapport de collecte :
 l’issue « Rapport de collecte » de `contentdb`, tenue à jour par

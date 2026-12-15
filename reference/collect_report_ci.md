@@ -17,7 +17,8 @@ collect_report_ci(
   repo = Sys.getenv("GITHUB_REPOSITORY"),
   mentions = Sys.getenv("REPORT_MENTIONS"),
   token = Sys.getenv("GITHUB_TOKEN"),
-  summary = Sys.getenv("GITHUB_STEP_SUMMARY")
+  summary = Sys.getenv("GITHUB_STEP_SUMMARY"),
+  backed_up = TRUE
 )
 ```
 
@@ -54,6 +55,10 @@ collect_report_ci(
   Fichier du résumé de la page du passage (\`GITHUB_STEP_SUMMARY\`) ;
   \`""\` : pas de résumé.
 
+- backed_up:
+
+  \`TRUE\` si la sauvegarde de la base publiée a réussi.
+
 ## Value
 
 \`NULL\`, invisible.
@@ -87,11 +92,15 @@ nouveaux. \* Base non publiée (\`published = FALSE\`) : signalée comme
 un problème, une seule fois tant que l'échec dure ; la description garde
 le lien du dernier passage. Sans fichier \`report\` (collecte qui n'a
 pas abouti), les problèmes du passage précédent sont repris tels quels.
-\* Description marquée par l'étape de secours du workflow (\`\<!–
-ofceweb-collect-fallback –\>\`, passage échoué avant R) : traitée comme
-un rapport changé. La description est réécrite sans le marqueur, ce qui
-réarme l'étape de secours, et l'issue rouverte par elle est fermée s'il
-ne reste aucun problème.
+\* Base publiée mais sauvegarde en échec (\`backed_up = FALSE\`, étape
+de \[backup_contents_ci()\]) : signalée comme un problème, une seule
+fois tant que l'échec dure, puis retirée au premier passage dont la
+sauvegarde réussit. Ignorée quand la base n'est pas publiée : rien n'a
+été sauvegardé. \* Description marquée par l'étape de secours du
+workflow (\`\<!– ofceweb-collect-fallback –\>\`, passage échoué avant R)
+: traitée comme un rapport changé. La description est réécrite sans le
+marqueur, ce qui réarme l'étape de secours, et l'issue rouverte par elle
+est fermée s'il ne reste aucun problème.
 
 Le commentaire est envoyé avant que les clés ne soient écrites dans la
 description : s'il échoue, ses problèmes restent nouveaux et le passage

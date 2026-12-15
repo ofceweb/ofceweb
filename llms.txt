@@ -347,6 +347,8 @@ puis collecte de la base des contenus.
   : Point d'entrée de la CI de collecte de \`contentdb\`
 - [`collect_report_ci()`](https://ofceweb.github.io/ofceweb/reference/collect_report_ci.md)
   : Tient à jour le rapport de collecte de \`contentdb\`
+- [`backup_contents_ci()`](https://ofceweb.github.io/ofceweb/reference/backup_contents_ci.md)
+  : Sauvegarde la base des contenus publiée par la CI de \`contentdb\`
 - [`write_contents()`](https://ofceweb.github.io/ofceweb/reference/write_contents.md)
   : Écrit la base des contenus dans \`contents.json\`
 

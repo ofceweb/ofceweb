@@ -70,7 +70,8 @@ aucune logique.</p>
 <span>  repo <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"GITHUB_REPOSITORY"</span><span class="op">)</span>,</span>
 <span>  mentions <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"REPORT_MENTIONS"</span><span class="op">)</span>,</span>
 <span>  token <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"GITHUB_TOKEN"</span><span class="op">)</span>,</span>
-<span>  summary <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"GITHUB_STEP_SUMMARY"</span><span class="op">)</span></span>
+<span>  summary <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"GITHUB_STEP_SUMMARY"</span><span class="op">)</span>,</span>
+<span>  backed_up <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -108,6 +109,10 @@ espaces ou des virgules (variable `REPORT_MENTIONS` du dépôt).</p></dd>
 <dd><p>Fichier du résumé de la page du passage
 (`GITHUB_STEP_SUMMARY`) ; `""` : pas de résumé.</p></dd>
 
+
+<dt id="arg-backed-up">backed_up<a class="anchor" aria-label="anchor" href="#arg-backed-up"></a></dt>
+<dd><p>`TRUE` si la sauvegarde de la base publiée a réussi.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -142,6 +147,10 @@ pour un auteur non reconnu), pas à son message.</p>
   seule fois tant que l'échec dure ; la description garde le lien du
   dernier passage. Sans fichier `report` (collecte qui n'a pas abouti), les
   problèmes du passage précédent sont repris tels quels.
+* Base publiée mais sauvegarde en échec (`backed_up = FALSE`, étape de
+  [backup_contents_ci()]) : signalée comme un problème, une seule fois tant
+  que l'échec dure, puis retirée au premier passage dont la sauvegarde
+  réussit. Ignorée quand la base n'est pas publiée : rien n'a été sauvegardé.
 * Description marquée par l'étape de secours du workflow
   (`&lt;!– ofceweb-collect-fallback –&gt;`, passage échoué avant R) : traitée
   comme un rapport changé. La description est réécrite sans le marqueur,

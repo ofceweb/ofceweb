@@ -12,7 +12,8 @@ collect_report_ci(
   repo = Sys.getenv("GITHUB_REPOSITORY"),
   mentions = Sys.getenv("REPORT_MENTIONS"),
   token = Sys.getenv("GITHUB_TOKEN"),
-  summary = Sys.getenv("GITHUB_STEP_SUMMARY")
+  summary = Sys.getenv("GITHUB_STEP_SUMMARY"),
+  backed_up = TRUE
 )
 }
 \arguments{
@@ -32,6 +33,8 @@ espaces ou des virgules (variable `REPORT_MENTIONS` du dépôt).}
 
 \item{summary}{Fichier du résumé de la page du passage
 (`GITHUB_STEP_SUMMARY`) ; `""` : pas de résumé.}
+
+\item{backed_up}{`TRUE` si la sauvegarde de la base publiée a réussi.}
 }
 \value{
 `NULL`, invisible.
@@ -73,6 +76,10 @@ pour un auteur non reconnu), pas à son message.
   seule fois tant que l'échec dure ; la description garde le lien du
   dernier passage. Sans fichier `report` (collecte qui n'a pas abouti), les
   problèmes du passage précédent sont repris tels quels.
+* Base publiée mais sauvegarde en échec (`backed_up = FALSE`, étape de
+  [backup_contents_ci()]) : signalée comme un problème, une seule fois tant
+  que l'échec dure, puis retirée au premier passage dont la sauvegarde
+  réussit. Ignorée quand la base n'est pas publiée : rien n'a été sauvegardé.
 * Description marquée par l'étape de secours du workflow
   (`<!-- ofceweb-collect-fallback -->`, passage échoué avant R) : traitée
   comme un rapport changé. La description est réécrite sans le marqueur,

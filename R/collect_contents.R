@@ -309,8 +309,8 @@ write_contents <- function(x, path = "contents.json") {
 #'
 #' Collecte la base des contenus pour la publier : c'est la seule fonction
 #' qu'appelle le workflow de collecte de `ofceweb/contentdb`
-#' (`.github/workflows/collect.yml`), qui envoie ensuite le fichier écrit sur
-#' le FTP. Le dépôt ne contient aucune logique.
+#' (`.github/workflows/collect.yml`), qui publie ensuite le fichier écrit par
+#' SSH. Le dépôt ne contient aucune logique.
 #'
 #' 1. La base en ligne, à `previous_url`, est téléchargée (délai de 60
 #'    secondes) et sert de base précédente à [collect_contents()]. Une réponse
@@ -326,9 +326,10 @@ write_contents <- function(x, path = "contents.json") {
 #'    quand la base n'est ensuite pas écrite.
 #' 3. Si la base en ligne est illisible (anomalie `previous_invalid`), la
 #'    session se termine avec le code de sortie 1 et `path` n'est pas écrit :
-#'    la base en ligne reste inchangée. Si elle est réellement corrompue, la
-#'    supprimer du FTP débloque la collecte : le passage suivant la reconstruit
-#'    sans base précédente.
+#'    la base en ligne reste inchangée. Si elle est réellement corrompue,
+#'    remettre à sa place la dernière sauvegarde (voir [backup_contents_ci()]
+#'    et le README de `contentdb`) débloque la collecte, sans perdre les
+#'    contenus dont le manifeste ne répond pas.
 #' 4. Sinon, la base est écrite dans `path` par [write_contents()]. Les autres
 #'    anomalies ne changent pas le code de sortie.
 #'
@@ -378,7 +379,8 @@ collect_contents_ci <- function(root = ".", previous_url = NULL, path = "content
   if ("previous_invalid" %in% res$anomalies$type) {
     cli::cli_alert_danger(paste0(
       "Base en ligne illisible à {previous_url} : nouvelle base non publiée. ",
-      "Si elle est corrompue, supprimez-la du FTP : le passage suivant la reconstruira (voir le README de contentdb)."
+      "Si elle est corrompue, remettez à sa place la dernière sauvegarde de data/backups/, ",
+      "puis relancez le workflow (voir le README de contentdb)."
     ))
     return(collect_ci_exit(1L))
   }

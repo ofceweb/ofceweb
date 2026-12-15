@@ -87,11 +87,12 @@ write_report <- function(root, today = "2026-12-01") {
   path
 }
 
-run_report <- function(report, published = TRUE, n = 1, mentions = "xtimbeau anissa", summary = tempfile()) {
+run_report <- function(report, published = TRUE, n = 1, mentions = "xtimbeau anissa", summary = tempfile(),
+                       backed_up = TRUE) {
   tryCatch(
     suppressMessages(collect_report_ci(
       report, published = published, run_url = run_url(n), repo = repo,
-      mentions = mentions, token = "jeton", summary = summary
+      mentions = mentions, token = "jeton", summary = summary, backed_up = backed_up
     )),
     test_ci_exit = function(e) NULL
   )
@@ -351,6 +352,80 @@ test_that("CA4 : sans fichier de rapport, les problèmes précédents sont repri
   run_report(write_report(root), n = 3)
   expect_length(gh$comments[[1]], 2L)
   expect_no_match(the_issue(gh)$body, "Base non publiée", fixed = TRUE)
+})
+
+test_that("sauvegarde en échec : signalée une fois, puis retirée, l'issue fermée s'il ne reste rien", {
+  gh <- local_github()
+  local_report_env()
+  root <- local_journal(list(declaration("ofce-wp-2026-6-fr")))
+  local_site(list(
+    "https://www.ofce.fr/test/ofce-wp-2026-6-fr/v0/manifest.json" = manifest(categories = list("Emploi"))
+  ))
+
+  summary <- run_report(write_report(root), backed_up = FALSE, n = 1)
+  issue <- the_issue(gh)
+  expect_equal(issue$state, "open")
+  expect_match(issue$body, "Sauvegarde en échec", fixed = TRUE)
+  expect_match(issue$body, "base publiée", fixed = TRUE)
+  expect_match(issue$body, "Sauvegarder la base", fixed = TRUE)
+  expect_length(gh$comments[[1]], 1L)
+  expect_match(gh$comments[[1]][1], "@xtimbeau @anissa", fixed = TRUE)
+  expect_match(gh$comments[[1]][1], "Sauvegarde en échec", fixed = TRUE)
+  expect_match(gh$comments[[1]][1], run_url(1), fixed = TRUE)
+  expect_match(paste(readLines(summary, encoding = "UTF-8"), collapse = "\n"), "Sauvegarde en échec", fixed = TRUE)
+
+  # Toujours en échec : pas de nouveau commentaire.
+  run_report(write_report(root), backed_up = FALSE, n = 2)
+  expect_length(gh$comments[[1]], 1L)
+
+  # Sauvegarde réussie : le problème disparaît et l'issue se ferme.
+  run_report(write_report(root), backed_up = TRUE, n = 3)
+  issue <- the_issue(gh)
+  expect_no_match(issue$body, "Sauvegarde en échec", fixed = TRUE)
+  expect_equal(issue$state, "closed")
+  expect_length(gh$comments[[1]], 2L)
+  expect_match(gh$comments[[1]][2], "Plus aucun problème", fixed = TRUE)
+})
+
+test_that("sauvegarde en échec à côté d'autres problèmes : seul le nouveau est commenté", {
+  gh <- local_github()
+  local_report_env()
+  root <- journal_two()
+  run_report(write_report(root), n = 1)
+
+  run_report(write_report(root), backed_up = FALSE, n = 2)
+  com <- gh$comments[[1]]
+  expect_length(com, 2L)
+  expect_match(com[2], "Sauvegarde en échec", fixed = TRUE)
+  expect_no_match(com[2], "Jeanne Inconnue", fixed = TRUE)
+
+  run_report(write_report(root), n = 3)
+  expect_no_match(the_issue(gh)$body, "Sauvegarde en échec", fixed = TRUE)
+  expect_equal(the_issue(gh)$state, "open")
+  expect_length(gh$comments[[1]], 2L)
+})
+
+test_that("base non publiée : la sauvegarde n'est pas signalée", {
+  gh <- local_github()
+  local_report_env()
+  root <- journal_two()
+  run_report(write_report(root), published = FALSE, backed_up = FALSE, n = 1)
+  expect_no_match(the_issue(gh)$body, "Sauvegarde en échec", fixed = TRUE)
+  expect_no_match(paste(gh$comments[[1]], collapse = "\n"), "Sauvegarde en échec", fixed = TRUE)
+
+  # Collecte sans rapport après une sauvegarde en échec : le problème n'est
+  # pas repris.
+  run_report(write_report(root), backed_up = FALSE, n = 2)
+  run_report(file.path(root, "absent.json"), published = FALSE, n = 3)
+  expect_no_match(the_issue(gh)$body, "Sauvegarde en échec", fixed = TRUE)
+})
+
+test_that("base non publiée : le texte « Pour corriger » renvoie à la dernière sauvegarde", {
+  gh <- local_github()
+  local_report_env()
+  root <- journal_two()
+  run_report(write_report(root), published = FALSE, n = 1)
+  expect_match(the_issue(gh)$body, "remettez la dernière sauvegarde", fixed = TRUE)
 })
 
 test_that("CA4 : collect_contents_ci() écrit le rapport même quand la base n'est pas publiée", {

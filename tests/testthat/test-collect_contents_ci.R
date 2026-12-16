@@ -10,7 +10,7 @@ online_url <- "https://www.ofce.fr/data/contents.json"
 local_ci <- function(online = "404", env = parent.frame()) {
   exit <- new.env()
   local_mocked_bindings(
-    collect_fetch_previous = function(url, dest) {
+    hosting_fetch = function(url, dest) {
       if (identical(online, "404")) return(list(absent = TRUE))
       if (inherits(online, "condition")) return(list(error = conditionMessage(online)))
       writeLines(if (is.character(online)) online else as_json(online), dest, useBytes = TRUE)
@@ -138,23 +138,4 @@ test_that("cas limite : un dossier sans registry/ arrête par une erreur, sans �
   expect_error(suppressMessages(collect_contents_ci(root, online_url, out)), class = "ofceweb_registry_not_found")
   expect_null(exit$status)
   expect_false(file.exists(out))
-})
-
-# --- collect_fetch_previous() ------------------------------------------------
-
-test_that("collect_fetch_previous : 200 écrit le fichier, 404 vaut absente, 500 et délai sont des erreurs", {
-  dest <- withr::local_tempfile(fileext = ".json")
-
-  httr2::local_mocked_responses(function(req) httr2::response(200, body = charToRaw("[]")))
-  expect_equal(collect_fetch_previous(online_url, dest), list(path = dest))
-  expect_equal(readLines(dest, warn = FALSE), "[]")
-
-  httr2::local_mocked_responses(function(req) httr2::response(404))
-  expect_equal(collect_fetch_previous(online_url, dest), list(absent = TRUE))
-
-  httr2::local_mocked_responses(function(req) httr2::response(500))
-  expect_match(collect_fetch_previous(online_url, dest)$error, "500")
-
-  httr2::local_mocked_responses(function(req) stop("Timeout was reached"))
-  expect_match(collect_fetch_previous(online_url, dest)$error, "Timeout")
 })

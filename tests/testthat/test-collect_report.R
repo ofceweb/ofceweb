@@ -614,7 +614,7 @@ test_that("CA4 : collect_contents_ci() écrit le rapport même quand la base n'e
   root <- local_journal(list(declaration("ofce-wp-2026-6-fr")))
   local_site(list())
   exit <- local_report_env()
-  local_mocked_bindings(collect_fetch_previous = function(url, dest) {
+  local_mocked_bindings(hosting_fetch = function(url, dest) {
     writeLines("pas du JSON", dest)
     list(path = dest)
   })
@@ -855,7 +855,7 @@ test_that("CA4, D11 : après le secours, les mêmes problèmes réécrivent la d
 test_that("CA7 : le rapport ne change pas la base écrite", {
   root <- journal_two()
   local_report_env()
-  local_mocked_bindings(collect_fetch_previous = function(url, dest) list(absent = TRUE))
+  local_mocked_bindings(hosting_fetch = function(url, dest) list(absent = TRUE))
   a <- file.path(root, "a.json")
   b <- file.path(root, "b.json")
   suppressMessages(collect_contents_ci(root, "https://exemple.fr/contents.json", a))

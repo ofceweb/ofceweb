@@ -19,7 +19,7 @@ local_backup <- function(files = character(), fail = NULL, served = NULL, env = 
       exit$status <- status
       rlang::abort("sortie de la CI", class = "test_ci_exit")
     },
-    backup_ssh = function(ssh, command, input = NULL) {
+    hosting_ssh = function(ssh, command, input = NULL) {
       srv$commands <- c(srv$commands, command)
       kind <- if (startsWith(command, "mkdir")) "envoi" else if (startsWith(command, "ls")) "liste" else "suppression"
       if (identical(fail, kind)) return(list(status = 1L, output = "Permission denied"))
@@ -35,12 +35,12 @@ local_backup <- function(files = character(), fail = NULL, served = NULL, env = 
       srv$files <- setdiff(srv$files, gone)
       list(status = 0L, output = character())
     },
-    backup_fetch = function(url, dest) {
+    hosting_fetch = function(url, dest) {
       srv$fetched <- c(srv$fetched, url)
       if (inherits(served, "condition")) return(list(error = conditionMessage(served)))
       name <- sub("\\?.*$", "", sub("^.*/", "", url))
       bytes <- if (is.null(served)) srv$content[[name]] else charToRaw(served)
-      if (is.null(bytes)) return(list(error = "HTTP 404 Not Found"))
+      if (is.null(bytes)) return(list(absent = TRUE))
       writeBin(bytes, dest)
       list(path = dest)
     },

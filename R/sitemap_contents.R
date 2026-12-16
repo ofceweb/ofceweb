@@ -81,9 +81,8 @@ sitemap_contents_ci <- function(path = "publish/contents.json",
     try(write_report(paste0(step, " : ", cause)), silent = TRUE)
     collect_ci_exit(1L)
   }
-  for (setting in c("contents_url", "user", "key")) {
-    if (!nzchar(get(setting) %||% "")) return(fail("réglages", paste(setting, "est vide")))
-  }
+  empty <- hosting_missing_setting(contents_url = contents_url, user = user, key = key)
+  if (!is.null(empty)) return(fail("réglages", paste(empty, "est vide")))
   records <- tryCatch(jsonlite::read_json(path, simplifyVector = FALSE), error = function(e) e)
   if (inherits(records, "error")) return(fail("base du passage", conditionMessage(records)))
   site_list <- tryCatch(sitemap_sites_read(sites), error = function(e) e)
@@ -91,16 +90,13 @@ sitemap_contents_ci <- function(path = "publish/contents.json",
 
   data_url <- sub("[^/]*$", "", contents_url)
   run_id <- Sys.getenv("GITHUB_RUN_ID")
-  ssh <- list(user = user, key = key, host = backup_ssh_host, known_hosts = backup_known_hosts)
-  run <- function(step, command, input = NULL) {
-    out <- backup_ssh(ssh, command, input)
-    if (!identical(out$status, 0L)) fail(step, paste(c(out$output, paste("code", out$status)), collapse = " "))
-    out$output
-  }
+  run <- hosting_runner(user, key, fail)
+  # Adresses du sitemap à `url` ; NULL si l'adresse répond 404.
   read_url <- function(url) {
     dest <- tempfile(fileext = ".xml")
     on.exit(unlink(dest), add = TRUE)
-    got <- backup_fetch(url, dest)
+    got <- hosting_fetch(url, dest)
+    if (isTRUE(got$absent)) return(NULL)
     if (!is.null(got$error)) stop(got$error, call. = FALSE)
     sitemap_parse(dest)
   }
@@ -117,7 +113,7 @@ sitemap_contents_ci <- function(path = "publish/contents.json",
   for (i in seq_len(nrow(site_list))) {
     name <- site_list$name[i]
     url <- site_list$url[i]
-    entries <- tryCatch(read_url(url), error = function(e) e)
+    entries <- tryCatch(read_url(url) %||% stop("HTTP 404 Not Found", call. = FALSE), error = function(e) e)
     if (inherits(entries, "error")) {
       cause <- conditionMessage(entries)
       failed[[length(failed) + 1L]] <- list(name = name, url = url, cause = cause)
@@ -128,12 +124,12 @@ sitemap_contents_ci <- function(path = "publish/contents.json",
         error = function(e) e
       )
       if (inherits(entries, "error")) {
-        if (!startsWith(conditionMessage(entries), "HTTP 404")) {
-          return(fail(
-            paste("copie précédente de", name),
-            paste0(conditionMessage(entries), " (sitemap du site en échec : ", cause, ")")
-          ))
-        }
+        return(fail(
+          paste("copie précédente de", name),
+          paste0(conditionMessage(entries), " (sitemap du site en échec : ", cause, ")")
+        ))
+      }
+      if (is.null(entries)) {
         entries <- sitemap_entries(character(), character())
         cli::cli_alert_warning("Sitemap de {name} ({url}) en échec : {cause}. Pas de copie précédente : aucune adresse gardée.")
       } else {
@@ -162,30 +158,23 @@ sitemap_contents_ci <- function(path = "publish/contents.json",
 
   # 3. Envoi : les parties, puis l'index.
   for (name in names(files)) {
-    run(paste("envoi de", name), sprintf(
-      "mkdir -p '%1$s' && cat > '%1$s/.%2$s.xml.tmp' && mv '%1$s/.%2$s.xml.tmp' '%1$s/%2$s.xml'",
-      sitemap_dir, name
-    ), input = files[[name]])
+    hosting_put(run, paste("envoi de", name), sitemap_dir, paste0(name, ".xml"), files[[name]])
   }
-  run("envoi de l'index", "cat > '.sitemap.xml.tmp' && mv '.sitemap.xml.tmp' 'sitemap.xml'", input = index)
+  hosting_put(run, "envoi de l'index", "", "sitemap.xml", index)
 
   # 4. Relecture de l'index à son adresse publique, sans cache.
-  dest <- tempfile(fileext = ".xml")
-  on.exit(unlink(dest), add = TRUE)
-  got <- backup_fetch(paste0(data_url, "sitemap.xml?run=", run_id), dest)
-  if (!is.null(got$error)) return(fail("relecture de l'index", got$error))
-  if (!identical(readBin(dest, "raw", file.size(dest)), readBin(index, "raw", file.size(index)))) {
-    return(fail("relecture de l'index", paste0(data_url, "sitemap.xml ne sert pas l'index envoyé")))
-  }
+  cause <- hosting_verify(
+    paste0(data_url, "sitemap.xml?run=", run_id), index,
+    paste0(data_url, "sitemap.xml ne sert pas l'index envoyé")
+  )
+  if (!is.null(cause)) return(fail("relecture de l'index", cause))
 
   # 5. Suppression des parties d'un site retiré de la liste, ou vides.
-  online <- run("liste des parties", paste0("ls -1 '", sitemap_dir, "'"))
-  gone <- setdiff(online[grepl("^[a-z0-9-]+\\.xml$", online)], paste0(published, ".xml"))
-  if (length(gone)) {
-    run("suppression des anciennes parties", paste0(
-      "cd '", sitemap_dir, "' && rm -f -- ", paste0("'", gone, "'", collapse = " ")
-    ))
-  }
+  hosting_prune(
+    run, sitemap_dir,
+    function(online) setdiff(online[grepl("^[a-z0-9-]+\\.xml$", online)], paste0(published, ".xml")),
+    c("liste des parties", "suppression des anciennes parties")
+  )
 
   write_report()
   counts <- vapply(parts, nrow, 1L)

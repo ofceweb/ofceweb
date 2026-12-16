@@ -401,7 +401,7 @@ collect_contents_ci <- function(root = ".", previous_url = NULL, path = "content
   if (!is.null(previous_url) && nzchar(previous_url)) {
     dest <- tempfile(fileext = ".json")
     on.exit(unlink(dest), add = TRUE)
-    got <- collect_fetch_previous(previous_url, dest)
+    got <- hosting_fetch(previous_url, dest)
     if (!is.null(got$error)) {
       cause <- got$error
       cli::cli_alert_danger(
@@ -427,26 +427,6 @@ collect_contents_ci <- function(root = ".", previous_url = NULL, path = "content
 
   write_contents(res, path)
   invisible(res)
-}
-
-# Télécharge la base en ligne dans `dest`. Rend list(path = dest), ou
-# list(absent = TRUE) sur une réponse 404, ou list(error = <message>).
-collect_fetch_previous <- function(url, dest) {
-  resp <- tryCatch(
-    httr2::request(url) |>
-      httr2::req_timeout(60) |>
-      httr2::req_error(is_error = function(resp) FALSE) |>
-      httr2::req_perform(),
-    error = function(e) e
-  )
-  if (inherits(resp, "error")) {
-    return(list(error = trimws(gsub("\\s+", " ", conditionMessage(resp)))))
-  }
-  status <- httr2::resp_status(resp)
-  if (status == 404L) return(list(absent = TRUE))
-  if (status != 200L) return(list(error = paste("HTTP", status, httr2::resp_status_desc(resp))))
-  writeBin(httr2::resp_body_raw(resp), dest)
-  list(path = dest)
 }
 
 # Fin de session de la CI, remplacée dans les tests.

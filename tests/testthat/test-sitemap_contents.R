@@ -188,7 +188,7 @@ local_sitemap <- function(remote = list(), files = list(), fail = NULL, served_i
       exit$status <- status
       rlang::abort("sortie de la CI", class = "test_ci_exit")
     },
-    backup_ssh = function(ssh, command, input = NULL) {
+    hosting_ssh = function(ssh, command, input = NULL) {
       srv$commands <- c(srv$commands, command)
       kind <- if (startsWith(command, "mkdir")) {
         "envoi"
@@ -212,7 +212,7 @@ local_sitemap <- function(remote = list(), files = list(), fail = NULL, served_i
       srv$files[gone] <- NULL
       list(status = 0L, output = character())
     },
-    backup_fetch = function(url, dest) {
+    hosting_fetch = function(url, dest) {
       srv$fetched <- c(srv$fetched, url)
       url <- sub("\\?.*$", "", url)
       text <- if (startsWith(url, data_url)) {
@@ -222,7 +222,7 @@ local_sitemap <- function(remote = list(), files = list(), fail = NULL, served_i
         remote[[url]]
       }
       if (inherits(text, "condition")) return(list(error = conditionMessage(text)))
-      if (is.null(text)) return(list(error = "HTTP 404 Not Found"))
+      if (is.null(text)) return(list(absent = TRUE))
       writeBin(charToRaw(enc2utf8(text)), dest)
       list(path = dest)
     },
@@ -349,6 +349,21 @@ test_that("un site illisible sans copie précédente n'a pas de partie", {
   expect_false(any(grepl("blog.xml", locs_of(srv$files[["sitemap.xml"]]), fixed = TRUE)))
   rep <- jsonlite::read_json(file.path(dir, "sitemap-report.json"))
   expect_equal(rep$failed[[1]]$name, "blog")
+})
+
+test_that("un site qui répond 404 est en échec, avec la réponse pour cause", {
+  previous <- list("sitemaps/blog.xml" = sitemap_text("https://ife.eco/ofce/blog2024/about.html"))
+  rem <- remote
+  rem[["https://ife.eco/ofce/blog2024/sitemap.xml"]] <- NULL
+  srv <- local_sitemap(rem, files = previous)
+  dir <- local_inputs(base_records, sites)
+  run_sitemap(dir)
+
+  expect_null(srv$exit$status)
+  expect_equal(locs_of(srv$files[["sitemaps/blog.xml"]]), "https://ife.eco/ofce/blog2024/about.html")
+  rep <- jsonlite::read_json(file.path(dir, "sitemap-report.json"))
+  expect_equal(rep$failed[[1]]$name, "blog")
+  expect_equal(rep$failed[[1]]$cause, "HTTP 404 Not Found")
 })
 
 test_that("une copie précédente illisible pour une autre raison qu'un 404 sort en 1 sans rien envoyer ni supprimer", {

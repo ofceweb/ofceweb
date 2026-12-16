@@ -351,6 +351,26 @@ test_that("un site illisible sans copie précédente n'a pas de partie", {
   expect_equal(rep$failed[[1]]$name, "blog")
 })
 
+test_that("une copie précédente illisible pour une autre raison qu'un 404 sort en 1 sans rien envoyer ni supprimer", {
+  previous <- list(
+    "sitemap.xml" = "ancien index",
+    "sitemaps/blog.xml" = simpleCondition("HTTP 500 Internal Server Error")
+  )
+  rem <- remote
+  rem[["https://ife.eco/ofce/blog2024/sitemap.xml"]] <- simpleCondition("Timeout was reached")
+  srv <- local_sitemap(rem, files = previous)
+  dir <- local_inputs(base_records, sites)
+  run_sitemap(dir)
+
+  expect_equal(srv$exit$status, 1L)
+  expect_length(srv$commands, 0L)
+  expect_equal(srv$files[["sitemap.xml"]], "ancien index")
+  expect_false(is.null(srv$files[["sitemaps/blog.xml"]]))
+  rep <- jsonlite::read_json(file.path(dir, "sitemap-report.json"))
+  expect_match(rep$error, "copie précédente de blog", fixed = TRUE)
+  expect_match(rep$error, "HTTP 500", fixed = TRUE)
+})
+
 test_that("une partie devenue vide est supprimée, et chaque fichier publié est valide selon sitemaps.org", {
   previous <- list("sitemaps/nowcast.xml" = sitemap_text("https://ife.eco/ofce/nowcast/"))
   srv <- local_sitemap(remote, files = previous)

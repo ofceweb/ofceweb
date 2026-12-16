@@ -61,16 +61,18 @@ publiée : le protocole n'admet pas un sitemap vide.
 Un site dont le sitemap ne répond pas, ou est illisible, garde sa partie du
 passage précédent, relue à son adresse publique et filtrée de nouveau ; il
 est signalé dans le fichier `report`, que lit [collect_report_ci()], mais
-ne fait pas échouer l'étape.
+ne fait pas échouer l'étape. Sans partie précédente (404), le site n'a pas
+de partie ; si la partie précédente ne peut pas être relue pour une autre
+raison, l'étape échoue avant tout envoi, comme pour toute autre erreur.
 
 Chaque fichier est envoyé par SSH sous un nom temporaire puis renommé, les
 parties d'abord et l'index en dernier. L'index est relu à son adresse
 publique et comparé octet par octet, puis les parties d'un site retiré de
 la liste, ou devenues vides, sont supprimées. Toute autre erreur arrête
 l'étape là où elle en est (rien n'est supprimé), l'écrit dans `report` et
-termine la session R avec le code de sortie 1. La base en ligne n'est pas en cause : le
-workflow laisse le passage réussir, et le sitemap en ligne reste celui du
-passage précédent.
+termine la session R avec le code de sortie 1. La base en ligne n'est pas
+en cause : le workflow laisse le passage réussir, et le sitemap en ligne
+reste celui du passage précédent.
 }
 \examples{
 \dontrun{

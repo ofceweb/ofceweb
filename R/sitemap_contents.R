@@ -26,7 +26,9 @@
 #' Un site dont le sitemap ne répond pas, ou est illisible, garde sa partie du
 #' passage précédent, relue à son adresse publique et filtrée de nouveau ; il
 #' est signalé dans le fichier `report`, que lit [collect_report_ci()], mais
-#' ne fait pas échouer l'étape.
+#' ne fait pas échouer l'étape. Sans partie précédente (404), le site n'a pas
+#' de partie ; si la partie précédente ne peut pas être relue pour une autre
+#' raison, l'étape échoue avant tout envoi, comme pour toute autre erreur.
 #'
 #' Chaque fichier est envoyé par SSH sous un nom temporaire puis renommé, les
 #' parties d'abord et l'index en dernier. L'index est relu à son adresse
@@ -118,12 +120,25 @@ sitemap_contents_ci <- function(path = "publish/contents.json",
     entries <- tryCatch(read_url(url), error = function(e) e)
     if (inherits(entries, "error")) {
       cause <- conditionMessage(entries)
-      cli::cli_alert_warning("Sitemap de {name} ({url}) en échec : {cause}. Ses adresses du passage précédent sont gardées.")
       failed[[length(failed) + 1L]] <- list(name = name, url = url, cause = cause)
+      # Seul un 404 veut dire « pas de copie précédente » : une autre erreur
+      # arrête l'étape avant tout envoi, pour ne pas supprimer cette copie.
       entries <- tryCatch(
-        read_url(paste0(data_url, "sitemaps/", name, ".xml?run=", run_id)),
-        error = function(e) sitemap_entries(character(), character())
+        read_url(paste0(data_url, sitemap_dir, "/", name, ".xml?run=", run_id)),
+        error = function(e) e
       )
+      if (inherits(entries, "error")) {
+        if (!startsWith(conditionMessage(entries), "HTTP 404")) {
+          return(fail(
+            paste("copie précédente de", name),
+            paste0(conditionMessage(entries), " (sitemap du site en échec : ", cause, ")")
+          ))
+        }
+        entries <- sitemap_entries(character(), character())
+        cli::cli_alert_warning("Sitemap de {name} ({url}) en échec : {cause}. Pas de copie précédente : aucune adresse gardée.")
+      } else {
+        cli::cli_alert_warning("Sitemap de {name} ({url}) en échec : {cause}. Ses adresses du passage précédent sont gardées.")
+      }
     }
     parts[[name]] <- clean(name, entries, url)
   }

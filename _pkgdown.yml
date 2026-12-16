@@ -144,6 +144,7 @@ reference:
   - collect_contents_ci
   - collect_report_ci
   - backup_contents_ci
+  - sitemap_contents_ci
   - write_contents
 
 - title: Déploiement & utilitaires

@@ -88,11 +88,12 @@ write_report <- function(root, today = "2026-12-01") {
 }
 
 run_report <- function(report, published = TRUE, n = 1, mentions = "xtimbeau anissa", summary = tempfile(),
-                       backed_up = TRUE) {
+                       backed_up = TRUE, sitemap_ok = TRUE, sitemap_report = NULL) {
   tryCatch(
     suppressMessages(collect_report_ci(
       report, published = published, run_url = run_url(n), repo = repo,
-      mentions = mentions, token = "jeton", summary = summary, backed_up = backed_up
+      mentions = mentions, token = "jeton", summary = summary, backed_up = backed_up,
+      sitemap_ok = sitemap_ok, sitemap_report = sitemap_report
     )),
     test_ci_exit = function(e) NULL
   )
@@ -518,6 +519,87 @@ test_that("base non publiée : la sauvegarde n'est pas signalée", {
   run_report(write_report(root), backed_up = FALSE, n = 2)
   run_report(file.path(root, "absent.json"), published = FALSE, n = 3)
   expect_no_match(the_issue(gh)$body, "Sauvegarde en échec", fixed = TRUE)
+})
+
+# Rapport de l'étape du sitemap, comme l'écrit sitemap_contents_ci().
+sitemap_report_file <- function(root, failed = list(), error = NULL) {
+  path <- file.path(root, "sitemap-report.json")
+  collect_report_write(list(error = error, failed = failed, excluded = list()), path)
+  path
+}
+
+test_that("sitemap non mis à jour : signalé une fois avec sa cause, puis retiré", {
+  gh <- local_github()
+  local_report_env()
+  root <- local_journal(list(declaration("ofce-wp-2026-6-fr")))
+  local_site(list(
+    "https://www.ofce.fr/test/ofce-wp-2026-6-fr/v0/manifest.json" = manifest(categories = list("Emploi"))
+  ))
+  sm <- sitemap_report_file(root, error = "envoi de base : Permission denied code 1")
+
+  summary <- run_report(write_report(root), sitemap_ok = FALSE, sitemap_report = sm, n = 1)
+  issue <- the_issue(gh)
+  expect_equal(issue$state, "open")
+  expect_match(issue$body, "Sitemap non mis à jour", fixed = TRUE)
+  expect_match(issue$body, "Permission denied", fixed = TRUE)
+  expect_match(issue$body, "Publier le sitemap", fixed = TRUE)
+  expect_length(gh$comments[[1]], 1L)
+  expect_match(gh$comments[[1]][1], "Sitemap non mis à jour", fixed = TRUE)
+  expect_match(paste(readLines(summary, encoding = "UTF-8"), collapse = "\n"), "Sitemap non mis à jour", fixed = TRUE)
+
+  # Toujours en échec, sans rapport de l'étape : pas de nouveau commentaire.
+  run_report(write_report(root), sitemap_ok = FALSE, n = 2)
+  expect_length(gh$comments[[1]], 1L)
+
+  run_report(write_report(root), n = 3)
+  issue <- the_issue(gh)
+  expect_no_match(issue$body, "Sitemap non mis à jour", fixed = TRUE)
+  expect_equal(issue$state, "closed")
+  expect_length(gh$comments[[1]], 2L)
+})
+
+test_that("sitemap d'un site en erreur : chaque site signalé une fois, retiré quand il répond", {
+  gh <- local_github()
+  local_report_env()
+  root <- local_journal(list(declaration("ofce-wp-2026-6-fr")))
+  local_site(list(
+    "https://www.ofce.fr/test/ofce-wp-2026-6-fr/v0/manifest.json" = manifest(categories = list("Emploi"))
+  ))
+  blog <- list(name = "blog", url = "https://ife.eco/ofce/blog2024/sitemap.xml", cause = "HTTP 404 Not Found")
+  prev <- list(name = "prev", url = "https://ife.eco/ofce/prev/prev2609/sitemap.xml", cause = "Timeout was reached")
+
+  run_report(write_report(root), sitemap_report = sitemap_report_file(root, list(blog)), n = 1)
+  issue <- the_issue(gh)
+  expect_match(issue$body, "Sitemap d'un site en erreur", fixed = TRUE)
+  expect_match(issue$body, "`blog` (https://ife.eco/ofce/blog2024/sitemap.xml) : HTTP 404 Not Found", fixed = TRUE)
+  expect_match(issue$body, "sitemaps.yml", fixed = TRUE)
+  expect_match(gh$comments[[1]][1], "blog", fixed = TRUE)
+
+  # Un second site en erreur : seul lui est commenté.
+  run_report(write_report(root), sitemap_report = sitemap_report_file(root, list(blog, prev)), n = 2)
+  expect_length(gh$comments[[1]], 2L)
+  expect_match(gh$comments[[1]][2], "prev", fixed = TRUE)
+  expect_no_match(gh$comments[[1]][2], "blog2024", fixed = TRUE)
+
+  # Les deux répondent : l'issue se ferme.
+  run_report(write_report(root), sitemap_report = sitemap_report_file(root), n = 3)
+  issue <- the_issue(gh)
+  expect_no_match(issue$body, "Sitemap d'un site en erreur", fixed = TRUE)
+  expect_equal(issue$state, "closed")
+})
+
+test_that("base non publiée : le sitemap n'est pas signalé, ni repris sans rapport de collecte", {
+  gh <- local_github()
+  local_report_env()
+  root <- journal_two()
+  sm <- sitemap_report_file(root, list(list(name = "blog", url = "https://ife.eco/x.xml", cause = "x")), "x")
+  run_report(write_report(root), published = FALSE, sitemap_ok = FALSE, sitemap_report = sm, n = 1)
+  expect_no_match(the_issue(gh)$body, "Sitemap", fixed = TRUE)
+
+  run_report(write_report(root), sitemap_ok = FALSE, sitemap_report = sm, n = 2)
+  expect_match(the_issue(gh)$body, "Sitemap non mis à jour", fixed = TRUE)
+  run_report(file.path(root, "absent.json"), published = FALSE, n = 3)
+  expect_no_match(the_issue(gh)$body, "Sitemap", fixed = TRUE)
 })
 
 test_that("base non publiée : le texte « Pour corriger » renvoie à la dernière sauvegarde", {

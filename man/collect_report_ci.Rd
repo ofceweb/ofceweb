@@ -13,7 +13,9 @@ collect_report_ci(
   mentions = Sys.getenv("REPORT_MENTIONS"),
   token = Sys.getenv("GITHUB_TOKEN"),
   summary = Sys.getenv("GITHUB_STEP_SUMMARY"),
-  backed_up = TRUE
+  backed_up = TRUE,
+  sitemap_ok = TRUE,
+  sitemap_report = NULL
 )
 }
 \arguments{
@@ -35,6 +37,11 @@ espaces ou des virgules (variable `REPORT_MENTIONS` du dépôt).}
 (`GITHUB_STEP_SUMMARY`) ; `""` : pas de résumé.}
 
 \item{backed_up}{`TRUE` si la sauvegarde de la base publiée a réussi.}
+
+\item{sitemap_ok}{`TRUE` si l'étape du sitemap a réussi.}
+
+\item{sitemap_report}{Fichier écrit par [sitemap_contents_ci()] (sites en
+erreur, cause d'un échec), ou `NULL`.}
 }
 \value{
 `NULL`, invisible.
@@ -84,6 +91,12 @@ liste), pas à son message.
   [backup_contents_ci()]) : signalée comme un problème, une seule fois tant
   que l'échec dure, puis retirée au premier passage dont la sauvegarde
   réussit. Ignorée quand la base n'est pas publiée : rien n'a été sauvegardé.
+* Base publiée mais sitemap non mis à jour (`sitemap_ok = FALSE`, étape de
+  [sitemap_contents_ci()]), ou sitemap d'un site de la liste en erreur
+  (`sitemap_report`) : signalés de la même façon, une seule fois tant que
+  l'échec dure, chaque site à part, puis retirés au premier passage où
+  l'étape réussit ou le site répond. Ignorés quand la base n'est pas
+  publiée.
 * Description marquée par l'étape de secours du workflow
   (`<!-- ofceweb-collect-fallback -->`, passage échoué avant R) : traitée
   comme un rapport changé. La description est réécrite sans le marqueur,

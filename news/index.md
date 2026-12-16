@@ -45,6 +45,24 @@
   et du rapport disent maintenant de remettre la dernière sauvegarde, au
   lieu de supprimer la base.
 
+- [`sitemap_contents_ci()`](https://ofceweb.github.io/ofceweb/reference/sitemap_contents_ci.md)
+  publie le sitemap unique du site de l’IFE à chaque publication de la
+  base par le workflow de collecte de `contentdb` : un index,
+  `https://ife.eco/data/sitemap.xml`, qui renvoie vers une partie tirée
+  de la base (une adresse par contenu publié) et une copie du sitemap de
+  chaque site hors base listé dans `sitemaps.yml` de `contentdb`,
+  limitée aux adresses de sa liste `pages` quand il en a une. Les
+  adresses de `ofce.fr` et de `ofce.sciences-po.fr` sont réécrites sous
+  `https://ife.eco/ofce/`, une page en `…/index.html` devient `…/`, une
+  adresse hors d’`ife.eco` ou hors du dossier de son sitemap est
+  écartée, et chaque adresse n’apparaît qu’une fois. Un site qui ne
+  répond pas garde ses adresses du passage précédent.
+  [`collect_report_ci()`](https://ofceweb.github.io/ofceweb/reference/collect_report_ci.md)
+  prend `sitemap_ok` et `sitemap_report` : un sitemap non mis à jour et
+  chaque site en erreur sont signalés une fois dans l’issue « Rapport de
+  collecte », sans faire échouer le passage. Le package dépend
+  maintenant de `xml2`.
+
 - L’`institution` d’un PB est maintenant celle de sa série (`pb_series`)
   : l’`id` du manifeste (`{institution}-pb-{pb}-{lang}`) ne porte pas la
   série et la numérotation repart de 1 dans chaque série, si bien qu’un

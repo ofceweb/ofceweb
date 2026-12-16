@@ -635,7 +635,7 @@ calls them by name, in repos already deployed. Variables keep their
   SSH): a 404 on the online base means no previous base; any other
   download error, or a `previous_invalid` anomaly, exits 1 without
   writing `path`, so the online base is never replaced by a base
-  stripped of its reused records. `collect_fetch_previous()` and
+  stripped of its reused records. `hosting_fetch()` and
   `collect_ci_exit()` are mocked in tests. Changing its signature breaks
   that workflow. With `report`, it writes the collection report
   (`collect_report()`: anomalies plus published records dated within 30
@@ -645,6 +645,19 @@ calls them by name, in repos already deployed. Variables keep their
   ones counted by type in `stock` and `stock_unlisted`) before the
   `previous_invalid` exit. A record whose themes are all unlisted is not
   `categories_missing`.
+- `R/hosting.R` holds what the collection steps share to write next to
+  the base: `hosting_runner()` (runs commands on the base’s SSH account
+  through `hosting_ssh()`, `system2("ssh")` with key and `known_hosts`
+  written LF-only to temp files, and calls the step’s `fail()` on
+  error), `hosting_put()` (upload as a hidden `.tmp` then `mv`),
+  `hosting_verify()` (download at the public URL and compare bytes),
+  `hosting_prune()` (`ls -1` then `rm -f` of the names a selector
+  returns), `hosting_missing_setting()` and `hosting_fetch()` (60 s
+  timeout; `list(path)`, `list(absent = TRUE)` on a 404, or
+  `list(error)`). Host and host keys are copied from
+  `ofceweb/ssh-deploy`’s `action.yml` (`hosting_ssh_host`,
+  `hosting_known_hosts`): change both together. A new step writing next
+  to the base reuses these helpers.
 - [`backup_contents_ci()`](https://ofceweb.github.io/ofceweb/reference/backup_contents_ci.md)
   (`R/backup_contents.R`) is the step “Sauvegarder la base” of
   `collect.yml`, run only once the online base has been published and
@@ -657,14 +670,47 @@ calls them by name, in repos already deployed. Variables keep their
   time = the copy’s own minute) and the first copy of each calendar
   month are kept; a file not matching the name pattern is never deleted.
   Any error stops there (a failed upload deletes nothing) and exits 1.
-  SSH goes through `backup_ssh()` (`system2("ssh")`, key and
-  `known_hosts` written LF-only to temp files); host and host keys are
-  copied from `ofceweb/ssh-deploy`’s `action.yml` (`backup_ssh_host`,
-  `backup_known_hosts`): change both together. `backups/` is not in the
-  deploy step’s `.ssh-deploy-files.txt`, so that step never touches it.
-  Tests mock `backup_ssh()`, `backup_fetch()`, `collect_now()` and
-  `collect_ci_exit()` with an in-memory hosting
-  (`tests/testthat/test-backup_contents.R`). Changing its signature
+  It goes through the hosting helpers of `R/hosting.R` (see below).
+  `backups/` is not in the deploy step’s `.ssh-deploy-files.txt`, so
+  that step never touches it. Tests mock `hosting_ssh()`,
+  `hosting_fetch()`, `collect_now()` and `collect_ci_exit()` with an
+  in-memory hosting (`tests/testthat/test-backup_contents.R`). Changing
+  its signature breaks that workflow.
+- [`sitemap_contents_ci()`](https://ofceweb.github.io/ofceweb/reference/sitemap_contents_ci.md)
+  (`R/sitemap_contents.R`) is the step “Publier le sitemap” of
+  `collect.yml`, after the backup, run only once the online base has
+  been published and checked, with `continue-on-error`. It builds one
+  part per source: `base` (published records, `url` = page, or PDF for a
+  PDF-only publication, `lastmod` = `date_modified` else
+  `date_published`), then one per site of `contentdb`’s `sitemaps.yml`
+  (`sitemap_sites_read()`: `name` `[a-z0-9-]+`, not `base`, unique;
+  `url` a `.xml` under `https://ife.eco/`; optional `pages`, a list
+  column, the only addresses kept from that site after rewrite,
+  normalization and scope, never counted as dropped), read with `xml2`
+  (`sitemap_parse()`, root `urlset` required). Every address goes
+  through `sitemap_rewrite()` (rule of the switch to `ife.eco/ofce`:
+  `(www.)ofce.fr` and `(www.)ofce.sciences-po.fr` →
+  `https://ife.eco/ofce/`), `sitemap_normalize()` (`/index.html` → `/`,
+  the base’s form) and `sitemap_in_scope()` (under `https://ife.eco/`
+  and under the folder of its sitemap; dropped addresses counted per
+  part in the report, never flagged in the issue); `sitemap_merge()`
+  keeps an address only in the first part giving it (base first, then
+  list order). An empty part is neither uploaded nor listed in the index
+  (the sitemaps.org schema requires at least one `<url>`), and its
+  previous file is deleted; no part at all exits 1. A site whose sitemap
+  fails keeps its previous part, downloaded from
+  `data/sitemaps/<name>.xml` and filtered again (empty only on a 404;
+  any other download error of that copy exits 1 before any upload, so
+  the copy is never deleted), and is listed in `failed` of the `report`
+  file (`sitemap-report.json`); this does not fail the step. Parts are
+  uploaded over SSH (hidden `.tmp` then `mv`) to `sitemaps/`, then the
+  index `sitemap.xml` (last, so it never points to a missing part), the
+  index is downloaded again and compared bytes, then parts no longer
+  published (`^[a-z0-9-]+\.xml$` only) are deleted. Any other error
+  writes `error` to the report and exits 1 (nothing deleted). Goes
+  through the hosting helpers of `R/hosting.R`. Tests mock
+  `hosting_ssh()` and `hosting_fetch()` with an in-memory hosting
+  (`tests/testthat/test-sitemap_contents.R`). Changing its signature
   breaks that workflow.
 - [`collect_report_ci()`](https://ofceweb.github.io/ofceweb/reference/collect_report_ci.md)
   (`R/collect_report.R`) is the last step of `collect.yml`: it writes
@@ -693,13 +739,24 @@ calls them by name, in repos already deployed. Variables keep their
   (outcome of the backup step) adds the key `backup_failed` and a
   “Sauvegarde en échec” block outside the sections (so outside the md5:
   the key alone makes it commented once and removed by the next
-  successful backup); a run without report drops both carried keys. A
-  body carrying the marker `<!-- ofceweb-collect-fallback -->` (appended
-  by the shell fallback step of `collect.yml` when R could not be
-  installed) counts as a changed report: the body is rewritten without
-  it, which re-arms the fallback step, and an issue left with no problem
-  is closed with a comment. Any GitHub API error exits 1. Categories and
-  unlisted values are computed from records, not as anomalies of
+  successful backup); likewise, with `published = TRUE`,
+  `sitemap_ok = FALSE` (outcome of the sitemap step) adds the key
+  `sitemap_failed` and each site of `failed` in `sitemap_report` the key
+  `sitemap_site:<name>`, kept in clear, with blocks “Sitemap non mis à
+  jour” and “Sitemap d’un site en erreur” outside the sections. These
+  step problems (keys `unpublished`, `backup_failed`, `sitemap_failed`,
+  `sitemap_site:<name>`, kept in clear in the issue state: never rename
+  them) are built in one place, `collect_report_steps()`, which returns
+  their comment lines by key and their blocks, passed as `steps` to
+  `collect_report_markdown()` and `collect_report_new_text()`; a new
+  step problem is added there. A run without report drops all these
+  carried keys (`collect_report_step_key_pattern`). A body carrying the
+  marker `<!-- ofceweb-collect-fallback -->` (appended by the shell
+  fallback step of `collect.yml` when R could not be installed) counts
+  as a changed report: the body is rewritten without it, which re-arms
+  the fallback step, and an issue left with no problem is closed with a
+  comment. Any GitHub API error exits 1. Categories and unlisted values
+  are computed from records, not as anomalies of
   [`collect_contents()`](https://ofceweb.github.io/ofceweb/reference/collect_contents.md);
   `collect_report_read()` reads an older report without `stock_unlisted`
   as an empty one. Tests mock `contentdb_api()` with an in-memory

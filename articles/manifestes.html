@@ -566,6 +566,13 @@ lance et comment la débloquer.</p>
 copies sont gardées 30 jours, puis une par mois. Remettre une copie en
 ligne ramène les contenus dont le manifeste ne répond pas ; le README de
 <code>contentdb</code> décrit la procédure.</p>
+<p>Il appelle ensuite <code><a href="../reference/sitemap_contents_ci.html">sitemap_contents_ci()</a></code>, qui publie le
+sitemap unique du site, <code>https://ife.eco/data/sitemap.xml</code> :
+une adresse par contenu publié de la base, plus les pages des sites qui
+ne sont pas encore dans la base, listés dans <code>sitemaps.yml</code>
+de <code>contentdb</code>. Une publication y entre donc le jour de sa
+déclaration. Le README de <code>contentdb</code> décrit le sitemap et sa
+liste de sites.</p>
 <p>Les anomalies de chaque passage arrivent dans le rapport de collecte
 : l’issue « Rapport de collecte » de <code>contentdb</code>, tenue à
 jour par <code><a href="../reference/collect_report_ci.html">collect_report_ci()</a></code>, dernière étape du workflow.

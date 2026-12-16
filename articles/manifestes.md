@@ -391,6 +391,14 @@ un nom horodaté. Les copies sont gardées 30 jours, puis une par mois.
 Remettre une copie en ligne ramène les contenus dont le manifeste ne
 répond pas ; le README de `contentdb` décrit la procédure.
 
+Il appelle ensuite
+[`sitemap_contents_ci()`](https://ofceweb.github.io/ofceweb/reference/sitemap_contents_ci.md),
+qui publie le sitemap unique du site, `https://ife.eco/data/sitemap.xml`
+: une adresse par contenu publié de la base, plus les pages des sites
+qui ne sont pas encore dans la base, listés dans `sitemaps.yml` de
+`contentdb`. Une publication y entre donc le jour de sa déclaration. Le
+README de `contentdb` décrit le sitemap et sa liste de sites.
+
 Les anomalies de chaque passage arrivent dans le rapport de collecte :
 l’issue « Rapport de collecte » de `contentdb`, tenue à jour par
 [`collect_report_ci()`](https://ofceweb.github.io/ofceweb/reference/collect_report_ci.md),

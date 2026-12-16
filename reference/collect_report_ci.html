@@ -72,7 +72,9 @@ aucune logique.</p>
 <span>  mentions <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"REPORT_MENTIONS"</span><span class="op">)</span>,</span>
 <span>  token <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"GITHUB_TOKEN"</span><span class="op">)</span>,</span>
 <span>  summary <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"GITHUB_STEP_SUMMARY"</span><span class="op">)</span>,</span>
-<span>  backed_up <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  backed_up <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  sitemap_ok <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  sitemap_report <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -113,6 +115,15 @@ espaces ou des virgules (variable `REPORT_MENTIONS` du dépôt).</p></dd>
 
 <dt id="arg-backed-up">backed_up<a class="anchor" aria-label="anchor" href="#arg-backed-up"></a></dt>
 <dd><p>`TRUE` si la sauvegarde de la base publiée a réussi.</p></dd>
+
+
+<dt id="arg-sitemap-ok">sitemap_ok<a class="anchor" aria-label="anchor" href="#arg-sitemap-ok"></a></dt>
+<dd><p>`TRUE` si l'étape du sitemap a réussi.</p></dd>
+
+
+<dt id="arg-sitemap-report">sitemap_report<a class="anchor" aria-label="anchor" href="#arg-sitemap-report"></a></dt>
+<dd><p>Fichier écrit par [sitemap_contents_ci()] (sites en
+erreur, cause d'un échec), ou `NULL`.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -156,6 +167,12 @@ liste), pas à son message.</p>
   [backup_contents_ci()]) : signalée comme un problème, une seule fois tant
   que l'échec dure, puis retirée au premier passage dont la sauvegarde
   réussit. Ignorée quand la base n'est pas publiée : rien n'a été sauvegardé.
+* Base publiée mais sitemap non mis à jour (`sitemap_ok = FALSE`, étape de
+  [sitemap_contents_ci()]), ou sitemap d'un site de la liste en erreur
+  (`sitemap_report`) : signalés de la même façon, une seule fois tant que
+  l'échec dure, chaque site à part, puis retirés au premier passage où
+  l'étape réussit ou le site répond. Ignorés quand la base n'est pas
+  publiée.
 * Description marquée par l'étape de secours du workflow
   (`&lt;!– ofceweb-collect-fallback –&gt;`, passage échoué avant R) : traitée
   comme un rapport changé. La description est réécrite sans le marqueur,

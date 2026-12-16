@@ -143,6 +143,9 @@ puis collecte de la base des contenus.
   : Tient à jour le rapport de collecte de \`contentdb\`
 - [`backup_contents_ci()`](https://ofceweb.github.io/ofceweb/reference/backup_contents_ci.md)
   : Sauvegarde la base des contenus publiée par la CI de \`contentdb\`
+- [`sitemap_contents_ci()`](https://ofceweb.github.io/ofceweb/reference/sitemap_contents_ci.md)
+  : Publie le sitemap unique du site de l'IFE depuis la CI de
+  \`contentdb\`
 - [`write_contents()`](https://ofceweb.github.io/ofceweb/reference/write_contents.md)
   : Écrit la base des contenus dans \`contents.json\`
 

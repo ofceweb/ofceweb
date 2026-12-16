@@ -43,6 +43,12 @@
 #'   [backup_contents_ci()]) : signalée comme un problème, une seule fois tant
 #'   que l'échec dure, puis retirée au premier passage dont la sauvegarde
 #'   réussit. Ignorée quand la base n'est pas publiée : rien n'a été sauvegardé.
+#' * Base publiée mais sitemap non mis à jour (`sitemap_ok = FALSE`, étape de
+#'   [sitemap_contents_ci()]), ou sitemap d'un site de la liste en erreur
+#'   (`sitemap_report`) : signalés de la même façon, une seule fois tant que
+#'   l'échec dure, chaque site à part, puis retirés au premier passage où
+#'   l'étape réussit ou le site répond. Ignorés quand la base n'est pas
+#'   publiée.
 #' * Description marquée par l'étape de secours du workflow
 #'   (`<!-- ofceweb-collect-fallback -->`, passage échoué avant R) : traitée
 #'   comme un rapport changé. La description est réécrite sans le marqueur,
@@ -69,6 +75,9 @@
 #' @param summary Fichier du résumé de la page du passage
 #'   (`GITHUB_STEP_SUMMARY`) ; `""` : pas de résumé.
 #' @param backed_up `TRUE` si la sauvegarde de la base publiée a réussi.
+#' @param sitemap_ok `TRUE` si l'étape du sitemap a réussi.
+#' @param sitemap_report Fichier écrit par [sitemap_contents_ci()] (sites en
+#'   erreur, cause d'un échec), ou `NULL`.
 #'
 #' @returns `NULL`, invisible.
 #'
@@ -90,9 +99,11 @@ collect_report_ci <- function(report = "collect-report.json",
                               mentions = Sys.getenv("REPORT_MENTIONS"),
                               token = Sys.getenv("GITHUB_TOKEN"),
                               summary = Sys.getenv("GITHUB_STEP_SUMMARY"),
-                              backed_up = TRUE) {
+                              backed_up = TRUE,
+                              sitemap_ok = TRUE,
+                              sitemap_report = NULL) {
   logins <- collect_report_logins(mentions)
-  backup_failed <- isTRUE(published) && !isTRUE(backed_up)
+  steps <- collect_report_steps(published, backed_up, sitemap_ok, sitemap_report, run_url)
   rep <- if (file.exists(report)) collect_report_read(report)
   base <- paste0("/repos/", repo)
 
@@ -115,7 +126,7 @@ collect_report_ci <- function(report = "collect-report.json",
   found <- api("GET", "/issues?labels=rapport-de-collecte&state=all&per_page=100&sort=created&direction=asc")
   if (!ok(found)) {
     md <- collect_report_markdown(rep %||% list(problems = list(), stock = list()), published, run_url,
-      backup_failed = backup_failed
+      steps = steps$md
     )
     collect_report_summary(summary, md, logins)
     return(fail("recherche de l'issue", found))
@@ -125,14 +136,19 @@ collect_report_ci <- function(report = "collect-report.json",
   state <- collect_report_state(issue$body)
 
   # Problèmes du passage.
-  keys <- if (!is.null(rep)) unique(vapply(rep$problems, function(p) p$key, "")) else setdiff(state$keys, c("unpublished", "backup_failed"))
-  if (!published) keys <- c(keys, "unpublished")
-  if (backup_failed) keys <- c(keys, "backup_failed")
+  keys <- if (!is.null(rep)) {
+    unique(vapply(rep$problems, function(p) p$key, ""))
+  } else {
+    state$keys[!grepl(collect_report_step_key_pattern, state$keys)]
+  }
+  keys <- c(keys, names(steps$lines))
   report_md <- function(reserve = 0) {
     if (!is.null(rep)) {
-      return(collect_report_markdown(rep, published, run_url, reserve = reserve, backup_failed = backup_failed))
+      return(collect_report_markdown(rep, published, run_url, reserve = reserve, steps = steps$md))
     }
-    collect_report_markdown(list(problems = list(), stock = list()), published, run_url, carried = state$sections)
+    collect_report_markdown(list(problems = list(), stock = list()), published, run_url,
+      carried = state$sections, steps = steps$md
+    )
   }
   collect_report_summary(summary, report_md(), logins)
   # Description de l'issue : sections raccourcies pour que l'état caché y
@@ -152,7 +168,7 @@ collect_report_ci <- function(report = "collect-report.json",
   mention <- if (length(logins)) paste0(paste0("@", logins, collapse = " "), "\n\n") else ""
   # Texte calculé avant tout appel : une erreur ici n'est pas une panne de GitHub.
   text <- if (length(keys)) {
-    collect_report_new_text(new, rep$problems, at)
+    collect_report_new_text(new, rep$problems, at, steps = steps$lines)
   } else {
     paste0("Plus aucun problème au ", at, " : l'issue est fermée.")
   }
@@ -202,11 +218,11 @@ collect_report_ci <- function(report = "collect-report.json",
 
 # Commentaire des problèmes nouveaux, tronqué sous la limite de GitHub
 # (65 536 caractères) comme la description.
-collect_report_new_text <- function(new, problems, at, max_chars = 60000) {
+# `steps` : lignes des problèmes d'étape, par clé (collect_report_steps()).
+collect_report_new_text <- function(new, problems, at, max_chars = 60000, steps = character()) {
   problem_keys <- vapply(problems, function(p) p$key, "")
   lines <- vapply(new, function(k) {
-    if (k == "unpublished") return(paste0("- **Base non publiée** : voir le ", at, "."))
-    if (k == "backup_failed") return(paste0("- **Sauvegarde en échec** : voir le ", at, "."))
+    if (k %in% names(steps)) return(steps[[k]])
     p <- problems[[match(k, problem_keys)]]
     paste0("- **", collect_report_titles[[p$section]], "** : ", sub("^- ", "", collect_report_line(p)))
   }, "", USE.NAMES = FALSE)
@@ -268,6 +284,16 @@ collect_report_fix_unpublished <- paste(
 collect_report_fix_backup <- paste(
   "ouvrez l'étape « Sauvegarder la base » du passage pour voir l'erreur. Le passage suivant refait une copie :",
   "le problème disparaît dès qu'une sauvegarde réussit (voir le README de `contentdb`)."
+)
+
+collect_report_fix_sitemap <- paste(
+  "ouvrez l'étape « Publier le sitemap » du passage pour voir l'erreur. Le passage suivant recalcule le sitemap :",
+  "le problème disparaît dès qu'il est publié (voir le README de `contentdb`)."
+)
+
+collect_report_fix_sitemap_site <- paste(
+  "vérifiez que le sitemap du site répond à son adresse ; s'il a changé d'adresse, corrigez-la dans",
+  "`sitemaps.yml` (voir le README de `contentdb`). Le problème disparaît dès que le site répond."
 )
 
 # Libellés des types de contenus du schéma du manifeste (singulier, pluriel).
@@ -443,11 +469,73 @@ collect_report_sections <- function(problems, stock, max_lines = Inf, stock_unli
   paste(out, collapse = "\n\n")
 }
 
-# Rend list(header, unpublished, backup, sections). `carried` : sections
-# reprises telles quelles, quand la collecte n'a pas produit de rapport.
-# `reserve` : caractères à laisser, en plus des sections, à l'état caché de
-# l'issue. `backup_failed` : base publiée, sauvegarde en échec.
-collect_report_markdown <- function(report, published, run_url, carried = NULL, reserve = 0, backup_failed = FALSE) {
+# Clés des problèmes d'étape, gardées en clair dans l'état de l'issue : un
+# passage sans rapport de collecte ne les reprend pas.
+collect_report_step_key_pattern <- "^(unpublished|backup_failed|sitemap_)"
+
+# Problèmes d'étape du passage, hors des sections et de leur empreinte : la
+# clé suffit à signaler chacun une seule fois tant qu'il dure. Rend
+# list(lines, md) : `lines`, la ligne de commentaire de chaque problème,
+# nommée par sa clé (`unpublished`, `backup_failed`, `sitemap_failed`,
+# `sitemap_site:<nom>`) ; `md`, leurs blocs de la description, ou NULL. La
+# sauvegarde et le sitemap ne comptent que si la base est publiée.
+collect_report_steps <- function(published, backed_up, sitemap_ok, sitemap_report, run_url) {
+  at <- paste0("[passage](", run_url, ")")
+  lines <- character()
+  blocks <- character()
+  add <- function(keys, key_lines, block) {
+    lines[keys] <<- key_lines
+    blocks <<- c(blocks, block)
+  }
+  if (!isTRUE(published)) {
+    add("unpublished", paste0("- **Base non publiée** : voir le ", at, "."), paste0(
+      "### Base non publiée\n\nLe [passage](", run_url, ") n'a pas publié la base : la base en ligne est restée ",
+      "la précédente.\n\n**Pour corriger** : ", collect_report_fix_unpublished
+    ))
+    return(list(lines = lines, md = paste(blocks, collapse = "\n\n")))
+  }
+  if (!isTRUE(backed_up)) {
+    add("backup_failed", paste0("- **Sauvegarde en échec** : voir le ", at, "."), paste0(
+      "### Sauvegarde en échec\n\nLe [passage](", run_url, ") a bien publié la base, mais sa copie dans ",
+      "`data/backups/` ou le nettoyage des anciennes copies a échoué : la base publiée n'est pas en cause.",
+      "\n\n**Pour corriger** : ", collect_report_fix_backup
+    ))
+  }
+  sm <- if (!is.null(sitemap_report) && file.exists(sitemap_report)) {
+    tryCatch(jsonlite::read_json(sitemap_report, simplifyVector = FALSE), error = function(e) NULL)
+  }
+  clean <- function(x) gsub("<!--|-->", "", gsub("\\s*\n\\s*", " ", x %||% ""))
+  if (!isTRUE(sitemap_ok)) {
+    cause <- if (is.character(sm$error)) paste0(" (", clean(sm$error), ")") else ""
+    add("sitemap_failed", paste0("- **Sitemap non mis à jour**", cause, ". Voir le ", at, "."), paste0(
+      "### Sitemap non mis à jour\n\nLe [passage](", run_url, ") a bien publié la base, mais le sitemap ",
+      "n'a pas été mis à jour", cause, " : le sitemap en ligne reste celui du passage précédent.",
+      "\n\n**Pour corriger** : ", collect_report_fix_sitemap
+    ))
+  }
+  failed <- Filter(function(s) is.character(s$name) && length(s$name) == 1L, sm$failed %||% list())
+  if (length(failed)) {
+    site_lines <- vapply(failed, function(s) {
+      paste0("- `", s$name, "` (", clean(s$url), ") : ", clean(s$cause))
+    }, "")
+    add(
+      paste0("sitemap_site:", vapply(failed, function(s) s$name, "")),
+      paste0("- **Sitemap d'un site en erreur** : ", sub("^- ", "", site_lines), " Voir le ", at, "."),
+      paste0(
+        "### Sitemap d'un site en erreur\n\n", paste(site_lines, collapse = "\n"),
+        "\n\nLe sitemap unique garde les adresses de ces sites du passage précédent.",
+        "\n\n**Pour corriger** : ", collect_report_fix_sitemap_site
+      )
+    )
+  }
+  list(lines = lines, md = if (length(blocks)) paste(blocks, collapse = "\n\n"))
+}
+
+# Rend list(header, steps, sections). `carried` : sections reprises telles
+# quelles, quand la collecte n'a pas produit de rapport. `reserve` :
+# caractères à laisser, en plus des sections, à l'état caché de l'issue.
+# `steps` : blocs des problèmes d'étape (collect_report_steps()), ou NULL.
+collect_report_markdown <- function(report, published, run_url, carried = NULL, reserve = 0, steps = NULL) {
   when <- sub("^(\\d{4}-\\d{2}-\\d{2})T(\\d{2}:\\d{2}).*$", "\\1 à \\2 UTC", collect_now())
   n <- report$n_records
   header <- paste0(
@@ -455,21 +543,6 @@ collect_report_markdown <- function(report, published, run_url, carried = NULL, 
     if (is.null(n)) "nombre d'enregistrements inconnu" else paste0(n, " enregistrement", if (n > 1) "s"),
     ", base ", if (published) "publiée" else "non publiée", "."
   )
-  unpublished <- if (!published) {
-    paste0(
-      "### Base non publiée\n\nLe [passage](", run_url, ") n'a pas publié la base : la base en ligne est restée ",
-      "la précédente.\n\n**Pour corriger** : ", collect_report_fix_unpublished
-    )
-  }
-  # Hors des sections et de leur empreinte : la clé backup_failed suffit à
-  # signaler le problème une seule fois tant qu'il dure.
-  backup <- if (backup_failed) {
-    paste0(
-      "### Sauvegarde en échec\n\nLe [passage](", run_url, ") a bien publié la base, mais sa copie dans ",
-      "`data/backups/` ou le nettoyage des anciennes copies a échoué : la base publiée n'est pas en cause.",
-      "\n\n**Pour corriger** : ", collect_report_fix_backup
-    )
-  }
   sections <- if (!is.null(carried)) {
     carried
   } else {
@@ -481,11 +554,14 @@ collect_report_markdown <- function(report, published, run_url, carried = NULL, 
     }
     sections
   }
-  list(header = header, unpublished = unpublished, backup = backup, sections = sections)
+  list(header = header, steps = steps, sections = sections)
 }
 
 collect_report_display <- function(md) {
-  paste(c(md$header, md$unpublished, md$backup, if (nzchar(md$sections)) md$sections else "Aucune anomalie."), collapse = "\n\n")
+  paste(
+    c(md$header, md$steps, if (nzchar(md$sections)) md$sections else "Aucune anomalie."),
+    collapse = "\n\n"
+  )
 }
 
 collect_report_state_text <- function(keys, hash) {
@@ -495,8 +571,7 @@ collect_report_state_text <- function(keys, hash) {
 collect_report_issue_body <- function(md, keys, hash) {
   paste0(
     md$header, "\n\n",
-    if (!is.null(md$unpublished)) paste0(md$unpublished, "\n\n"),
-    if (!is.null(md$backup)) paste0(md$backup, "\n\n"),
+    if (!is.null(md$steps)) paste0(md$steps, "\n\n"),
     if (!nzchar(md$sections)) "Aucune anomalie.\n\n",
     "<!-- sections -->\n", md$sections, "\n<!-- /sections -->\n\n",
     collect_report_state_text(keys, hash)

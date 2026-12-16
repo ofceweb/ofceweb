@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "id": "ife-lettre-2-fr",
+  "translation_id": null,
+  "institution": "ife",
+  "type": "lettre",
+  "media": "html",
+  "lang": "fr",
+  "title": "Phénomène ENSO : entre El Niño et La Niña, un effet yoyo sur l'inflation",
+  "authors": ["Cécile Couharde", "Rémi Généroso", "Carl Grékou"],
+  "categories": [],
+  "keywords": [],
+  "jel": [],
+  "date_published": "2026-11-01",
+  "url": "https://www.ofce.fr/lettre/2/",
+  "pdf": "https://www.ofce.fr/lettre/2/IFELettre2.pdf",
+  "auto_update": true
+}

@@ -13,7 +13,10 @@
 #'   (son PDF pour une publication en PDF seul, dont l'adresse est le PDF),
 #'   datée de sa modification, sinon de sa publication ;
 #' * `<nom>.xml` : pour chaque site de la liste des sites hors base (`sites`,
-#'   `sitemaps.yml` de `contentdb`), les adresses de son propre sitemap.
+#'   `sitemaps.yml` de `contentdb`), les adresses de son propre sitemap, ou
+#'   seulement celles de sa liste `pages` quand il en a une (par exemple les
+#'   pages du blog qui ne sont pas des billets : un billet retiré de la base
+#'   ne revient pas par le sitemap du blog).
 #'
 #' Les adresses de `ofce.fr`, `www.ofce.fr`, `ofce.sciences-po.fr` et
 #' `www.ofce.sciences-po.fr` sont réécrites sous `https://ife.eco/ofce/`, et
@@ -41,8 +44,10 @@
 #'
 #' @param path Fichier de la base publiée par le passage.
 #' @param sites Liste des sites hors base : un YAML, liste d'éléments `name`
-#'   (minuscules, chiffres et tirets, ni `base` ni doublon) et `url` (adresse
-#'   d'un sitemap sous `https://ife.eco/`).
+#'   (minuscules, chiffres et tirets, ni `base` ni doublon), `url` (adresse
+#'   d'un sitemap sous `https://ife.eco/`) et, facultatif, `pages` (liste des
+#'   seules adresses à garder de ce sitemap, sous `https://ife.eco/`, écrites
+#'   comme dans le sitemap unique).
 #' @param contents_url Adresse publique de la base (variable `CONTENTS_URL`
 #'   du dépôt) ; le sitemap est dans le même dossier.
 #' @param user Compte SSH de la base (secret `SSH_USER`).
@@ -100,11 +105,13 @@ sitemap_contents_ci <- function(path = "publish/contents.json",
     if (!is.null(got$error)) stop(got$error, call. = FALSE)
     sitemap_parse(dest)
   }
-  # Réécrit, normalise et écarte ce qui sort du dossier `scope`.
-  clean <- function(name, entries, scope) {
+  # Réécrit, normalise et écarte ce qui sort du dossier `scope` ; avec
+  # `pages`, ne garde que ces adresses (les autres ne sont pas « écartées »).
+  clean <- function(name, entries, scope, pages = NULL) {
     entries$loc <- sitemap_normalize(sitemap_rewrite(entries$loc))
     keep <- sitemap_in_scope(entries$loc, scope)
     if (any(!keep)) excluded[[name]] <<- sum(!keep)
+    if (!is.null(pages)) keep <- keep & entries$loc %in% pages
     entries[keep, , drop = FALSE]
   }
 
@@ -136,7 +143,7 @@ sitemap_contents_ci <- function(path = "publish/contents.json",
         cli::cli_alert_warning("Sitemap de {name} ({url}) en échec : {cause}. Ses adresses du passage précédent sont gardées.")
       }
     }
-    parts[[name]] <- clean(name, entries, url)
+    parts[[name]] <- clean(name, entries, url, site_list$pages[[i]])
   }
   parts <- sitemap_merge(parts)
   # Le protocole n'admet pas un sitemap sans adresse : une partie vide n'est
@@ -198,8 +205,9 @@ sitemap_entries <- function(loc, lastmod) {
   data.frame(loc = as.character(loc), lastmod = as.character(lastmod))
 }
 
-# Liste des sites hors base : data.frame name, url. Erreur si elle est
-# absente ou invalide.
+# Liste des sites hors base : data.frame name, url, pages (liste : NULL, ou
+# les seules adresses à garder du sitemap du site). Erreur si elle est absente
+# ou invalide.
 sitemap_sites_read <- function(path) {
   if (!file.exists(path)) stop(path, " n'existe pas.", call. = FALSE)
   x <- yaml::read_yaml(path)
@@ -216,7 +224,17 @@ sitemap_sites_read <- function(path) {
   if (anyDuplicated(name)) stop("nom en double : ", name[anyDuplicated(name)], ".", call. = FALSE)
   bad <- url[!startsWith(url, "https://ife.eco/") | !grepl("\\.xml$", url)]
   if (length(bad)) stop("adresse invalide : ", bad[1], " (sitemap .xml sous https://ife.eco/).", call. = FALSE)
-  data.frame(name = name, url = url)
+  pages <- lapply(x, function(s) {
+    p <- s$pages
+    if (is.null(p)) return(NULL)
+    if (!is.character(p) || !length(p)) stop("pages de ", s$name, " : une liste d'adresses.", call. = FALSE)
+    bad <- p[!startsWith(p, "https://ife.eco/")]
+    if (length(bad)) stop("page invalide : ", bad[1], " (adresse sous https://ife.eco/).", call. = FALSE)
+    p
+  })
+  sites <- data.frame(name = name, url = url)
+  sites$pages <- pages
+  sites
 }
 
 # Adresses des contenus publiés de la base : `url` (la page, ou le PDF d'une

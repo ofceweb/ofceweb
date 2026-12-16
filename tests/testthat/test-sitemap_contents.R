@@ -144,6 +144,18 @@ test_that("liste des sites : noms et adresses contrôlés", {
   f <- withr::local_tempfile(fileext = ".yml")
   writeLines(c("- name: ofce", "  url: https://ife.eco/ofce/sitemap.xml", "- name: ife", "  url: https://ife.eco/sitemap.xml"), f)
   expect_equal(sitemap_sites_read(f)$name, c("ofce", "ife"))
+  expect_equal(sitemap_sites_read(f)$pages, list(NULL, NULL))
+
+  # `pages` : adresses à garder du sitemap du site, sous https://ife.eco/.
+  writeLines(c(
+    "- name: blog", "  url: https://ife.eco/ofce/blog2024/sitemap.xml",
+    "  pages:", "    - https://ife.eco/ofce/blog2024/about.html", "    - https://ife.eco/ofce/blog2024/index.en.html",
+    "- name: ife", "  url: https://ife.eco/sitemap.xml"
+  ), f)
+  expect_equal(
+    sitemap_sites_read(f)$pages,
+    list(c("https://ife.eco/ofce/blog2024/about.html", "https://ife.eco/ofce/blog2024/index.en.html"), NULL)
+  )
 
   bad <- list(
     c("- name: Ofce", "  url: https://ife.eco/ofce/sitemap.xml"),
@@ -152,7 +164,10 @@ test_that("liste des sites : noms et adresses contrôlés", {
     c("- name: a", "  url: https://www.ofce.fr/sitemap.xml"),
     c("- name: a", "  url: https://ife.eco/a/"),
     c("- name: a"),
-    c("name: a")
+    c("name: a"),
+    c("- name: a", "  url: https://ife.eco/a/sitemap.xml", "  pages:", "    - 3"),
+    c("- name: a", "  url: https://ife.eco/a/sitemap.xml", "  pages:", "    - https://www.ofce.fr/a/b.html"),
+    c("- name: a", "  url: https://ife.eco/a/sitemap.xml", "  pages: []")
   )
   for (b in bad) {
     writeLines(b, f)
@@ -235,8 +250,15 @@ local_sitemap <- function(remote = list(), files = list(), fail = NULL, served_i
 local_inputs <- function(records, sites, env = parent.frame()) {
   dir <- withr::local_tempdir(.local_envir = env)
   jsonlite::write_json(records, file.path(dir, "contents.json"), auto_unbox = TRUE, null = "null")
+  # Un site : son adresse, ou list(url, pages).
   writeLines(
-    unlist(lapply(names(sites), function(n) c(paste0("- name: ", n), paste0("  url: ", sites[[n]])))),
+    unlist(lapply(names(sites), function(n) {
+      s <- if (is.list(sites[[n]])) sites[[n]] else list(url = sites[[n]])
+      c(
+        paste0("- name: ", n), paste0("  url: ", s$url),
+        if (length(s$pages)) c("  pages:", paste0("    - ", s$pages))
+      )
+    })),
     file.path(dir, "sitemaps.yml")
   )
   dir
@@ -300,8 +322,8 @@ test_that("un passage publie l'index et une partie par source, sans doublon ni a
   )
   expect_match(srv$files[["sitemaps/base.xml"]], "<lastmod>2027-01-15</lastmod>", fixed = TRUE)
   expect_equal(locs_of(srv$files[["sitemaps/ife.xml"]]), c("https://ife.eco/", "https://ife.eco/legal/cookies.html"))
-  # Le billet de la base n'est pas repris du blog ; le billet retiré, encore
-  # dans le sitemap du blog, l'est.
+  # Site sans `pages` : le billet de la base n'est pas repris du blog ; le
+  # billet retiré, encore dans le sitemap du blog, l'est (voir le test suivant).
   expect_equal(
     locs_of(srv$files[["sitemaps/blog.xml"]]),
     c("https://ife.eco/ofce/blog2024/about.html", "https://ife.eco/ofce/blog2024/fr/2026/y/")
@@ -314,6 +336,31 @@ test_that("un passage publie l'index et une partie par source, sans doublon ni a
   expect_length(rep$failed, 0L)
   expect_equal(rep$excluded$nowcast, 1L)
   expect_null(rep$error)
+})
+
+test_that("un site avec `pages` ne donne que ces pages : un billet retiré de la base sort du sitemap", {
+  blog_pages <- sites
+  blog_pages$blog <- list(url = sites$blog, pages = "https://ife.eco/ofce/blog2024/about.html")
+  srv <- local_sitemap(remote)
+  dir <- local_inputs(base_records, blog_pages)
+  run_sitemap(dir)
+
+  expect_null(srv$exit$status)
+  expect_equal(locs_of(srv$files[["sitemaps/blog.xml"]]), "https://ife.eco/ofce/blog2024/about.html")
+  expect_match(srv$files[["sitemaps/blog.xml"]], "<lastmod>2026-12-01T10:00:00.000Z</lastmod>", fixed = TRUE)
+  all_locs <- unlist(lapply(grep("^sitemaps/", names(srv$files), value = TRUE), function(f) locs_of(srv$files[[f]])))
+  expect_false("https://ife.eco/ofce/blog2024/fr/2026/y/" %in% all_locs)
+  # Les autres adresses du blog ne sont pas comptées comme écartées.
+  expect_null(jsonlite::read_json(file.path(dir, "sitemap-report.json"))$excluded$blog)
+
+  # Copie du passage précédent reprise quand le blog ne répond pas : même filtre.
+  rem <- remote
+  rem[["https://ife.eco/ofce/blog2024/sitemap.xml"]] <- simpleCondition("Timeout was reached")
+  srv <- local_sitemap(rem, files = list("sitemaps/blog.xml" = sitemap_text(c(
+    "https://ife.eco/ofce/blog2024/about.html", "https://ife.eco/ofce/blog2024/fr/2026/y/"
+  ))))
+  run_sitemap(dir)
+  expect_equal(locs_of(srv$files[["sitemaps/blog.xml"]]), "https://ife.eco/ofce/blog2024/about.html")
 })
 
 test_that("un site qui ne répond pas garde ses adresses du passage précédent, filtrées contre la base", {

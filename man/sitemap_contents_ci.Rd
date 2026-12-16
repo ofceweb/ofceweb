@@ -17,8 +17,10 @@ sitemap_contents_ci(
 \item{path}{Fichier de la base publiée par le passage.}
 
 \item{sites}{Liste des sites hors base : un YAML, liste d'éléments `name`
-(minuscules, chiffres et tirets, ni `base` ni doublon) et `url` (adresse
-d'un sitemap sous `https://ife.eco/`).}
+(minuscules, chiffres et tirets, ni `base` ni doublon), `url` (adresse
+d'un sitemap sous `https://ife.eco/`) et, facultatif, `pages` (liste des
+seules adresses à garder de ce sitemap, sous `https://ife.eco/`, écrites
+comme dans le sitemap unique).}
 
 \item{contents_url}{Adresse publique de la base (variable `CONTENTS_URL`
 du dépôt) ; le sitemap est dans le même dossier.}
@@ -48,7 +50,10 @@ source, dans `sitemaps/` à côté :
   (son PDF pour une publication en PDF seul, dont l'adresse est le PDF),
   datée de sa modification, sinon de sa publication ;
 * `<nom>.xml` : pour chaque site de la liste des sites hors base (`sites`,
-  `sitemaps.yml` de `contentdb`), les adresses de son propre sitemap.
+  `sitemaps.yml` de `contentdb`), les adresses de son propre sitemap, ou
+  seulement celles de sa liste `pages` quand il en a une (par exemple les
+  pages du blog qui ne sont pas des billets : un billet retiré de la base
+  ne revient pas par le sitemap du blog).
 
 Les adresses de `ofce.fr`, `www.ofce.fr`, `ofce.sciences-po.fr` et
 `www.ofce.sciences-po.fr` sont réécrites sous `https://ife.eco/ofce/`, et

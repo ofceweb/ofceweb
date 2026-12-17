@@ -64,7 +64,7 @@ test_that("classement_diag() avertit pour une valeur hors liste et ne bloque jam
   w <- classement_diag(list("Budget de l'État", "Emploi"), "france")
   expect_equal(w$status, "warning")
   expect_match(w$message, "categories : « Budget de l'État »", fixed = TRUE)
-  expect_match(w$message, "region : « france »", fixed = TRUE)
+  expect_match(w$message, "zone : « france »", fixed = TRUE)
   expect_match(w$message, classement_page, fixed = TRUE)
 
   local_mocked_bindings(classement_fetch = function() NULL)

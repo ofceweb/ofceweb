@@ -25,7 +25,8 @@
 #'   Une série qui n'est pas une valeur admise d'`institution` retombe sur la
 #'   règle des WP ([wp_manifest()]).
 #' * `translation_id`, `title`, `authors`, `categories`, `keywords`, `jel`,
-#'   `region`, `date_published` et `pdf` : voir [wp_manifest()].
+#'   `region` (lue dans la clé `zone`), `date_published` et `pdf` : voir
+#'   [wp_manifest()].
 #'
 #' Les champs historiques `pb`, `version`, `stage`, `pdf-path`, `source-repo`
 #' et `ofceweb-version` sont conservés (lus par `deploy_pb()` et
@@ -102,7 +103,7 @@ pb_manifest <- function(path = ".", stage = NULL) {
   institution    <- pb_manifest_institution(yml)
   # Thèmes et zone dans la forme des listes du classement (casse et accents
   # ignorés) ; valeurs hors liste gardées, et signalées par check_pb().
-  classement     <- manifest_classement(manifest_list_field("categories", yml, idx_yml), manifest_region(yml, idx_yml))
+  classement     <- manifest_classement(manifest_list_field("categories", yml, idx_yml), manifest_zone(yml, idx_yml))
   categories     <- classement$categories
   region         <- classement$region
   keywords       <- manifest_list_field("keywords",   yml, idx_yml)

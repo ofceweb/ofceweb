@@ -128,7 +128,7 @@
       }
     },
     "region": {
-      "description": "Facultatif. Portée géographique du contenu : code d'une zone de la liste fermée des zones (fichier classement.yml du dépôt ofceweb/contentdb, ex. fr, eu, world), ou null. La casse et les accents sont ignorés, et la base garde la forme de la liste. Le schéma ne contrôle que la forme : une valeur hors liste est signalée au rendu et par le rapport de collecte.",
+      "description": "Facultatif. Portée géographique du contenu : code d'une zone de la liste fermée des zones (fichier classement.yml du dépôt ofceweb/contentdb, ex. fr, eu, world), ou null. La casse et les accents sont ignorés, et la base garde la forme de la liste. Le schéma ne contrôle que la forme : une valeur hors liste est signalée au rendu et par le rapport de collecte. Dans l'en-tête d'un document Quarto, la zone se saisit sous la clé zone, car Typst réserve region à son réglage régional.",
       "type": ["string", "null"]
     },
     "date_published": {

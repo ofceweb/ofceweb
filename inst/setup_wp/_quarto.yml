@@ -25,14 +25,15 @@ institution: ofce
 # Métadonnées éditoriales (modèle de données v1).
 # categories : thèmes choisis dans la liste fermée de l'institut, en français
 #   ou en anglais (ex. [Politique budgétaire]) ; [] si aucun.
-# region : code d'une zone de la même liste (ex. fr), ou vide.
+# zone : code d'une zone de la même liste (ex. fr), ou vide.
+#   Ne pas utiliser `region` : Typst la lit comme réglage régional.
 #   Listes : https://github.com/ofceweb/contentdb/blob/main/classement.yml
 #   (la casse et les accents n'ont pas d'importance).
 # keywords : mots-clés libres ; jel : codes JEL en majuscules (ex. [E24, E25]).
 categories: []
 keywords: []
 jel: []
-region:
+zone:
 
 date-modified: last-modified
 

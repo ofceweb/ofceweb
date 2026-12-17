@@ -49,6 +49,12 @@ correspondant a été fourni explicitement. `repo-url`, `favicon` et
 `ofce_pb: true` sont toujours positionnés. `website.site-url`/`site-path`
 sont toujours (re)calculés dès que `pb` est non nul.
 
+La zone du PB se saisit dans la clé `zone` de `_quarto.yml` : Quarto passe
+`region` à Typst, qui l'utilise comme réglage régional. Sur un
+`_quarto.yml` créé avec ofceweb 1.2.0, une clé `region:` vide et son
+commentaire sont remplacés par `zone:` et le commentaire à jour ; une clé
+`region` remplie est laissée en place, avec un message si `zone` est vide.
+
 En revanche, les **workflows GitHub Actions** (`.github/workflows/`) sont
 **toujours mis à jour** depuis la version de référence du package.
 

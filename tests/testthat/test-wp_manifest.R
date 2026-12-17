@@ -297,38 +297,50 @@ classement_essai <- list(
   regions = list(list(code = "fr", fr = "France", en = "France"))
 )
 
-test_that("wp_manifest() reads region from _quarto.yml, then index.qmd, else writes null", {
+test_that("wp_manifest() reads the zone key from _quarto.yml, then index.qmd, else writes null", {
   dir <- withr::local_tempdir()
   build_manifest_repo(dir)
   expect_null(wp_manifest(dir)$region)
   expect_match(paste(readLines(fs::path(dir, "manifest.json")), collapse = "\n"), '"region": null', fixed = TRUE)
 
-  write_qmd(dir, "index.qmd", yaml_lines = c("title: Un WP", "region: eu"))
+  write_qmd(dir, "index.qmd", yaml_lines = c("title: Un WP", "zone: eu"))
   expect_equal(wp_manifest(dir)$region, "eu")
 
-  patch_manifest_yml(dir, list(region = "fr"))
+  patch_manifest_yml(dir, list(zone = "fr"))
   expect_equal(wp_manifest(dir)$region, "fr")
   expect_equal(jsonlite::read_json(fs::path(dir, "manifest.json"))$region, "fr")
 })
 
-test_that("wp_manifest() writes categories and region in the form of the lists, keeps unlisted values", {
+test_that("wp_manifest() ignores the region key, left to Typst's regional setting", {
+  dir <- withr::local_tempdir()
+  build_manifest_repo(dir, extra = list(region = "GB"))
+  write_qmd(dir, "index.qmd", yaml_lines = c("title: Un WP", "region: GB"))
+  expect_null(wp_manifest(dir)$region)
+  expect_match(paste(readLines(fs::path(dir, "manifest.json")), collapse = "\n"), '"region": null', fixed = TRUE)
+
+  # zone et region ensemble : seule zone donne la zone.
+  patch_manifest_yml(dir, list(zone = "fr"))
+  expect_equal(wp_manifest(dir)$region, "fr")
+})
+
+test_that("wp_manifest() writes categories and the zone in the form of the lists, keeps unlisted values", {
   local_mocked_bindings(classement_fetch = function() classement_essai)
   dir <- withr::local_tempdir()
   build_manifest_repo(dir, extra = list(
     categories = c("politique budgetaire", "EMPLOI", "Emploi", "Budget de l'État"),
-    region = "FR"
+    zone = "FR"
   ))
   m <- wp_manifest(dir)
   expect_equal(m$categories, list("Politique budgétaire", "Emploi", "Budget de l'État"))
   expect_equal(m$region, "fr")
   # L'en-tête de l'auteur n'est pas modifié.
-  expect_equal(yaml::read_yaml(fs::path(dir, "_quarto.yml"))$region, "FR")
+  expect_equal(yaml::read_yaml(fs::path(dir, "_quarto.yml"))$zone, "FR")
 })
 
 test_that("wp_manifest() keeps the values as written when the lists are unreachable", {
   local_mocked_bindings(classement_fetch = function() NULL)
   dir <- withr::local_tempdir()
-  build_manifest_repo(dir, extra = list(categories = "politique budgetaire", region = "FR"))
+  build_manifest_repo(dir, extra = list(categories = "politique budgetaire", zone = "FR"))
   m <- wp_manifest(dir)
   expect_equal(m$categories, list("politique budgetaire"))
   expect_equal(m$region, "FR")

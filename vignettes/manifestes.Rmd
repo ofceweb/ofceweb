@@ -53,7 +53,8 @@ Quelques règles à connaître :
 - les champs `author_ids`, `children`, `status`, `manifest_url` et
   `collected_at` sont réservés à l'agrégateur et interdits dans un
   manifeste source ;
-- pour `categories` et `region`, seule la forme est contrôlée ; les
+- pour `categories` et `region` (saisie dans la clé `zone` de l'en-tête
+  d'un document), seule la forme est contrôlée ; les
   valeurs hors des listes fermées de `classement.yml` (dépôt
   `contentdb`) sont signalées au rendu et par le rapport de collecte,
   sans écarter le contenu (voir `vignette("classement")`).
@@ -143,9 +144,9 @@ nom du fichier (`.en.qmd`), pas de l'en-tête.
 
 Les autres champs viennent de l'en-tête du post : `title`, `subtitle`,
 `authors` (les noms de `author`), `abstract` (`description`), `categories`,
-`region`, `date_published` (`date`) et `image`. `categories` et `region` sont
-écrits dans la forme des listes du classement quand la valeur n'en diffère
-que par la casse ou les accents, et les billets qui ont une valeur hors liste
+`region` (clé `zone` de l'en-tête), `date_published` (`date`) et `image`.
+`categories` et `region` sont écrits dans la forme des listes du classement
+quand la valeur n'en diffère que par la casse ou les accents, et les billets qui ont une valeur hors liste
 sont signalés dans un avertissement. `url` et `pdf` sont les adresses
 publiées du post et de son PDF. `keywords` et `jel` sont vides. Pour un `gow`,
 les libellés de série « Écographe » et « EcoGraph » sont retirés des

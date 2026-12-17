@@ -21,17 +21,26 @@ test_that("check_wp() warns, without blocking, for a theme or zone outside the l
   dir <- local_git_tempdir()
   build_valid_wp_repo(dir)
   yml <- yaml::read_yaml(fs::path(dir, "_quarto.yml"))
-  write_quarto_yml(dir, utils::modifyList(yml, list(categories = list("politique budgetaire"), region = "FR")))
+  write_quarto_yml(dir, utils::modifyList(yml, list(categories = list("politique budgetaire"), zone = "FR")))
   expect_equal(diag_status(check_wp(dir, verbose = FALSE), "classement"), "ok")
 
-  write_quarto_yml(dir, utils::modifyList(yml, list(region = "france")))
+  write_quarto_yml(dir, utils::modifyList(yml, list(zone = "france")))
   write_qmd(dir, "index.qmd", yaml_lines = c("title: WP", "categories: [\"Budget de l'État\"]"))
   df <- check_wp(dir, verbose = FALSE)
   expect_equal(diag_status(df, "classement"), "warning")
   msg <- df$message[df$field == "classement"]
   expect_match(msg, "categories : « Budget de l'État »", fixed = TRUE)
-  expect_match(msg, "region : « france »", fixed = TRUE)
+  expect_match(msg, "zone : « france »", fixed = TRUE)
   expect_equal(nrow(df[df$status == "error", ]), 0L)
+})
+
+test_that("check_wp() says nothing about the region key, left to Typst", {
+  local_mocked_bindings(classement_fetch = function() classement_check)
+  dir <- local_git_tempdir()
+  build_valid_wp_repo(dir)
+  yml <- yaml::read_yaml(fs::path(dir, "_quarto.yml"))
+  write_quarto_yml(dir, utils::modifyList(yml, list(region = "GB")))
+  expect_equal(diag_status(check_wp(dir, verbose = FALSE), "classement"), "ok")
 })
 
 test_that("check_wp() says the classification was not checked when the lists are unreachable (S4)", {

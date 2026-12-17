@@ -122,9 +122,9 @@ publication dans la base.</p>
 </h2>
 <p>Le manifeste se nomme <code>{id}.json</code>, où <code>{id}</code>
 est l’identifiant de la publication (section suivante). Il se place
-<strong>dans le même dossier que le PDF</strong>, sur
-<code>www.ofce.fr</code>. Plusieurs PDF partagent souvent un même
-dossier : nommer le manifeste d’après l’identifiant évite toute
+<strong>dans le même dossier que le PDF</strong>, sous
+<code>https://ife.eco/ofce/pdf/</code>. Plusieurs PDF partagent souvent
+un même dossier : nommer le manifeste d’après l’identifiant évite toute
 confusion, et l’adresse ne contient jamais d’espace.</p>
 <table class="table">
 <colgroup>
@@ -136,8 +136,8 @@ confusion, et l’adresse ne contient jamais d’espace.</p>
 <th>Manifeste</th>
 </tr></thead>
 <tbody><tr class="odd">
-<td><code>https://www.ofce.fr/pdf/etudes/2025/RTP-DRIC-2025-OFCE.pdf</code></td>
-<td><code>https://www.ofce.fr/pdf/etudes/2025/ofce-report-2025-rtp-dric-2025-ofce-fr.json</code></td>
+<td><code>https://ife.eco/ofce/pdf/etudes/2025/RTP-DRIC-2025-OFCE.pdf</code></td>
+<td><code>https://ife.eco/ofce/pdf/etudes/2025/ofce-report-2025-rtp-dric-2025-ofce-fr.json</code></td>
 </tr></tbody>
 </table>
 <p>Comment le fichier arrive sur le serveur :</p>
@@ -153,8 +153,8 @@ manifeste est déposé par FTP dans le dossier du PDF. Le déploiement de
 <code>webhome</code> ne supprime pas les fichiers qu’il n’a pas envoyés
 lui-même.</li>
 <li>
-<strong>PDF hébergé hors de <code>www.ofce.fr</code></strong>, par
-exemple sur <code>cepii.fr</code> : voir « Cas particuliers » plus
+<strong>PDF hébergé hors de <code>ife.eco/ofce/pdf/</code></strong>,
+par exemple sur <code>cepii.fr</code> : voir « Cas particuliers » plus
 bas.</li>
 </ul>
 </div>
@@ -524,7 +524,7 @@ par le rapport de collecte (voir
 <h2 id="exemple-complet">Exemple complet<a class="anchor" aria-label="anchor" href="#exemple-complet"></a>
 </h2>
 <p>Le manifeste de l’étude « L’Europe sous contrainte », publié à
-<code>https://www.ofce.fr/pdf/etudes/2025/ofce-report-2025-rtp-dric-2025-ofce-fr.json</code>
+<code>https://ife.eco/ofce/pdf/etudes/2025/ofce-report-2025-rtp-dric-2025-ofce-fr.json</code>
 (résumé raccourci ici) :</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">{</span></span>
 <span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>  <span class="dt">"schema_version"</span><span class="fu">:</span> <span class="st">"1.0"</span><span class="fu">,</span></span>
@@ -545,9 +545,9 @@ par le rapport de collecte (voir
 <span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a>  <span class="dt">"department"</span><span class="fu">:</span> <span class="ot">[</span><span class="st">"DRIC"</span><span class="ot">]</span><span class="fu">,</span></span>
 <span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a>  <span class="dt">"date_published"</span><span class="fu">:</span> <span class="st">"2025-10-03"</span><span class="fu">,</span></span>
 <span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a>  <span class="dt">"date_modified"</span><span class="fu">:</span> <span class="kw">null</span><span class="fu">,</span></span>
-<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a>  <span class="dt">"url"</span><span class="fu">:</span> <span class="st">"https://www.ofce.fr/pdf/etudes/2025/RTP-DRIC-2025-OFCE.pdf"</span><span class="fu">,</span></span>
-<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a>  <span class="dt">"pdf"</span><span class="fu">:</span> <span class="st">"https://www.ofce.fr/pdf/etudes/2025/RTP-DRIC-2025-OFCE.pdf"</span><span class="fu">,</span></span>
-<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a>  <span class="dt">"image"</span><span class="fu">:</span> <span class="st">"https://www.ofce.fr/images/rapport/couve-DRIC-2025.jpg"</span><span class="fu">,</span></span>
+<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a>  <span class="dt">"url"</span><span class="fu">:</span> <span class="st">"https://ife.eco/ofce/pdf/etudes/2025/RTP-DRIC-2025-OFCE.pdf"</span><span class="fu">,</span></span>
+<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a>  <span class="dt">"pdf"</span><span class="fu">:</span> <span class="st">"https://ife.eco/ofce/pdf/etudes/2025/RTP-DRIC-2025-OFCE.pdf"</span><span class="fu">,</span></span>
+<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a>  <span class="dt">"image"</span><span class="fu">:</span> <span class="st">"https://ife.eco/ofce/images/rapport/couve-DRIC-2025.jpg"</span><span class="fu">,</span></span>
 <span id="cb2-23"><a href="#cb2-23" tabindex="-1"></a>  <span class="dt">"doi"</span><span class="fu">:</span> <span class="kw">null</span><span class="fu">,</span></span>
 <span id="cb2-24"><a href="#cb2-24" tabindex="-1"></a>  <span class="dt">"auto_update"</span><span class="fu">:</span> <span class="kw">false</span></span>
 <span id="cb2-25"><a href="#cb2-25" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
@@ -574,7 +574,7 @@ ligne :</p>
 <span></span>
 <span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/validate_manifest.html">validate_manifest</a></span><span class="op">(</span><span class="st">"ofce-report-2025-rtp-dric-2025-ofce-fr.json"</span><span class="op">)</span></span>
 <span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/validate_manifest.html">validate_manifest</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span></span>
-<span>  <span class="st">"https://www.ofce.fr/pdf/etudes/2025/"</span>,</span>
+<span>  <span class="st">"https://ife.eco/ofce/pdf/etudes/2025/"</span>,</span>
 <span>  <span class="st">"ofce-report-2025-rtp-dric-2025-ofce-fr.json"</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">res</span><span class="op">$</span><span class="va">valid</span></span>
@@ -597,8 +597,8 @@ année : <code>WP2006-05.pdf</code>, daté du 2005-03-01, se déclare dans
 <code>registry/2005/ofce-wp-2006-5-fr.json</code>.</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">{</span></span>
 <span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="dt">"id"</span><span class="fu">:</span> <span class="st">"ofce-report-2025-rtp-dric-2025-ofce-fr"</span><span class="fu">,</span></span>
-<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="dt">"manifest_url"</span><span class="fu">:</span> <span class="st">"https://www.ofce.fr/pdf/etudes/2025/ofce-report-2025-rtp-dric-2025-ofce-fr.json"</span><span class="fu">,</span></span>
-<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  <span class="dt">"pdf_url"</span><span class="fu">:</span> <span class="st">"https://www.ofce.fr/pdf/etudes/2025/RTP-DRIC-2025-OFCE.pdf"</span><span class="fu">,</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="dt">"manifest_url"</span><span class="fu">:</span> <span class="st">"https://ife.eco/ofce/pdf/etudes/2025/ofce-report-2025-rtp-dric-2025-ofce-fr.json"</span><span class="fu">,</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  <span class="dt">"pdf_url"</span><span class="fu">:</span> <span class="st">"https://ife.eco/ofce/pdf/etudes/2025/RTP-DRIC-2025-OFCE.pdf"</span><span class="fu">,</span></span>
 <span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>  <span class="dt">"declared_at"</span><span class="fu">:</span> <span class="st">"2026-12-01T10:00:00Z"</span><span class="fu">,</span></span>
 <span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>  <span class="dt">"declared_by"</span><span class="fu">:</span> <span class="st">"xtimbeau"</span><span class="fu">,</span></span>
 <span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>  <span class="dt">"status"</span><span class="fu">:</span> <span class="st">"published"</span></span>
@@ -696,14 +696,14 @@ nom du manifeste ne changent pas.</li>
 </ul>
 </div>
 <div class="section level3">
-<h3 id="pdf-hébergé-hors-de-www-ofce-fr">PDF hébergé hors de <code>www.ofce.fr</code><a class="anchor" aria-label="anchor" href="#pdf-h%C3%A9berg%C3%A9-hors-de-www-ofce-fr"></a>
+<h3 id="pdf-hébergé-hors-de-ife-ecoofcepdf">PDF hébergé hors de <code>ife.eco/ofce/pdf/</code><a class="anchor" aria-label="anchor" href="#pdf-h%C3%A9berg%C3%A9-hors-de-ife-ecoofcepdf"></a>
 </h3>
 <p>Quand le PDF est sur un autre site, par exemple
 <code>cepii.fr</code>, le manifeste est quand même publié sur
-<code>www.ofce.fr</code> : il est ajouté au dépôt <code>webhome</code>
-sous <code>manifestes/{institution}/{annee}/{id}.json</code>, puis
-publié par le déploiement du site, à
-<code>https://www.ofce.fr/manifestes/{institution}/{annee}/{id}.json</code>.
+<code>ife.eco</code> : il est ajouté au dépôt <code>webhome</code> sous
+<code>manifestes/{institution}/{annee}/{id}.json</code>, puis publié par
+le déploiement du site, à
+<code>https://ife.eco/ofce/manifestes/{institution}/{annee}/{id}.json</code>.
 Dans le manifeste, <code>url</code> et <code>pdf</code> pointent vers le
 site d’origine.</p>
 </div>

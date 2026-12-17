@@ -41,13 +41,13 @@ publication dans la base.
 
 Le manifeste se nomme `{id}.json`, où `{id}` est l’identifiant de la
 publication (section suivante). Il se place **dans le même dossier que
-le PDF**, sur `www.ofce.fr`. Plusieurs PDF partagent souvent un même
-dossier : nommer le manifeste d’après l’identifiant évite toute
-confusion, et l’adresse ne contient jamais d’espace.
+le PDF**, sous `https://ife.eco/ofce/pdf/`. Plusieurs PDF partagent
+souvent un même dossier : nommer le manifeste d’après l’identifiant
+évite toute confusion, et l’adresse ne contient jamais d’espace.
 
 | PDF | Manifeste |
 |----|----|
-| `https://www.ofce.fr/pdf/etudes/2025/RTP-DRIC-2025-OFCE.pdf` | `https://www.ofce.fr/pdf/etudes/2025/ofce-report-2025-rtp-dric-2025-ofce-fr.json` |
+| `https://ife.eco/ofce/pdf/etudes/2025/RTP-DRIC-2025-OFCE.pdf` | `https://ife.eco/ofce/pdf/etudes/2025/ofce-report-2025-rtp-dric-2025-ofce-fr.json` |
 
 Comment le fichier arrive sur le serveur :
 
@@ -57,8 +57,8 @@ Comment le fichier arrive sur le serveur :
 - **Archive dont le PDF n’est que sur le serveur** : le manifeste est
   déposé par FTP dans le dossier du PDF. Le déploiement de `webhome` ne
   supprime pas les fichiers qu’il n’a pas envoyés lui-même.
-- **PDF hébergé hors de `www.ofce.fr`**, par exemple sur `cepii.fr` :
-  voir « Cas particuliers » plus bas.
+- **PDF hébergé hors de `ife.eco/ofce/pdf/`**, par exemple sur
+  `cepii.fr` : voir « Cas particuliers » plus bas.
 
 ## L’identifiant
 
@@ -217,7 +217,7 @@ Toutes les adresses sont absolues et commencent par `https://`.
 ## Exemple complet
 
 Le manifeste de l’étude « L’Europe sous contrainte », publié à
-`https://www.ofce.fr/pdf/etudes/2025/ofce-report-2025-rtp-dric-2025-ofce-fr.json`
+`https://ife.eco/ofce/pdf/etudes/2025/ofce-report-2025-rtp-dric-2025-ofce-fr.json`
 (résumé raccourci ici) :
 
 ``` json
@@ -240,9 +240,9 @@ Le manifeste de l’étude « L’Europe sous contrainte », publié à
   "department": ["DRIC"],
   "date_published": "2025-10-03",
   "date_modified": null,
-  "url": "https://www.ofce.fr/pdf/etudes/2025/RTP-DRIC-2025-OFCE.pdf",
-  "pdf": "https://www.ofce.fr/pdf/etudes/2025/RTP-DRIC-2025-OFCE.pdf",
-  "image": "https://www.ofce.fr/images/rapport/couve-DRIC-2025.jpg",
+  "url": "https://ife.eco/ofce/pdf/etudes/2025/RTP-DRIC-2025-OFCE.pdf",
+  "pdf": "https://ife.eco/ofce/pdf/etudes/2025/RTP-DRIC-2025-OFCE.pdf",
+  "image": "https://ife.eco/ofce/images/rapport/couve-DRIC-2025.jpg",
   "doi": null,
   "auto_update": false
 }
@@ -276,7 +276,7 @@ library(ofceweb)
 
 res <- validate_manifest("ofce-report-2025-rtp-dric-2025-ofce-fr.json")
 res <- validate_manifest(paste0(
-  "https://www.ofce.fr/pdf/etudes/2025/",
+  "https://ife.eco/ofce/pdf/etudes/2025/",
   "ofce-report-2025-rtp-dric-2025-ofce-fr.json"
 ))
 res$valid
@@ -301,8 +301,8 @@ une autre année : `WP2006-05.pdf`, daté du 2005-03-01, se déclare dans
 ``` json
 {
   "id": "ofce-report-2025-rtp-dric-2025-ofce-fr",
-  "manifest_url": "https://www.ofce.fr/pdf/etudes/2025/ofce-report-2025-rtp-dric-2025-ofce-fr.json",
-  "pdf_url": "https://www.ofce.fr/pdf/etudes/2025/RTP-DRIC-2025-OFCE.pdf",
+  "manifest_url": "https://ife.eco/ofce/pdf/etudes/2025/ofce-report-2025-rtp-dric-2025-ofce-fr.json",
+  "pdf_url": "https://ife.eco/ofce/pdf/etudes/2025/RTP-DRIC-2025-OFCE.pdf",
   "declared_at": "2026-12-01T10:00:00Z",
   "declared_by": "xtimbeau",
   "status": "published"
@@ -362,11 +362,11 @@ a `translation_id: null`.
   manifeste, puis `pdf_url`, `declared_at` et `declared_by` dans la
   déclaration. L’`id` et le nom du manifeste ne changent pas.
 
-### PDF hébergé hors de `www.ofce.fr`
+### PDF hébergé hors de `ife.eco/ofce/pdf/`
 
 Quand le PDF est sur un autre site, par exemple `cepii.fr`, le manifeste
-est quand même publié sur `www.ofce.fr` : il est ajouté au dépôt
-`webhome` sous `manifestes/{institution}/{annee}/{id}.json`, puis publié
-par le déploiement du site, à
-`https://www.ofce.fr/manifestes/{institution}/{annee}/{id}.json`. Dans
+est quand même publié sur `ife.eco` : il est ajouté au dépôt `webhome`
+sous `manifestes/{institution}/{annee}/{id}.json`, puis publié par le
+déploiement du site, à
+`https://ife.eco/ofce/manifestes/{institution}/{annee}/{id}.json`. Dans
 le manifeste, `url` et `pdf` pointent vers le site d’origine.

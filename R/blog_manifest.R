@@ -14,7 +14,8 @@
 #   toute la base : ne pas y toucher ;
 # - une entrée invalide est écartée du manifeste (avertissement), pour qu'un
 #   post fautif ne fige pas tout le blog dans la base ;
-# - `categories` (séries retirées) et `region` sont écrits dans la forme des
+# - `categories` (séries retirées) et la zone, lue dans la clé `zone` de
+#   l'en-tête et écrite dans le champ `region`, sont écrits dans la forme des
 #   listes du classement ; les valeurs hors liste sont gardées et signalées
 #   par un avertissement, sans rien écarter ;
 # - sans `jsonvalidate`, le manifeste est écrit sans contrôle.
@@ -104,7 +105,7 @@ blog_post_entry <- function(file, translated, gow, ecograph, root, base) {
   categories <- manifest_str_list(yml[["categories"]])
   if (serie)
     categories <- Filter(function(x) !tolower(x) %in% blog_series_labels, categories)
-  classement <- manifest_classement(categories, yml[["region"]])
+  classement <- manifest_classement(categories, yml[["zone"]])
 
   url <- paste0(base, lang, "/", folder, "/")
   image <- post_image_name(manifest_chr1(yml[["image"]]))

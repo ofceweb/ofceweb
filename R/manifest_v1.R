@@ -97,10 +97,12 @@ manifest_list_field <- function(name, yml, idx_yml = NULL) {
   v
 }
 
-# Zone (`region`) : `_quarto.yml` d'abord, puis frontmatter de `index.qmd`,
-# sinon NULL (écrit `null`).
-manifest_region <- function(yml, idx_yml = NULL) {
-  manifest_chr1(yml[["region"]]) %||% manifest_chr1(idx_yml[["region"]])
+# Zone (clé `zone` de l'en-tête, écrite dans le champ `region` du manifeste) :
+# `_quarto.yml` d'abord, puis frontmatter de `index.qmd`, sinon NULL (écrit
+# `null`). La clé `region` n'est pas lue : Typst la réserve à son réglage
+# régional.
+manifest_zone <- function(yml, idx_yml = NULL) {
+  manifest_chr1(yml[["zone"]]) %||% manifest_chr1(idx_yml[["zone"]])
 }
 
 # Identifiant stable `{institution}-{type}-{segments...}-{lang}`, en minuscules,

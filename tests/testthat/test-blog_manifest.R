@@ -196,9 +196,9 @@ test_that("la zone d'un billet est lue, et un libellé anglais est accepté (S2)
   avec_zone <- blog_post(
     "2026/20261117_GAMB", "Billet_IFE",
     yaml = c("title: Fiscalité foncière", "date: 2026-11-17", "author: X",
-             "categories: [\"fiscalite\"]", "region: FR"),
+             "categories: [\"fiscalite\"]", "zone: FR"),
     yaml_en = c("title: Taxing land", "date: 2026-11-17", "author: X",
-                "categories: [\"Taxation\"]", "region: fr")
+                "categories: [\"Taxation\"]", "zone: fr")
   )
   b <- local_blog(list(avec_zone))
   res <- blog_manifest(b$posts, b$root)
@@ -211,6 +211,21 @@ test_that("la zone d'un billet est lue, et un libellé anglais est accepté (S2)
   expect_equal(nrow(res$unlisted), 0L)
   expect_true(res$classified)
   expect_equal(nrow(res$excluded), 0L)
+})
+
+test_that("la clé region d'un billet, réglage régional de Typst, n'est pas lue comme zone", {
+  skip_if_not_installed("jsonvalidate")
+  local_mocked_bindings(classement_fetch = function() classement_blog)
+  avec_region <- blog_post(
+    "2026/20261117_GAMB", "Billet_IFE",
+    yaml = c("title: Fiscalité foncière", "date: 2026-11-17", "author: X",
+             "categories: [\"fiscalite\"]", "region: GB")
+  )
+  b <- local_blog(list(avec_region))
+  res <- blog_manifest(b$posts, b$root)
+
+  expect_null(entry(res, "ofce-post-2026-20261117-gamb-fr")$region)
+  expect_equal(nrow(res$unlisted), 0L)
 })
 
 test_that("les séries sont retirées avant le contrôle ; les valeurs hors liste sont gardées et listées", {

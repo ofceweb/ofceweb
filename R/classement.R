@@ -224,6 +224,8 @@ classement_fetch <- function() {
 # Thèmes et zone d'un manifeste écrit au rendu, dans la forme de la liste.
 # Sans liste, les valeurs restent telles quelles. Rend list(categories (liste
 # de chaînes), region (chaîne ou NULL), unlisted (tibble field/value), checked).
+# Dans `unlisted`, `field` vaut `categories` ou `zone`, la clé que l'auteur a
+# écrite dans l'en-tête.
 manifest_classement <- function(categories, region) {
   categories <- manifest_str_list(categories)
   region <- manifest_chr1(region)
@@ -238,7 +240,7 @@ manifest_classement <- function(categories, region) {
     categories = as.list(th$values),
     region = if (length(rg$values)) rg$values[[1]] else NULL,
     unlisted = classement_unlisted_rows(
-      c(rep("categories", length(th$unlisted)), rep("region", length(rg$unlisted))),
+      c(rep("categories", length(th$unlisted)), rep("zone", length(rg$unlisted))),
       c(th$unlisted, rg$unlisted)
     ),
     checked = TRUE

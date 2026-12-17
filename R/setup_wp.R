@@ -27,6 +27,12 @@
 #' `site-path` manquant (fichier édité à la main, ou créé avant cette
 #' fonctionnalité) soit toujours réparé.
 #'
+#' La zone du WP se saisit dans la clé `zone` de `_quarto.yml` : Quarto passe
+#' `region` à Typst, qui l'utilise comme réglage régional. Sur un
+#' `_quarto.yml` créé avec ofceweb 1.2.0, une clé `region:` vide et son
+#' commentaire sont remplacés par `zone:` et le commentaire à jour ; une clé
+#' `region` remplie est laissée en place, avec un message si `zone` est vide.
+#'
 #' En revanche, les **workflows GitHub Actions** (`.github/workflows/`) sont
 #' **toujours mis à jour** depuis la version de référence du package : ils ne
 #' doivent pas être modifiés manuellement par l'utilisateur, et chaque appel à
@@ -330,6 +336,8 @@ setup_wp <- function(
     tmpl_status["_quarto.yml"] <- "copié"
   } else {
     tmpl_status["_quarto.yml"] <- "existant"
+    # Gabarit 1.2.0 : la zone passe de `region`, lue par Typst, à `zone`.
+    yaml_migrate_zone(dest_yaml)
   }
 
   # ---- 6. copie index.qmd (si absent) ---------------------------------------

@@ -39,7 +39,8 @@ Même schéma que [wp_manifest()] (`schema_version: "1.0"`), avec :
   Une série qui n'est pas une valeur admise d'`institution` retombe sur la
   règle des WP ([wp_manifest()]).
 * `translation_id`, `title`, `authors`, `categories`, `keywords`, `jel`,
-  `region`, `date_published` et `pdf` : voir [wp_manifest()].
+  `region` (lue dans la clé `zone`), `date_published` et `pdf` : voir
+  [wp_manifest()].
 
 Les champs historiques `pb`, `version`, `stage`, `pdf-path`, `source-repo`
 et `ofceweb-version` sont conservés (lus par `deploy_pb()` et

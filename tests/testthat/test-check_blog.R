@@ -29,17 +29,24 @@ test_that("check_blog() warns for a value outside the lists, series removed firs
   dir <- withr::local_tempdir()
   write_qmd(dir, "index.qmd", yaml_lines = c(
     "title: Mer", "author: Alice", "date: 2024-01-01", "ecograph: true",
-    "categories: [environnement, EcoGraph]", "region: FR"
+    "categories: [environnement, EcoGraph]", "zone: FR"
   ))
   expect_equal(diag_status(check_blog(dir, verbose = FALSE), "classement"), "ok")
 
   write_qmd(dir, "index.qmd", yaml_lines = c(
-    "title: Mer", "author: Alice", "date: 2024-01-01", "categories: [Climat]", "region: france"
+    "title: Mer", "author: Alice", "date: 2024-01-01", "categories: [Climat]", "zone: france"
   ))
   df <- check_blog(dir, verbose = FALSE)
   expect_equal(diag_status(df, "classement"), "warning")
   expect_match(df$message[df$field == "classement"], "« Climat »", fixed = TRUE)
+  expect_match(df$message[df$field == "classement"], "zone : « france »", fixed = TRUE)
   expect_equal(nrow(df[df$status == "error", ]), 0L)
+
+  # region est le réglage régional de Typst : la vérification n'en dit rien.
+  write_qmd(dir, "index.qmd", yaml_lines = c(
+    "title: Mer", "author: Alice", "date: 2024-01-01", "categories: [Environnement]", "region: GB"
+  ))
+  expect_equal(diag_status(check_blog(dir, verbose = FALSE), "classement"), "ok")
 })
 
 test_that("check_blog() errors when required frontmatter fields are missing", {

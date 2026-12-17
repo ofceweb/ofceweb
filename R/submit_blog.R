@@ -158,7 +158,7 @@ check_blog <- function(path = ".", verbose = TRUE) {
     cl_categories <- manifest_str_list(yml[["categories"]])
     if (isTRUE(yml[["gow"]]) || isTRUE(yml[["ecograph"]]))
       cl_categories <- Filter(function(x) !tolower(x) %in% blog_series_labels, cl_categories)
-    cl_diag <- classement_diag(cl_categories, yml[["region"]])
+    cl_diag <- classement_diag(cl_categories, yml[["zone"]])
     add_diag(cl_diag$field, cl_diag$status, cl_diag$message)
 
     for (field in c("bibliography", "image", "csl")) {

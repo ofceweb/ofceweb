@@ -474,3 +474,77 @@ yaml_patch_frontmatter_block <- function(path, key_path, value) {
   writeLines(c(before, fm, after), path)
   invisible(path)
 }
+
+# Commentaire du gabarit 1.2.0 au-dessus de `region:`, et celui qui le
+# remplace au-dessus de `zone:`. Le second doit rester identique aux gabarits
+# inst/setup_wp/_quarto.yml et inst/setup_pb/_quarto.yml.
+zone_comment_1_2_0 <- "# region : code d'une zone de la même liste (ex. fr), ou vide."
+zone_comment <- c(
+  "# zone : code d'une zone de la même liste (ex. fr), ou vide.",
+  "#   Ne pas utiliser `region` : Typst la lit comme réglage régional."
+)
+
+# Is the top-level `key` on line `i` empty: no value, or `~`, `null`, `""`,
+# `''` (what YAML reads as an absent value), and no indented block below?
+yaml_top_level_empty <- function(lines, i, key) {
+  pat <- paste0("^", yaml_key_regex(key), ":\\s*(~|null|\"\"|'')?\\s*(#.*)?$")
+  grepl(pat, lines[[i]]) && yaml_block_end(lines, i, 0L) == i
+}
+
+#' Replace the 1.2.0 template's `region:` key with `zone:` in `_quarto.yml`
+#'
+#' ofceweb 1.2.2 reads a document's zone from the `zone` header key, because
+#' Quarto passes `region` to Typst, which uses it as its regional setting. A
+#' `_quarto.yml` created from the 1.2.0 template has an empty `region:` key
+#' under a comment telling the author to write the zone there. This edits the
+#' raw lines, so the author's comments and layout are kept:
+#'
+#' * empty `region` and no `zone`: `region:` becomes `zone:`, and the exact
+#'   1.2.0 comment is replaced by the new one (`"migrated"`);
+#' * empty `region` and a `zone` key: the `region:` line and the 1.2.0
+#'   comment are removed, no second `zone` key is added (`"removed"`);
+#' * filled `region` and no filled `zone`: nothing changes, a warning says
+#'   the zone now goes in `zone` (`"kept"`);
+#' * otherwise (no `region`, or both filled): nothing changes, silently
+#'   (`"none"`).
+#'
+#' The file is rewritten only when it changes; other lines stay identical.
+#'
+#' @param path Path to `_quarto.yml`.
+#' @returns Invisibly, `"migrated"`, `"removed"`, `"kept"` or `"none"`.
+#' @keywords internal
+yaml_migrate_zone <- function(path) {
+  lines <- readLines(path, warn = FALSE)
+  i_region <- yaml_find_top_level(lines, "region")
+  if (is.na(i_region)) return(invisible("none"))
+  i_zone <- yaml_find_top_level(lines, "zone")
+
+  if (!yaml_top_level_empty(lines, i_region, "region")) {
+    if (!is.na(i_zone) && !yaml_top_level_empty(lines, i_zone, "zone")) {
+      return(invisible("none"))
+    }
+    cli::cli_alert_warning(paste(
+      "`region` n'est plus lue comme zone : la zone se saisit maintenant dans `zone`,",
+      "et `region` sert au réglage régional de Typst (code pays à deux lettres, ex. FR)."
+    ))
+    return(invisible("kept"))
+  }
+
+  i_comment <- which(lines == zone_comment_1_2_0)
+  if (is.na(i_zone)) {
+    lines[[i_region]] <- sub("^region:", "zone:", lines[[i_region]])
+    if (length(i_comment)) {
+      i <- i_comment[[1L]]
+      lines <- append(lines[-i], zone_comment, after = i - 1L)
+    }
+    status <- "migrated"
+  } else {
+    lines <- lines[-c(i_region, utils::head(i_comment, 1L))]
+    status <- "removed"
+  }
+  writeLines(lines, path)
+  if (status == "migrated") {
+    cli::cli_alert_success("Clé `region` remplacée par `zone` dans `_quarto.yml` : la zone se saisit dans `zone`.")
+  }
+  invisible(status)
+}

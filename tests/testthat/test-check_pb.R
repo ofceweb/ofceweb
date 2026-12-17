@@ -38,6 +38,20 @@ test_that("check_pb() warns for a value outside the lists, read in index.qmd (CA
   expect_no_match(df$message[df$field == "classement"], "fiscalite", fixed = TRUE)
 })
 
+test_that("check_pb() warns, without blocking, for a zone outside the lists", {
+  dir <- local_git_tempdir()
+  local_mocked_bindings(
+    fetch_pb_entries = function(...) NULL,
+    fetch_pb_series_index = function(...) pb_test_series_index(),
+    classement_fetch = function() list(themes = list(), regions = list(list(code = "fr", fr = "France", en = "France")))
+  )
+  write_quarto_yml(dir, list(ofce_pb = TRUE, pb_series = "ife", zone = "mars"))
+  write_qmd(dir, "index.qmd", yaml_lines = "title: Un PB")
+  df <- check_pb(dir, verbose = FALSE)
+  expect_equal(diag_status(df, "classement"), "warning")
+  expect_match(df$message[df$field == "classement"], "zone : « mars »", fixed = TRUE)
+})
+
 test_that("check_pb() passes the local pb_series (default 'ofce') to the registry diagnostic", {
   dir <- local_git_tempdir()
   gert::git_remote_add(url = "https://github.com/ofce/pb-x.git", name = "origin", repo = dir)

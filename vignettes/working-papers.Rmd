@@ -124,7 +124,7 @@ Après `setup_wp()`, `_quarto.yml` est déjà correct et cohérent (`draft`,
 `wp`, `annee`, `site-path`, `citation.*`) : éditez-le ainsi que
 `index.qmd` pour renseigner les métadonnées définitives (auteurs,
 résumé, date, thèmes et zone) et bien sûr le contenu avant de commiter.
-Les thèmes (`categories`) et la zone (`region`) se choisissent dans les
+Les thèmes (`categories`) et la zone (`zone`) se choisissent dans les
 listes fermées de l'institut : voir `vignette("classement")`.
 
 Vous trouverez dans le package `{ofce}` de nombreux outils pour faciliter le travail de rédaction et de mise en page. le [site de référence du package `{ofce}`](https://ofce.github.io/ofce) documente les meilleurs pratiques.

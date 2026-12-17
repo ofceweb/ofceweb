@@ -1,5 +1,35 @@
 # Changelog
 
+## ofceweb 1.2.2
+
+- La zone d’un document de travail, d’un policy brief ou d’un billet du
+  blog se saisit maintenant dans la clé `zone` de l’en-tête, et non plus
+  dans `region`. Quarto passe `region` à Typst, qui s’en sert comme
+  réglage régional du PDF et n’accepte qu’un code pays à deux lettres :
+  une zone comme `world` empêchait la compilation du PDF, et `fr` ou
+  `eu` changeaient son réglage régional.
+  [`wp_manifest()`](https://ofceweb.github.io/ofceweb/reference/wp_manifest.md),
+  [`pb_manifest()`](https://ofceweb.github.io/ofceweb/reference/pb_manifest.md)
+  et le manifeste du blog lisent `zone` et l’écrivent dans le champ
+  `region` du manifeste ; ils ne lisent plus `region` dans l’en-tête,
+  laissée au réglage de Typst.
+  [`check_wp()`](https://ofceweb.github.io/ofceweb/reference/check_wp.md),
+  [`check_pb()`](https://ofceweb.github.io/ofceweb/reference/check_pb.md)
+  et
+  [`check_blog()`](https://ofceweb.github.io/ofceweb/reference/check_blog.md)
+  nomment `zone` dans la ligne `classement`. Les gabarits des WP et des
+  PB livrent `zone:`. Dans un dépôt existant,
+  [`setup_wp()`](https://ofceweb.github.io/ofceweb/reference/setup_wp.md)
+  et
+  [`setup_pb()`](https://ofceweb.github.io/ofceweb/reference/setup_pb.md)
+  remplacent la clé `region:` vide du gabarit 1.2.0 et son commentaire
+  par `zone:` ; une clé `region` remplie reste en place, avec un message
+  quand `zone` est vide. Le manifeste, son schéma, la base des contenus
+  et la collecte gardent le champ `region`, que garde aussi un manifeste
+  JSON écrit à la main. Une version d’ofceweb antérieure à 1.2.2 ne lit
+  pas `zone`. Voir
+  [`vignette("classement")`](https://ofceweb.github.io/ofceweb/articles/classement.md).
+
 ## ofceweb 1.2.1
 
 - `jsonvalidate` est maintenant installé avec `ofceweb` (il passe de

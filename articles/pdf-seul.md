@@ -206,10 +206,11 @@ explique le modèle.
 **Facultatifs**, à remplir quand l’information existe : `parent` (pour
 un article de la Revue, l’`id` de son numéro), `subtitle`, `abstract`,
 `department`, `region` (le code d’une zone de `classement.yml`, par
-exemple `"fr"`), `date_modified`, `image`, `doi`. La casse et les
-accents des thèmes et de la zone n’ont pas d’importance : la base garde
-la forme de la liste. Une valeur hors liste est signalée par le rapport
-de collecte (voir
+exemple `"fr"` ; le manifeste JSON garde ce nom de champ, alors que
+l’en-tête d’un document Quarto utilise la clé `zone`), `date_modified`,
+`image`, `doi`. La casse et les accents des thèmes et de la zone n’ont
+pas d’importance : la base garde la forme de la liste. Une valeur hors
+liste est signalée par le rapport de collecte (voir
 [`vignette("classement")`](https://ofceweb.github.io/ofceweb/articles/classement.md)).
 
 Toutes les adresses sont absolues et commencent par `https://`.

@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ofceweb</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -82,11 +82,11 @@
     
 <p>Chaque contenu de la base des contenus porte des
 <strong>thèmes</strong> (champ <code>categories</code>) et, s’il y a
-lieu, une <strong>zone</strong> géographique (champ
-<code>region</code>). Le site les affiche en étiquettes et par un
-drapeau, et sa recherche filtre par thème et par zone. Pour que ces
-filtres fonctionnent, les valeurs viennent de deux listes fermées,
-arrêtées par l’institut.</p>
+lieu, une <strong>zone</strong> géographique (champ <code>region</code>
+du manifeste, clé <code>zone</code> de l’en-tête d’un document). Le site
+les affiche en étiquettes et par un drapeau, et sa recherche filtre par
+thème et par zone. Pour que ces filtres fonctionnent, les valeurs
+viennent de deux listes fermées, arrêtées par l’institut.</p>
 <div class="section level2">
 <h2 id="où-sont-les-listes">Où sont les listes<a class="anchor" aria-label="anchor" href="#o%C3%B9-sont-les-listes"></a>
 </h2>
@@ -131,24 +131,32 @@ de frappe, pluriel, mot en plus) rend la valeur hors liste.</p>
 <p>Dans <code>_quarto.yml</code> (ou dans l’en-tête de
 <code>index.qmd</code>) :</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">categories</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">Politique budgétaire</span><span class="kw">,</span><span class="at"> Dette publique</span><span class="kw">]</span></span>
-<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">region</span><span class="kw">:</span><span class="at"> fr</span></span></code></pre></div>
-<p>Les dépôts créés avec une version d’ofceweb antérieure à 1.2.0 n’ont
-pas la clé <code>region</code> dans <code>_quarto.yml</code> :
-ajoutez-la à la main, à côté de <code>categories</code>, puis mettez
-ofceweb à jour. Une version plus ancienne d’ofceweb ne lit pas la
-zone.</p>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">zone</span><span class="kw">:</span><span class="at"> fr</span></span></code></pre></div>
+<p>N’écrivez pas la zone dans <code>region</code> : Quarto passe cette
+clé à Typst, qui s’en sert comme réglage régional du PDF et n’accepte
+qu’un code pays à deux lettres. Une zone comme <code>world</code> y
+empêcherait la compilation du PDF.</p>
+<p>Mettez d’abord ofceweb à jour : une version antérieure à 1.2.2 ne lit
+pas <code>zone</code>. Dans un dépôt créé avant 1.2.2, relancez ensuite
+<code><a href="../reference/setup_wp.html">setup_wp()</a></code> ou <code><a href="../reference/setup_pb.html">setup_pb()</a></code> : une clé
+<code>region:</code> vide du gabarit 1.2.0 est remplacée par
+<code>zone:</code>, avec son commentaire. Une clé <code>region</code>
+remplie reste en place, et un message rappelle que la zone se saisit
+dans <code>zone</code>. Un dépôt créé avant 1.2.0 n’a aucune des deux
+clés : ajoutez <code>zone:</code> à la main, à côté de
+<code>categories</code>.</p>
 </div>
 <div class="section level3">
 <h3 id="billet-du-blog-ou-écographe">Billet du blog ou Écographe<a class="anchor" aria-label="anchor" href="#billet-du-blog-ou-%C3%A9cographe"></a>
 </h3>
 <p>Dans l’en-tête du billet :</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">categories</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="st">"Politique budgétaire"</span><span class="kw">,</span><span class="at"> </span><span class="st">"Écographe"</span><span class="kw">]</span></span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">region</span><span class="kw">:</span><span class="at"> fr</span></span></code></pre></div>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">zone</span><span class="kw">:</span><span class="at"> fr</span></span></code></pre></div>
 <p>Les libellés de série (« Écographe », « EcoGraph ») restent dans
 l’en-tête pour l’affichage du blog ; ils ne sont pas des thèmes et ne
 sont pas contrôlés. Dans la traduction anglaise :</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">categories</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="st">"Fiscal policy"</span><span class="kw">]</span></span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">region</span><span class="kw">:</span><span class="at"> fr</span></span></code></pre></div>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">zone</span><span class="kw">:</span><span class="at"> fr</span></span></code></pre></div>
 <p>Le blog affiche ses étiquettes telles qu’elles sont écrites dans
 l’en-tête.</p>
 </div>
@@ -159,6 +167,11 @@ l’en-tête.</p>
 <code><a href="../articles/pdf-seul.html">vignette("pdf-seul")</a></code>) :</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="st">"categories"</span><span class="er">:</span> <span class="ot">[</span><span class="st">"Politique budgétaire"</span><span class="ot">]</span><span class="er">,</span></span>
 <span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="st">"region"</span><span class="er">:</span> <span class="st">"fr"</span><span class="er">,</span></span></code></pre></div>
+<p>Un manifeste JSON garde le champ <code>region</code> : seul l’en-tête
+d’un document Quarto utilise <code>zone</code>, parce que Typst réserve
+<code>region</code> à son réglage régional. Au rendu, ofceweb lit
+<code>zone</code> dans l’en-tête et l’écrit dans le champ
+<code>region</code> du manifeste.</p>
 </div>
 </div>
 <div class="section level2">

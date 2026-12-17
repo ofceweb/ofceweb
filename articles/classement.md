@@ -2,10 +2,10 @@
 
 Chaque contenu de la base des contenus porte des **thèmes** (champ
 `categories`) et, s’il y a lieu, une **zone** géographique (champ
-`region`). Le site les affiche en étiquettes et par un drapeau, et sa
-recherche filtre par thème et par zone. Pour que ces filtres
-fonctionnent, les valeurs viennent de deux listes fermées, arrêtées par
-l’institut.
+`region` du manifeste, clé `zone` de l’en-tête d’un document). Le site
+les affiche en étiquettes et par un drapeau, et sa recherche filtre par
+thème et par zone. Pour que ces filtres fonctionnent, les valeurs
+viennent de deux listes fermées, arrêtées par l’institut.
 
 ## Où sont les listes
 
@@ -54,13 +54,24 @@ Dans `_quarto.yml` (ou dans l’en-tête de `index.qmd`) :
 
 ``` yaml
 categories: [Politique budgétaire, Dette publique]
-region: fr
+zone: fr
 ```
 
-Les dépôts créés avec une version d’ofceweb antérieure à 1.2.0 n’ont pas
-la clé `region` dans `_quarto.yml` : ajoutez-la à la main, à côté de
-`categories`, puis mettez ofceweb à jour. Une version plus ancienne
-d’ofceweb ne lit pas la zone.
+N’écrivez pas la zone dans `region` : Quarto passe cette clé à Typst,
+qui s’en sert comme réglage régional du PDF et n’accepte qu’un code pays
+à deux lettres. Une zone comme `world` y empêcherait la compilation du
+PDF.
+
+Mettez d’abord ofceweb à jour : une version antérieure à 1.2.2 ne lit
+pas `zone`. Dans un dépôt créé avant 1.2.2, relancez ensuite
+[`setup_wp()`](https://ofceweb.github.io/ofceweb/reference/setup_wp.md)
+ou
+[`setup_pb()`](https://ofceweb.github.io/ofceweb/reference/setup_pb.md)
+: une clé `region:` vide du gabarit 1.2.0 est remplacée par `zone:`,
+avec son commentaire. Une clé `region` remplie reste en place, et un
+message rappelle que la zone se saisit dans `zone`. Un dépôt créé avant
+1.2.0 n’a aucune des deux clés : ajoutez `zone:` à la main, à côté de
+`categories`.
 
 ### Billet du blog ou Écographe
 
@@ -68,7 +79,7 @@ Dans l’en-tête du billet :
 
 ``` yaml
 categories: ["Politique budgétaire", "Écographe"]
-region: fr
+zone: fr
 ```
 
 Les libellés de série (« Écographe », « EcoGraph ») restent dans
@@ -77,7 +88,7 @@ sont pas contrôlés. Dans la traduction anglaise :
 
 ``` yaml
 categories: ["Fiscal policy"]
-region: fr
+zone: fr
 ```
 
 Le blog affiche ses étiquettes telles qu’elles sont écrites dans
@@ -93,6 +104,11 @@ Dans le manifeste écrit à la main (voir
 "categories": ["Politique budgétaire"],
 "region": "fr",
 ```
+
+Un manifeste JSON garde le champ `region` : seul l’en-tête d’un document
+Quarto utilise `zone`, parce que Typst réserve `region` à son réglage
+régional. Au rendu, ofceweb lit `zone` dans l’en-tête et l’écrit dans le
+champ `region` du manifeste.
 
 ## Ce que vous voyez au rendu
 

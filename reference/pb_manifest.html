@@ -13,7 +13,7 @@ normalisé et l'écrit à la racine du dépôt (pour être commité) et dans
 
     <a class="navbar-brand me-2" href="../index.html">ofceweb</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -94,7 +94,8 @@ par le couple (`pb_series`, `pb`), pas par `pb` seul.</p>
   Une série qui n'est pas une valeur admise d'`institution` retombe sur la
   règle des WP ([wp_manifest()]).
 * `translation_id`, `title`, `authors`, `categories`, `keywords`, `jel`,
-  `region`, `date_published` et `pdf` : voir [wp_manifest()].</p>
+  `region` (lue dans la clé `zone`), `date_published` et `pdf` : voir
+  [wp_manifest()].</p>
 <p>Les champs historiques `pb`, `version`, `stage`, `pdf-path`, `source-repo`
 et `ofceweb-version` sont conservés (lus par `deploy_pb()` et
 `ftp_deploy.yml`).</p>

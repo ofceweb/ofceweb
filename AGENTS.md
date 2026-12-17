@@ -518,6 +518,20 @@ calls them by name, in repos already deployed. Variables keep their
   label to itself, so the base keeps the language written; a zone code
   to the code), `classement_apply()` replaces recognized values, keeps
   unlisted ones as written and drops duplicates after replacement.
+- A document’s or post’s zone is read from the `zone` header key
+  (`manifest_zone()` in `R/manifest_v1.R`, `blog_post_entry()`,
+  [`check_blog()`](https://ofceweb.github.io/ofceweb/reference/check_blog.md))
+  and written to the manifest’s `region` field; the header key `region`
+  is never read, because Quarto passes it to Typst as its regional
+  setting (two-letter country code only). The manifest, the schema, the
+  base and the collection keep `region`. Unlisted rows name the field
+  `zone`, the key the author wrote.
+  [`yaml_migrate_zone()`](https://ofceweb.github.io/ofceweb/reference/yaml_migrate_zone.md)
+  (`R/yaml_patch.R`), called by
+  [`setup_wp()`](https://ofceweb.github.io/ofceweb/reference/setup_wp.md)/[`setup_pb()`](https://ofceweb.github.io/ofceweb/reference/setup_pb.md)
+  on an existing `_quarto.yml`, replaces the 1.2.0 template’s empty
+  `region:` key and its comment by `zone:`; a filled `region` is left in
+  place, with a message only when `zone` is empty.
 - At render time, `classement_fetch()` downloads the lists from
   `raw.githubusercontent.com` (10 s, no token) once per session (result
   cached in `.manifest_cache`, `NULL` when unreachable or invalid;
@@ -780,11 +794,11 @@ calls them by name, in repos already deployed. Variables keep their
 - `id` = `{institution}-{post|gow}-{annee}-{dossier}-{lang}`, folder
   lowercased with `_` → `-`. The `id` is immutable in the content base:
   never change this rule.
-- `categories` (series labels removed first) and `region` go through
-  `manifest_classement()`; unlisted values are kept and returned in
-  `unlisted` (`file`, `field`, `value`), reported by
-  `write_blog_manifest()` in one warning, never excluded. Unreachable
-  lists: one `cli_alert_warning()` line.
+- `categories` (series labels removed first) and the `zone` header key
+  (written to `region`) go through `manifest_classement()`; unlisted
+  values are kept and returned in `unlisted` (`file`, `field`, `value`),
+  reported by `write_blog_manifest()` in one warning, never excluded.
+  Unreachable lists: one `cli_alert_warning()` line.
 - Each entry is checked with `manifest_check_one()`; an invalid entry,
   or a second entry with the same `id`, is dropped and reported in one
   warning, so that one faulty post never freezes the whole blog in the

@@ -150,7 +150,7 @@ Après
 `site-path`, `citation.*`) : éditez-le ainsi que `index.qmd` pour
 renseigner les métadonnées définitives (auteurs, résumé, date, thèmes et
 zone) et bien sûr le contenu avant de commiter. Les thèmes
-(`categories`) et la zone (`region`) se choisissent dans les listes
+(`categories`) et la zone (`zone`) se choisissent dans les listes
 fermées de l’institut : voir
 [`vignette("classement")`](https://ofceweb.github.io/ofceweb/articles/classement.md).
 

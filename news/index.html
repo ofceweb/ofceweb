@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ofceweb</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,6 +44,10 @@
 
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.2.2" id="ofceweb-122">ofceweb 1.2.2<a class="anchor" aria-label="anchor" href="#ofceweb-122"></a></h2>
+<ul><li>La zone d’un document de travail, d’un policy brief ou d’un billet du blog se saisit maintenant dans la clé <code>zone</code> de l’en-tête, et non plus dans <code>region</code>. Quarto passe <code>region</code> à Typst, qui s’en sert comme réglage régional du PDF et n’accepte qu’un code pays à deux lettres : une zone comme <code>world</code> empêchait la compilation du PDF, et <code>fr</code> ou <code>eu</code> changeaient son réglage régional. <code><a href="../reference/wp_manifest.html">wp_manifest()</a></code>, <code><a href="../reference/pb_manifest.html">pb_manifest()</a></code> et le manifeste du blog lisent <code>zone</code> et l’écrivent dans le champ <code>region</code> du manifeste ; ils ne lisent plus <code>region</code> dans l’en-tête, laissée au réglage de Typst. <code><a href="../reference/check_wp.html">check_wp()</a></code>, <code><a href="../reference/check_pb.html">check_pb()</a></code> et <code><a href="../reference/check_blog.html">check_blog()</a></code> nomment <code>zone</code> dans la ligne <code>classement</code>. Les gabarits des WP et des PB livrent <code>zone:</code>. Dans un dépôt existant, <code><a href="../reference/setup_wp.html">setup_wp()</a></code> et <code><a href="../reference/setup_pb.html">setup_pb()</a></code> remplacent la clé <code>region:</code> vide du gabarit 1.2.0 et son commentaire par <code>zone:</code> ; une clé <code>region</code> remplie reste en place, avec un message quand <code>zone</code> est vide. Le manifeste, son schéma, la base des contenus et la collecte gardent le champ <code>region</code>, que garde aussi un manifeste JSON écrit à la main. Une version d’ofceweb antérieure à 1.2.2 ne lit pas <code>zone</code>. Voir <code><a href="../articles/classement.html">vignette("classement")</a></code>.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.2.1" id="ofceweb-121">ofceweb 1.2.1<a class="anchor" aria-label="anchor" href="#ofceweb-121"></a></h2>
 <ul><li>

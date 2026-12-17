@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ofceweb</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -511,12 +511,13 @@ en français ou en anglais ; <code>[]</code> si aucun</td>
 <code>parent</code> (pour un article de la Revue, l’<code>id</code> de
 son numéro), <code>subtitle</code>, <code>abstract</code>,
 <code>department</code>, <code>region</code> (le code d’une zone de
-<code>classement.yml</code>, par exemple <code>"fr"</code>),
-<code>date_modified</code>, <code>image</code>, <code>doi</code>. La
-casse et les accents des thèmes et de la zone n’ont pas d’importance :
-la base garde la forme de la liste. Une valeur hors liste est signalée
-par le rapport de collecte (voir
-<code><a href="../articles/classement.html">vignette("classement")</a></code>).</p>
+<code>classement.yml</code>, par exemple <code>"fr"</code> ; le
+manifeste JSON garde ce nom de champ, alors que l’en-tête d’un document
+Quarto utilise la clé <code>zone</code>), <code>date_modified</code>,
+<code>image</code>, <code>doi</code>. La casse et les accents des thèmes
+et de la zone n’ont pas d’importance : la base garde la forme de la
+liste. Une valeur hors liste est signalée par le rapport de collecte
+(voir <code><a href="../articles/classement.html">vignette("classement")</a></code>).</p>
 <p>Toutes les adresses sont absolues et commencent par
 <code>https://</code>.</p>
 </div>

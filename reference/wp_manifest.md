@@ -45,18 +45,19 @@ inconnue. Le champ \`institut\` (logos Typst) n'est pas lu. \* \`type =
 \`affiliation\`/\`orcid\` restent dans \`\_quarto.yml\`. \*
 \`categories\`, \`keywords\`, \`jel\` : listes lues dans
 \`\_quarto.yml\`, sinon dans le frontmatter de \`index.qmd\`, sinon
-\`\[\]\` ; codes JEL en majuscules. \* \`region\` : zone lue dans
-\`\_quarto.yml\`, sinon dans \`index.qmd\`, sinon \`null\`. \*
-\`categories\` et \`region\` sont écrits dans la forme des listes du
-classement (\`classement.yml\` de \`ofceweb/contentdb\`, lu en ligne une
-fois par session) quand la valeur n'en diffère que par la casse ou les
-accents ; une valeur hors liste est gardée telle quelle (\[check_wp()\]
-la signale). Sans accès aux listes, les valeurs sont écrites telles
-quelles. \* \`date_published\` (clé YAML \`date\`) et \`date_modified\`.
-\* \`url\` : pour un WP publié, URL \*\*stable\*\*
-\`https://www.ofce.fr/wp/annee/wp/\`, sans segment de version (une
-redirection y mène à la dernière version) ; en staging, URL versionnée
-\`staging.ofce.fr/repo/version/\`. \* \`pdf\` : URL absolue
+\`\[\]\` ; codes JEL en majuscules. \* \`region\` : zone lue dans la clé
+\`zone\` de \`\_quarto.yml\`, sinon de \`index.qmd\`, sinon \`null\`. La
+clé \`region\` de l'en-tête n'est pas lue : Quarto la passe à Typst, qui
+s'en sert comme réglage régional. \* \`categories\` et \`region\` sont
+écrits dans la forme des listes du classement (\`classement.yml\` de
+\`ofceweb/contentdb\`, lu en ligne une fois par session) quand la valeur
+n'en diffère que par la casse ou les accents ; une valeur hors liste est
+gardée telle quelle (\[check_wp()\] la signale). Sans accès aux listes,
+les valeurs sont écrites telles quelles. \* \`date_published\` (clé YAML
+\`date\`) et \`date_modified\`. \* \`url\` : pour un WP publié, URL
+\*\*stable\*\* \`https://www.ofce.fr/wp/annee/wp/\`, sans segment de
+version (une redirection y mène à la dernière version) ; en staging, URL
+versionnée \`staging.ofce.fr/repo/version/\`. \* \`pdf\` : URL absolue
 (\`https://www.ofce.fr/pdf-path\`) ou \`NULL\` tant que \`pdf-path\` est
 inconnu.
 

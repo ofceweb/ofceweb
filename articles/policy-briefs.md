@@ -150,8 +150,8 @@ Après
 [`setup_pb()`](https://ofceweb.github.io/ofceweb/reference/setup_pb.md),
 éditez `_quarto.yml` et `index.qmd` pour les métadonnées définitives
 (auteurs, résumé, date, `institut`, `pb_series`, thèmes et zone) et le
-contenu avant de commiter. Les thèmes (`categories`) et la zone
-(`region`) se choisissent dans les listes fermées de l’institut : voir
+contenu avant de commiter. Les thèmes (`categories`) et la zone (`zone`)
+se choisissent dans les listes fermées de l’institut : voir
 [`vignette("classement")`](https://ofceweb.github.io/ofceweb/articles/classement.md).
 
 ------------------------------------------------------------------------

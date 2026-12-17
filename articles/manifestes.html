@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ofceweb</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -137,8 +137,9 @@ de <code><a href="../reference/wp_manifest.html">wp_manifest()</a></code> (<code
 <code>status</code>, <code>manifest_url</code> et
 <code>collected_at</code> sont réservés à l’agrégateur et interdits dans
 un manifeste source ;</li>
-<li>pour <code>categories</code> et <code>region</code>, seule la forme
-est contrôlée ; les valeurs hors des listes fermées de
+<li>pour <code>categories</code> et <code>region</code> (saisie dans la
+clé <code>zone</code> de l’en-tête d’un document), seule la forme est
+contrôlée ; les valeurs hors des listes fermées de
 <code>classement.yml</code> (dépôt <code>contentdb</code>) sont
 signalées au rendu et par le rapport de collecte, sans écarter le
 contenu (voir <code><a href="../articles/classement.html">vignette("classement")</a></code>).</li>
@@ -252,17 +253,17 @@ vient du nom du fichier (<code>.en.qmd</code>), pas de l’en-tête.</p>
 <p>Les autres champs viennent de l’en-tête du post : <code>title</code>,
 <code>subtitle</code>, <code>authors</code> (les noms de
 <code>author</code>), <code>abstract</code> (<code>description</code>),
-<code>categories</code>, <code>region</code>,
-<code>date_published</code> (<code>date</code>) et <code>image</code>.
-<code>categories</code> et <code>region</code> sont écrits dans la forme
-des listes du classement quand la valeur n’en diffère que par la casse
-ou les accents, et les billets qui ont une valeur hors liste sont
-signalés dans un avertissement. <code>url</code> et <code>pdf</code>
-sont les adresses publiées du post et de son PDF. <code>keywords</code>
-et <code>jel</code> sont vides. Pour un <code>gow</code>, les libellés
-de série « Écographe » et « EcoGraph » sont retirés des catégories, et
-le numéro <code>nb</code> est recopié ; la collecte ne le garde pas, car
-il n’est pas dans le schéma.</p>
+<code>categories</code>, <code>region</code> (clé <code>zone</code> de
+l’en-tête), <code>date_published</code> (<code>date</code>) et
+<code>image</code>. <code>categories</code> et <code>region</code> sont
+écrits dans la forme des listes du classement quand la valeur n’en
+diffère que par la casse ou les accents, et les billets qui ont une
+valeur hors liste sont signalés dans un avertissement. <code>url</code>
+et <code>pdf</code> sont les adresses publiées du post et de son PDF.
+<code>keywords</code> et <code>jel</code> sont vides. Pour un
+<code>gow</code>, les libellés de série « Écographe » et « EcoGraph »
+sont retirés des catégories, et le numéro <code>nb</code> est recopié ;
+la collecte ne le garde pas, car il n’est pas dans le schéma.</p>
 <p>Chaque entrée est contrôlée au rendu. Une entrée invalide est écartée
 du manifeste, avec un avertissement qui nomme le fichier du post et
 l’erreur : un post fautif ne bloque pas la mise à jour des autres dans

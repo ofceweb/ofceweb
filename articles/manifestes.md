@@ -64,8 +64,7 @@ validate_manifest("manifest.json")
 validate_manifest("https://www.ofce.fr/wp/2025/23/v1/manifest.json")
 ```
 
-Elle s’appuie sur le package `jsonvalidate`, qui n’est pas installé avec
-ofceweb : elle propose de l’installer au premier appel.
+Elle s’appuie sur le package `jsonvalidate`, installé avec ofceweb.
 
 Le résultat contient le verdict et un tableau des erreurs :
 
@@ -156,8 +155,9 @@ dans le schéma.
 Chaque entrée est contrôlée au rendu. Une entrée invalide est écartée du
 manifeste, avec un avertissement qui nomme le fichier du post et
 l’erreur : un post fautif ne bloque pas la mise à jour des autres dans
-la base. Sans le package `jsonvalidate`, le manifeste est écrit sans
-contrôle, avec un avertissement.
+la base. Dans une installation incomplète, sans le package
+`jsonvalidate`, le manifeste serait écrit sans contrôle, avec un
+avertissement.
 
 ## Valider hors de R
 

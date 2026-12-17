@@ -1,5 +1,15 @@
 # Changelog
 
+## ofceweb 1.2.1
+
+- `jsonvalidate` est maintenant installé avec `ofceweb` (il passe de
+  `Suggests` à `Imports`), pour que le contrôle des manifestes ne
+  dépende plus du verrou `renv` de chaque dépôt. Le manifeste du blog
+  n’était plus contrôlé au rendu depuis que `jsonvalidate` avait quitté
+  le verrou du blog : une mise à jour du verrou ne garde que les
+  dépendances obligatoires des packages utilisés. Le package dépend
+  maintenant aussi de `V8`, par `jsonvalidate`.
+
 ## ofceweb 1.2.0
 
 - Les thèmes (`categories`) et la zone (`region`) d’un contenu se

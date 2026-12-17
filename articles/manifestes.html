@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ofceweb</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -155,9 +155,8 @@ URL ou une liste R, et rend toutes les erreurs trouvées, en français
 <span></span>
 <span><span class="fu"><a href="../reference/validate_manifest.html">validate_manifest</a></span><span class="op">(</span><span class="st">"manifest.json"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/validate_manifest.html">validate_manifest</a></span><span class="op">(</span><span class="st">"https://www.ofce.fr/wp/2025/23/v1/manifest.json"</span><span class="op">)</span></span></code></pre></div>
-<p>Elle s’appuie sur le package <code>jsonvalidate</code>, qui n’est pas
-installé avec ofceweb : elle propose de l’installer au premier
-appel.</p>
+<p>Elle s’appuie sur le package <code>jsonvalidate</code>, installé avec
+ofceweb.</p>
 <p>Le résultat contient le verdict et un tableau des erreurs :</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/validate_manifest.html">validate_manifest</a></span><span class="op">(</span><span class="st">"manifest.json"</span><span class="op">)</span></span>
@@ -267,8 +266,9 @@ il n’est pas dans le schéma.</p>
 <p>Chaque entrée est contrôlée au rendu. Une entrée invalide est écartée
 du manifeste, avec un avertissement qui nomme le fichier du post et
 l’erreur : un post fautif ne bloque pas la mise à jour des autres dans
-la base. Sans le package <code>jsonvalidate</code>, le manifeste est
-écrit sans contrôle, avec un avertissement.</p>
+la base. Dans une installation incomplète, sans le package
+<code>jsonvalidate</code>, le manifeste serait écrit sans contrôle, avec
+un avertissement.</p>
 </div>
 <div class="section level2">
 <h2 id="valider-hors-de-r">Valider hors de R<a class="anchor" aria-label="anchor" href="#valider-hors-de-r"></a>

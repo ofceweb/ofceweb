@@ -137,9 +137,6 @@ sont pas des anomalies : le rapport de collecte les calcule. Si les
 listes sont absentes ou invalides, rien n'est remplacé, et une seule
 anomalie \`classement_invalid\` reprend leurs erreurs.
 
-Le package \`jsonvalidate\` est nécessaire. Il n'est pas installé avec
-ofceweb : la fonction propose de l'installer au premier appel.
-
 ## See also
 
 \[write_contents()\] pour écrire \`contents.json\`,

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">ofceweb</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -164,7 +164,7 @@
 <li><p>It never raises an error: a failed tag listing (no network, no <code>git</code>) or a failed/incomplete install gives a <code>cli_alert_warning()</code> naming the kept version, and returns (invisibly) the installed version or <code>NULL</code>. A render must not fail because GitHub is down.</p></li>
 <li><p>The installed version is read from <code>_extensions/ofceweb/ife/_extension.yml</code>. Tests mock <code><a href="reference/quarto_ife_remote_tags.html">quarto_ife_remote_tags()</a></code> and <code><a href="reference/quarto_ife_install.html">quarto_ife_install()</a></code> (<code>tests/testthat/test-quarto_ife.R</code>). ## Manifest schema</p></li>
 <li><p>The v1 manifest format is defined by <code>inst/schema/manifest-1.0.json</code> (JSON Schema draft-07, one <code>description</code> per field) and <code>inst/schema/manifest-collectif-1.0.json</code> (array of manifests, e.g. the blog). Their <code>$id</code> is their <code>raw.githubusercontent.com</code> URL on <code>main</code>: that is the published address for non-R tools, protected by the version in the file name — a breaking change goes into a new <code>manifest-&lt;version&gt;.json</code>, never into the existing file.</p></li>
-<li><p><code><a href="reference/validate_manifest.html">validate_manifest()</a></code> (<code>R/validate_manifest.R</code>) applies the schema with <code>jsonvalidate</code> (engine <code>ajv</code>, in <code>Suggests</code>, installed on demand), then two cross-field rules the schema cannot express (<code>date_modified &gt;= date_published</code>, <code>id</code> starts with <code>{institution}-</code>), and translates every ajv error into French. It never raises an R error on an invalid or unreadable manifest. File/URL text is validated as is (no jsonlite round-trip); a JSON array is a collective manifest, validated entry by entry with the unit schema.</p></li>
+<li><p><code><a href="reference/validate_manifest.html">validate_manifest()</a></code> (<code>R/validate_manifest.R</code>) applies the schema with <code>jsonvalidate</code> (engine <code>ajv</code>, in <code>Imports</code>), then two cross-field rules the schema cannot express (<code>date_modified &gt;= date_published</code>, <code>id</code> starts with <code>{institution}-</code>), and translates every ajv error into French. It never raises an R error on an invalid or unreadable manifest. File/URL text is validated as is (no jsonlite round-trip); a JSON array is a collective manifest, validated entry by entry with the unit schema.</p></li>
 <li><p><code>inst/schema/exemples/invalides.yml</code> is the only list of invalid cases (file → expected <code>field</code>/<code>message</code>); <code>tests/testthat/test-validate_manifest.R</code> loops over it and checks it matches the <code>invalides/</code> folder both ways.</p></li>
 <li><p>A schema change must be mirrored in the examples, in <code>invalides.yml</code>, and in <code>webdocs</code> (<code>architecture-base-contenus.qmd</code> §3.1, <code>modele-donnees-v1.qmd</code> §2), which explain the model and point to the schema for the field list.</p></li>
 </ul></div>
@@ -266,7 +266,6 @@
 <div class="section level2">
 <h2 id="préparer-un-worktree">Préparer un worktree<a class="anchor" aria-label="anchor" href="#pr%C3%A9parer-un-worktree"></a></h2>
 <ul><li>Le dépôt n’a pas de <code>renv.lock</code>. Les dépendances du package viennent de la bibliothèque du poste, plus celles qui y manquent. <code>R_LIBS</code> ajoute une bibliothèque qui les contient, par exemple celle de <code>renv</code> d’<code>ife_webhome</code>, sans rien écrire dans le dépôt.</li>
-<li>Installer <code>jsonvalidate</code> dans une bibliothèque à part et l’ajouter à <code>R_LIBS</code> : sans lui, trois fichiers de tests (<code>test-validate_manifest.R</code>, <code>test-check_registry.R</code>, <code>test-collect_contents.R</code>) sont ignorés sans échouer.</li>
 <li>Tests : <code>Rscript -e 'testthat::test_local(".", stop_on_failure = FALSE)'</code>.</li>
 <li>
 <code>roxygen2::roxygenise()</code> reformate <code>NAMESPACE</code> selon la version installée : ne pas le commiter s’il n’est que reformaté.</li>

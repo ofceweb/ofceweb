@@ -69,9 +69,6 @@ presque toujours un appel depuis le mauvais dossier, et un verdict «
 valide » serait trompeur. C'est la seule erreur R de la fonction ; une
 déclaration fautive donne toujours un verdict.
 
-Le package \`jsonvalidate\` est nécessaire. Il n'est pas installé avec
-ofceweb : la fonction propose de l'installer au premier appel.
-
 ## See also
 
 \[check_registry_ci()\] pour la CI de \`contentdb\`,

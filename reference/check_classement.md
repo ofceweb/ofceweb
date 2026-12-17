@@ -62,9 +62,6 @@ Une entrée peut être retirée d'une liste : les contenus qui l'emploient
 deviennent hors liste. Un fichier absent, vide ou qui n'est pas du YAML
 lisible est refusé.
 
-Le package \`jsonvalidate\` est nécessaire. Il n'est pas installé avec
-ofceweb : la fonction propose de l'installer au premier appel.
-
 ## See also
 
 \[check_classement_ci()\] pour la CI de \`contentdb\`,

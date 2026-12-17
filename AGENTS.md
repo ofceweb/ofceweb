@@ -355,9 +355,8 @@ calls them by name, in repos already deployed. Variables keep their
 
 - [`validate_manifest()`](https://ofceweb.github.io/ofceweb/reference/validate_manifest.md)
   (`R/validate_manifest.R`) applies the schema with `jsonvalidate`
-  (engine `ajv`, in `Suggests`, installed on demand), then two
-  cross-field rules the schema cannot express
-  (`date_modified >= date_published`, `id` starts with
+  (engine `ajv`, in `Imports`), then two cross-field rules the schema
+  cannot express (`date_modified >= date_published`, `id` starts with
   `{institution}-`), and translates every ajv error into French. It
   never raises an R error on an invalid or unreadable manifest. File/URL
   text is validated as is (no jsonlite round-trip); a JSON array is a
@@ -807,10 +806,6 @@ calls them by name, in repos already deployed. Variables keep their
   de la bibliothèque du poste, plus celles qui y manquent. `R_LIBS`
   ajoute une bibliothèque qui les contient, par exemple celle de `renv`
   d’`ife_webhome`, sans rien écrire dans le dépôt.
-- Installer `jsonvalidate` dans une bibliothèque à part et l’ajouter à
-  `R_LIBS` : sans lui, trois fichiers de tests
-  (`test-validate_manifest.R`, `test-check_registry.R`,
-  `test-collect_contents.R`) sont ignorés sans échouer.
 - Tests :
   `Rscript -e 'testthat::test_local(".", stop_on_failure = FALSE)'`.
 - `roxygen2::roxygenise()` reformate `NAMESPACE` selon la version

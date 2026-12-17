@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ofceweb</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,6 +44,11 @@
 
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.2.1" id="ofceweb-121">ofceweb 1.2.1<a class="anchor" aria-label="anchor" href="#ofceweb-121"></a></h2>
+<ul><li>
+<code>jsonvalidate</code> est maintenant installé avec <code>ofceweb</code> (il passe de <code>Suggests</code> à <code>Imports</code>), pour que le contrôle des manifestes ne dépende plus du verrou <code>renv</code> de chaque dépôt. Le manifeste du blog n’était plus contrôlé au rendu depuis que <code>jsonvalidate</code> avait quitté le verrou du blog : une mise à jour du verrou ne garde que les dépendances obligatoires des packages utilisés. Le package dépend maintenant aussi de <code>V8</code>, par <code>jsonvalidate</code>.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.2.0" id="ofceweb-120">ofceweb 1.2.0<a class="anchor" aria-label="anchor" href="#ofceweb-120"></a></h2>
 <ul><li><p>Les thèmes (<code>categories</code>) et la zone (<code>region</code>) d’un contenu se choisissent dans les listes fermées de l’institut, le fichier <code>classement.yml</code> du dépôt <code>ofceweb/contentdb</code>, décrit par le schéma <code>inst/schema/classement-1.0.json</code>. <code><a href="../reference/check_classement.html">check_classement()</a></code> contrôle ce fichier, et <code><a href="../reference/check_classement_ci.html">check_classement_ci()</a></code> est le point d’entrée de son workflow de contrôle. La comparaison avec les listes ignore la casse et les accents. Au rendu, <code><a href="../reference/wp_manifest.html">wp_manifest()</a></code>, <code><a href="../reference/pb_manifest.html">pb_manifest()</a></code> et le manifeste du blog lisent maintenant <code>region</code>, et écrivent les valeurs reconnues dans la forme de la liste ; <code><a href="../reference/check_wp.html">check_wp()</a></code>, <code><a href="../reference/check_pb.html">check_pb()</a></code> et <code><a href="../reference/check_blog.html">check_blog()</a></code> affichent une ligne <code>classement</code>, en avertissement pour une valeur hors liste ou des listes injoignables, sans jamais bloquer. À la collecte, <code><a href="../reference/collect_contents.html">collect_contents()</a></code> remet les valeurs dans la forme de la liste (anomalie <code>classement_invalid</code> si les listes sont invalides), et le rapport de collecte signale les thèmes et les zones hors liste dans sa section « Classement », avec la règle des 30 jours des contenus sans thème. Les gabarits des WP et des PB reçoivent la clé <code>region</code>. Voir <code><a href="../articles/classement.html">vignette("classement")</a></code>.</p></li>

@@ -75,9 +75,6 @@
 #'    listes sont absentes ou invalides, rien n'est remplacé, et une seule
 #'    anomalie `classement_invalid` reprend leurs erreurs.
 #'
-#' Le package `jsonvalidate` est nécessaire. Il n'est pas installé avec
-#' ofceweb : la fonction propose de l'installer au premier appel.
-#'
 #' @param root Racine du dépôt, qui contient le dossier `registry/`.
 #' @param previous Base précédente : chemin d'un `contents.json`, liste R
 #'   d'enregistrements (le `contents` d'une collecte précédente), ou `NULL`.

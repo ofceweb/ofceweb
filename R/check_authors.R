@@ -34,9 +34,6 @@
 #'
 #' Un fichier absent, vide ou qui n'est pas du YAML lisible est refusé.
 #'
-#' Le package `jsonvalidate` est nécessaire. Il n'est pas installé avec
-#' ofceweb : la fonction propose de l'installer au premier appel.
-#'
 #' @param path Chemin du référentiel, en général `authors.yml` à la racine
 #'   d'un clone de `contentdb`.
 #' @param previous Chemin de la version précédente du référentiel, pour

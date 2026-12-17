@@ -59,9 +59,6 @@ La fonction vérifie :
    `name` et on ajoute l'ancien nom aux `aliases`.
 
 Un fichier absent, vide ou qui n'est pas du YAML lisible est refusé.
-
-Le package `jsonvalidate` est nécessaire. Il n'est pas installé avec
-ofceweb : la fonction propose de l'installer au premier appel.
 }
 \examples{
 \dontrun{

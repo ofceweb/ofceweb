@@ -79,7 +79,7 @@ Every workflow template publishes with `ofceweb/ssh-deploy@v1` (rsync over SSH),
 ## Manifest schema
 
 - The v1 manifest format is defined by `inst/schema/manifest-1.0.json` (JSON Schema draft-07, one `description` per field) and `inst/schema/manifest-collectif-1.0.json` (array of manifests, e.g. the blog). Their `$id` is their `raw.githubusercontent.com` URL on `main`: that is the published address for non-R tools, protected by the version in the file name — a breaking change goes into a new `manifest-<version>.json`, never into the existing file.
-- `validate_manifest()` (`R/validate_manifest.R`) applies the schema with `jsonvalidate` (engine `ajv`, in `Suggests`, installed on demand), then two cross-field rules the schema cannot express (`date_modified >= date_published`, `id` starts with `{institution}-`), and translates every ajv error into French. It never raises an R error on an invalid or unreadable manifest. File/URL text is validated as is (no jsonlite round-trip); a JSON array is a collective manifest, validated entry by entry with the unit schema.
+- `validate_manifest()` (`R/validate_manifest.R`) applies the schema with `jsonvalidate` (engine `ajv`, in `Imports`), then two cross-field rules the schema cannot express (`date_modified >= date_published`, `id` starts with `{institution}-`), and translates every ajv error into French. It never raises an R error on an invalid or unreadable manifest. File/URL text is validated as is (no jsonlite round-trip); a JSON array is a collective manifest, validated entry by entry with the unit schema.
 - `inst/schema/exemples/invalides.yml` is the only list of invalid cases (file → expected `field`/`message`); `tests/testthat/test-validate_manifest.R` loops over it and checks it matches the `invalides/` folder both ways.
 - A schema change must be mirrored in the examples, in `invalides.yml`, and in `webdocs` (`architecture-base-contenus.qmd` §3.1, `modele-donnees-v1.qmd` §2), which explain the model and point to the schema for the field list.
 
@@ -151,6 +151,5 @@ Every workflow template publishes with `ofceweb/ssh-deploy@v1` (rsync over SSH),
 ## Préparer un worktree
 
 - Le dépôt n'a pas de `renv.lock`. Les dépendances du package viennent de la bibliothèque du poste, plus celles qui y manquent. `R_LIBS` ajoute une bibliothèque qui les contient, par exemple celle de `renv` d'`ife_webhome`, sans rien écrire dans le dépôt.
-- Installer `jsonvalidate` dans une bibliothèque à part et l'ajouter à `R_LIBS` : sans lui, trois fichiers de tests (`test-validate_manifest.R`, `test-check_registry.R`, `test-collect_contents.R`) sont ignorés sans échouer.
 - Tests : `Rscript -e 'testthat::test_local(".", stop_on_failure = FALSE)'`.
 - `roxygen2::roxygenise()` reformate `NAMESPACE` selon la version installée : ne pas le commiter s'il n'est que reformaté.

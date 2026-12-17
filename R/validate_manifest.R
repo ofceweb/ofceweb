@@ -21,9 +21,6 @@
 #' Un manifeste collectif est contrôlé entrée par entrée avec le schéma
 #' unitaire ; chaque erreur indique la position de l'entrée et son `id`.
 #'
-#' Le package `jsonvalidate` est nécessaire. Il n'est pas installé avec
-#' ofceweb : la fonction propose de l'installer au premier appel.
-#'
 #' @param x Manifeste à valider : chemin d'un fichier JSON, URL (`http://` ou
 #'   `https://`), ou liste R (une liste nommée pour un manifeste unitaire, une
 #'   liste non nommée de manifestes pour un manifeste collectif). Dans une liste

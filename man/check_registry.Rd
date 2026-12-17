@@ -60,9 +60,6 @@ revanche, si `root` n'existe pas ou ne contient pas de dossier
 toujours un appel depuis le mauvais dossier, et un verdict « valide »
 serait trompeur. C'est la seule erreur R de la fonction ; une déclaration
 fautive donne toujours un verdict.
-
-Le package `jsonvalidate` est nécessaire. Il n'est pas installé avec
-ofceweb : la fonction propose de l'installer au premier appel.
 }
 \examples{
 \dontrun{

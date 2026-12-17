@@ -37,9 +37,6 @@
 #' serait trompeur. C'est la seule erreur R de la fonction ; une déclaration
 #' fautive donne toujours un verdict.
 #'
-#' Le package `jsonvalidate` est nécessaire. Il n'est pas installé avec
-#' ofceweb : la fonction propose de l'installer au premier appel.
-#'
 #' @param root Racine du dépôt, qui doit contenir le dossier `registry/`.
 #' @param deleted Chemins des fichiers supprimés par le push ou la pull
 #'   request contrôlés, relatifs à la racine du dépôt (par exemple la sortie

@@ -45,9 +45,6 @@ La validation se fait en deux temps :
 
 Un manifeste collectif est contrôlé entrée par entrée avec le schéma
 unitaire ; chaque erreur indique la position de l'entrée et son `id`.
-
-Le package `jsonvalidate` est nécessaire. Il n'est pas installé avec
-ofceweb : la fonction propose de l'installer au premier appel.
 }
 \examples{
 \dontrun{

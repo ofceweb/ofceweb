@@ -8,15 +8,15 @@
 # base. Un changement de serveur ou de clé se reporte aux deux endroits.
 hosting_ssh_host <- "ssh.cluster106.hosting.ovh.net"
 hosting_known_hosts <- c(
-  "ssh.cluster106.hosting.ovh.net ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB0kKi4ARVuwzzRidBcEqYF/GmVLHF4bAPZm/NS3N99f",
+  "ssh.cluster106.hosting.ovh.net ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIE65YhausHGUWRtXINti5xi6ThPlF/YrQjalK+x+g5q/",
   paste0(
-    "ssh.cluster106.hosting.ovh.net ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCbreeRKFjuO4ZQ9cy4qWuU+BNPay/i8Tx/TZsvIypDle",
-    "DvhEhd7REM2/1QiuEyW0Dy0/Pfg2jJwZgXkj1W/4xQb2i+4S1iswjW78bXLbBC3xhnfQrECzXm/3oCvSQRxTuORq5k36i+Lg+QHTSBCFhUxVoqSq",
-    "Gq4Pl5i071M2X/ehBYmyE2haUy6pdqkM7Ks85iPS79ViQLHdYhKlSNlf32iglxEDFuytTBMZJvzU+EPWm1/4Fs+cPiyvkwGj8PV9w9m8xsg7UHF1t",
-    "wmc1HOMN1qRCEtolxBc31e8BPAoXiCDgqZt56wqFZmvqLLG9aPDpDtpBUEB4IY6X96laLbdsgGRh58ntvkHU5J+hgkYobovdfmQ15LLmbORgNlIYq",
-    "UAp9cacnH0gNUrHRwnuNmTxQLrFMjZ47/yroinTVqndHEensO5B0VJlQBp3Qi0YElUec60J8igZ3s/+offlYk7wbHvHwSDsNLll875+tYRYjPvPkt",
-    "AfmT4pgknQfXhGFtdZ++ExGd5RlgXCli7VQGJf53EF7nAdJm8cVOpiiZbaLKBbrkDv7GREu5MdnZkOWYQkKPX3nvGg+IitJNX2KB2vWSko4uzEvqq",
-    "zo0P9VvypceBFgoxKnvXbCCvdw5sj5dfv0qPGfC2085zBIIJk+z2jEhr53/4DQ8rfPzMMTt/4mDw=="
+    "ssh.cluster106.hosting.ovh.net ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCsSpIpsGyk71epp5da478LgD/bw06tr4U1xj6QXOO74u",
+    "f7D1AYtTUFYUnL7w7+oe9l0hkkGbqysFp4o1mAFvQWLRT5AUApU4YActohVfqw2XTaGm+53bjoAb2bxKRJVzF4DK5GABaE/FT6KdF6RNxoBtqGoMj",
+    "G+67S/qNaDtCaZKAmidL07DsZU2876VoWgn913/hh+lihaXzD4Wu+1xIQ2WD1D4Yro8C64Q2iCbYCUbZtKT7cRycpCMlG77dNfXBRmsB2gP3waxXh",
+    "59wQivJd1CilnYJDNN+VEUSoEe1WAJeGMo+fU/DM4nDBHGhayxTaRjrCwhc5DyJnZKk6+LEVGPu/23ThGT86O42RFGwWEszs7O5dEH0FqQKj4sXTz",
+    "FcAHkjG/GZwXa/VjMHe8tKutjBWimweL70znvXG4R/fRl8XMOm3ERoOIMCXkgSDwnyVGo9O5lCQKmXVkNqUS6iREGVeIh4CVjM1KhrDLx920xXzjG",
+    "R37fyafSckuhv/JsmNCL/1LzoydUr/LZy8sS5gvgp6EN2QUu80vpqsOz9OC10JqYq2VeRTjHjK8E+QKH0Pz5eqgGkM9yFaWNx9URqB+FcPyEQ/VSp",
+    "7rcVropp4K5MGVbULJmsqtOk6U22bj1pOQ55hxs7OT5AmEqVVm1JDCefTFdnb8sSe7jkmXQhpOw=="
   )
 )
 

@@ -1,5 +1,20 @@
 # Changelog
 
+## ofceweb 1.2.3
+
+- Une mise à jour de `ggiraph`, de `plotly` ou d’une autre bibliothèque
+  ne vide plus les graphiques interactifs des anciens billets du blog.
+  Un billet repris du cache appelle la version avec laquelle il a été
+  rendu, que le rendu suivant ne publiait plus.
+  [`render_blog()`](https://ofceweb.github.io/ofceweb/reference/render_blog.md)
+  garde maintenant toutes les versions dans `_posts_cache/_site_libs/`,
+  commitées avec les billets, et remet dans le site celles qui y
+  manquent. Les bibliothèques utilisées seulement par des billets en
+  anglais, perdues jusqu’ici, sont aussi publiées. Une publication
+  depuis un poste resté à une version antérieure d’`ofceweb` retire de
+  nouveau les anciennes bibliothèques du site, jusqu’au rendu suivant
+  avec la 1.2.3.
+
 ## ofceweb 1.2.2
 
 - La zone d’un document de travail, d’un policy brief ou d’un billet du

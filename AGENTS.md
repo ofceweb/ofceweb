@@ -819,7 +819,10 @@ calls them by name, in repos already deployed. Variables keep their
 - Le dépôt n’a pas de `renv.lock`. Les dépendances du package viennent
   de la bibliothèque du poste, plus celles qui y manquent. `R_LIBS`
   ajoute une bibliothèque qui les contient, par exemple celle de `renv`
-  d’`ife_webhome`, sans rien écrire dans le dépôt.
+  d’`ife_webhome`, sans rien écrire dans le dépôt. `jsonvalidate`,
+  obligatoire depuis la version 1.2.1, peut y manquer : les tests ne
+  démarrent pas sans lui, et il s’installe alors dans une bibliothèque
+  temporaire ajoutée à `R_LIBS`.
 - Tests :
   `Rscript -e 'testthat::test_local(".", stop_on_failure = FALSE)'`.
 - `roxygen2::roxygenise()` reformate `NAMESPACE` selon la version

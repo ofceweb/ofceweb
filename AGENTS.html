@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">ofceweb</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -266,7 +266,7 @@
 </ul></div>
 <div class="section level2">
 <h2 id="préparer-un-worktree">Préparer un worktree<a class="anchor" aria-label="anchor" href="#pr%C3%A9parer-un-worktree"></a></h2>
-<ul><li>Le dépôt n’a pas de <code>renv.lock</code>. Les dépendances du package viennent de la bibliothèque du poste, plus celles qui y manquent. <code>R_LIBS</code> ajoute une bibliothèque qui les contient, par exemple celle de <code>renv</code> d’<code>ife_webhome</code>, sans rien écrire dans le dépôt.</li>
+<ul><li>Le dépôt n’a pas de <code>renv.lock</code>. Les dépendances du package viennent de la bibliothèque du poste, plus celles qui y manquent. <code>R_LIBS</code> ajoute une bibliothèque qui les contient, par exemple celle de <code>renv</code> d’<code>ife_webhome</code>, sans rien écrire dans le dépôt. <code>jsonvalidate</code>, obligatoire depuis la version 1.2.1, peut y manquer : les tests ne démarrent pas sans lui, et il s’installe alors dans une bibliothèque temporaire ajoutée à <code>R_LIBS</code>.</li>
 <li>Tests : <code>Rscript -e 'testthat::test_local(".", stop_on_failure = FALSE)'</code>.</li>
 <li>
 <code>roxygen2::roxygenise()</code> reformate <code>NAMESPACE</code> selon la version installée : ne pas le commiter s’il n’est que reformaté.</li>

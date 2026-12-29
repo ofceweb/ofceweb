@@ -106,6 +106,16 @@ pendant cette étape n'arrête jamais le rendu : le manifeste n'est alors
 pas écrit. Voir l'article « Valider un manifeste », section « Le
 manifeste du blog ».
 
+Un post repris du cache appelle les bibliothèques JavaScript et CSS avec
+lesquelles il a été rendu, par exemple \`girafe-binding-0.9.8\`, alors
+qu'un rendu ne produit que les versions installées.
+\`\_posts_cache/\_site_libs/\` garde donc toutes les versions, commitées
+avec les posts, et le rendu remet dans \`\_site/site_libs/\` celles qui
+y manquent, sans remplacer un fichier. Rien n'y est supprimé
+automatiquement : une ancienne version supprimée à la main ne revient
+pas, et les graphiques des posts qui l'appellent restent vides jusqu'à
+leur nouveau rendu.
+
 La fonction doit être exécutée depuis un projet RStudio contenant un
 répertoire \`posts/\`. Elle s'attend aussi à ce que le projet se trouve
 dans un répertoire nommé \`webblog\` et demande confirmation dans le cas

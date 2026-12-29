@@ -151,6 +151,6 @@ Every workflow template publishes with `ofceweb/ssh-deploy@v1` (rsync over SSH),
 
 ## Préparer un worktree
 
-- Le dépôt n'a pas de `renv.lock`. Les dépendances du package viennent de la bibliothèque du poste, plus celles qui y manquent. `R_LIBS` ajoute une bibliothèque qui les contient, par exemple celle de `renv` d'`ife_webhome`, sans rien écrire dans le dépôt.
+- Le dépôt n'a pas de `renv.lock`. Les dépendances du package viennent de la bibliothèque du poste, plus celles qui y manquent. `R_LIBS` ajoute une bibliothèque qui les contient, par exemple celle de `renv` d'`ife_webhome`, sans rien écrire dans le dépôt. `jsonvalidate`, obligatoire depuis la version 1.2.1, peut y manquer : les tests ne démarrent pas sans lui, et il s'installe alors dans une bibliothèque temporaire ajoutée à `R_LIBS`.
 - Tests : `Rscript -e 'testthat::test_local(".", stop_on_failure = FALSE)'`.
 - `roxygen2::roxygenise()` reformate `NAMESPACE` selon la version installée : ne pas le commiter s'il n'est que reformaté.

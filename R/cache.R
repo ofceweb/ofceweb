@@ -162,49 +162,8 @@ get_from_cache <- function(lang, root, force_freeze = TRUE, progress = TRUE) {
 
   np <- nrow(posts |> dplyr::filter(from_cache))
 
-  arkiv_yaml <- purrr::pmap(posts |> dplyr::filter(from_cache), \(name, yaml, ...) {
-    if(length(yaml[['categories']]) ==1)
-      cat <- list(yaml[['categories']])
-    else
-      cat <- yaml[['categories']]
-    list(
-      title = yaml[['title']],
-      image = fs::path_join(c(lang, name, yaml[['image']])),
-      date = yaml[['date']],
-      description = yaml[['description']],
-      categories = cat ,
-      author = format_name_yaml(yaml[['author']]),
-      `reading-time` = yaml[['reading-time']],
-      gow = yaml[['gow']],
-      ecograph = yaml[['ecograph']],
-      nb = yaml[['nb']],
-      path = stringr::str_c(lang, "/", name, "/index.html") ) |>
-      purrr::compact()
-  }) |>
-    futurize::futurize()
-
-  if(length(arkiv_yaml)>0) {
-    arkiv <- stringr::str_c("cached_", lang, ".yaml")
-    yaml::write_yaml(arkiv_yaml, fs::path_join(c(stringr::str_c("_", lang), arkiv)))
-    root_index <- fs::path_join(c(stringr::str_c("_", lang), "index.qmd"))
-
-    root_yaml <- get_yaml(root_index) |>
-      purrr::list_modify(listing =list(contents =  list(lang, arkiv)))
-    put_yaml(root_yaml, root_index)
-  }
   cli::cli_alert_success("{np}/{nrow(posts)} post{?s} du cache")
   posts
-}
-
-format_name_yaml <- function(author) {
-  purrr::map_chr(author, ~{
-    auth <- "?"
-    if('name' %in% names(.x))
-      auth <- .x[["name"]]
-    if(purrr::pluck_depth(.x) == 1)
-      auth <- .x
-    auth}) |>
-    stringr::str_c(collapse = ", ")
 }
 
 # Copies to `to` the files of `from` that it lacks, never replacing one. Hashed

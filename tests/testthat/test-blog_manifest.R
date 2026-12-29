@@ -250,11 +250,11 @@ test_that("write_blog_manifest() avertit pour les valeurs hors liste, ou pour de
   fs::dir_create(fs::path(b$root, "_site"))
 
   local_mocked_bindings(classement_fetch = function() classement_blog)
-  expect_warning(res <- suppressMessages(write_blog_manifest(b$posts, b$root)), "hors des listes du classement")
+  expect_warning(res <- suppressMessages(write_blog_manifest(blog_manifest(b$posts, b$root), b$root)), "hors des listes du classement")
   expect_true(fs::file_exists(fs::path(b$root, "_site", "manifest.json")))
 
   local_mocked_bindings(classement_fetch = function() NULL)
-  expect_message(write_blog_manifest(b$posts, b$root), "non contrôlé")
+  expect_message(write_blog_manifest(blog_manifest(b$posts, b$root), b$root), "non contrôlé")
 })
 
 test_that("cas limites des en-têtes", {
@@ -287,7 +287,7 @@ test_that("cas limites des en-têtes", {
   # Un seul élément reste un tableau JSON une fois écrit.
   path <- fs::path(b$root, "_site", "manifest.json")
   fs::dir_create(fs::path_dir(path))
-  suppressMessages(write_blog_manifest(b$posts, b$root))
+  suppressMessages(write_blog_manifest(blog_manifest(b$posts, b$root), b$root))
   txt <- paste(readLines(path, encoding = "UTF-8"), collapse = "\n")
   expect_match(txt, '"authors": \\[\\s*"Jean Dupont"\\s*\\]')
   expect_match(txt, '"categories": \\[\\s*"France"\\s*\\]')
@@ -304,7 +304,7 @@ test_that("une entrée invalide est écartée et signalée, le manifeste reste v
   fs::dir_create(fs::path(b$root, "_site"))
 
   expect_warning(
-    res <- suppressMessages(write_blog_manifest(b$posts, b$root)),
+    res <- suppressMessages(write_blog_manifest(blog_manifest(b$posts, b$root), b$root)),
     "20260105_ST"
   )
   expect_false("ofce-post-2026-20260105-st-fr" %in% ids(res))
@@ -340,25 +340,12 @@ test_that("sans jsonvalidate, le manifeste est écrit sans contrôle, avec un av
   local_mocked_bindings(blog_manifest_can_validate = function() FALSE)
 
   expect_warning(
-    res <- suppressMessages(write_blog_manifest(b$posts, b$root)),
+    res <- suppressMessages(write_blog_manifest(blog_manifest(b$posts, b$root), b$root)),
     "sans contrôle"
   )
   expect_false(res$validated)
   written <- jsonlite::read_json(fs::path(b$root, "_site", "manifest.json"))
   expect_true("ofce-post-2026-20260105-st-fr" %in% vapply(written, function(e) e$id, character(1)))
-})
-
-test_that("une erreur inattendue n'arrête pas le rendu et n'écrit pas de manifeste", {
-  b <- local_blog(list(billet))
-  fs::dir_create(fs::path(b$root, "_site"))
-  local_mocked_bindings(blog_manifest = function(...) stop("panne"))
-
-  expect_warning(
-    res <- suppressMessages(write_blog_manifest(b$posts, b$root)),
-    "non écrit"
-  )
-  expect_null(res)
-  expect_false(fs::file_exists(fs::path(b$root, "_site", "manifest.json")))
 })
 
 test_that("un post ajouté apparaît, un post supprimé disparaît (S6, S7)", {

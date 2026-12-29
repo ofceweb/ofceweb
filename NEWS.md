@@ -1,3 +1,7 @@
+## ofceweb 1.3.0
+
+* `render_blog()` rend les billets et la liste du blog dans la charte de l'IFE, avec l'extension `quarto-ife` (0.5.0 ou plus récente). Les auteurs ne changent rien à leurs fichiers ni à leur façon de publier : `copy_post()` écrit la structure de la page autour du texte, dans la copie de rendu. Le PDF garde son modèle. La liste, ses filtres, « Du même auteur » et « Articles similaires » sont tirés du manifeste du blog : un billet écarté du manifeste à cause d'une erreur dans son en-tête manque donc aussi dans la liste, et le journal du rendu nomme son fichier et l'erreur. Une erreur R pendant la construction du manifeste arrête maintenant le rendu, et le site garde sa version précédente. Le dépôt du blog prend le type de projet `ife-website`, et sa page d'accueil anglaise s'écrit dans `index.en.qmd`.
+
 ## ofceweb 1.2.3
 
 * Une mise à jour de `ggiraph`, de `plotly` ou d'une autre bibliothèque ne vide plus les graphiques interactifs des anciens billets du blog. Un billet repris du cache appelle la version avec laquelle il a été rendu, que le rendu suivant ne publiait plus. `render_blog()` garde maintenant toutes les versions dans `_posts_cache/_site_libs/`, commitées avec les billets, et remet dans le site celles qui y manquent. Les bibliothèques utilisées seulement par des billets en anglais, perdues jusqu'ici, sont aussi publiées. Une publication depuis un poste resté à une version antérieure d'`ofceweb` retire de nouveau les anciennes bibliothèques du site, jusqu'au rendu suivant avec la 1.2.3.

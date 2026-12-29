@@ -82,8 +82,9 @@ detect_repo_type <- function(root) {
   if(is_wp) return("wp")
   if(is_pb) return("pb")
   if(is_home) return("home")
-  if(is_ife) return("ife")
+  # Le blog prend aussi le type de projet `ife-website` : ses billets le distinguent.
   if(fs::dir_exists(fs::path(root, "posts"))) return("blog")
+  if(is_ife) return("ife")
   if(!is.null(yml)) return("site")
 
   cli::cli_abort(c(

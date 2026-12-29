@@ -250,25 +250,15 @@ blog_manifest <- function(posts, root = ".") {
   )
 }
 
-# Écrit `{root}/_site/manifest.json`. Ne lève jamais d'erreur R : la
-# publication du blog passe avant le manifeste. Rend (invisible) le résultat
-# de blog_manifest(), ou NULL si le manifeste n'a pas pu être écrit.
-write_blog_manifest <- function(posts, root = ".") {
+# Écrit `{root}/_site/manifest.json`, avec les avertissements du contrôle. `res` : le
+# résultat de blog_manifest(), rendu (invisible).
+write_blog_manifest <- function(res, root = ".") {
   path <- fs::path(root, "_site", "manifest.json")
-  res <- tryCatch({
-    res <- blog_manifest(posts, root)
-    fs::dir_create(fs::path_dir(path))
-    jsonlite::write_json(
-      res$manifest, path,
-      auto_unbox = TRUE, null = "null", digits = NA, pretty = TRUE
-    )
-    res
-  }, error = function(e) {
-    msg <- conditionMessage(e)
-    cli::cli_warn("Manifeste du blog non écrit : {msg}")
-    NULL
-  })
-  if (is.null(res)) return(invisible(NULL))
+  fs::dir_create(fs::path_dir(path))
+  jsonlite::write_json(
+    res$manifest, path,
+    auto_unbox = TRUE, null = "null", digits = NA, pretty = TRUE
+  )
 
   if (!res$validated)
     cli::cli_warn("Manifeste du blog écrit sans contrôle : installer le package {.pkg jsonvalidate}.")

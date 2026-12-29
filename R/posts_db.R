@@ -87,6 +87,10 @@ copy_files <- function(lang = "fr", freeze = TRUE, progress = TRUE) {
   #, "about.en.qmd")
   root_dirs <- c("_extensions", "www", "_utils")
   purrr::walk(root_files, ~fs::file_copy(.x, fs::path_join(c(dir,.x)), overwrite = TRUE))
+  # La liste en anglais a sa propre page, rendue sous le nom index.html comme l'autre.
+  index_lang <- stringr::str_c("index.", lang, ".qmd")
+  if(fs::file_exists(index_lang))
+    fs::file_copy(index_lang, fs::path_join(c(dir, "index.qmd")), overwrite = TRUE)
   purrr::walk(root_dirs, ~fs::dir_copy(.x, fs::path_join(c(dir,.x)), overwrite = TRUE))
 }
 
@@ -95,6 +99,7 @@ copy_post <- function(posts, lang = "fr",
                       path = "posts",
                       typst = TRUE,
                       force_freeze = FALSE,
+                      items = list(),
                       progress = TRUE) {
   cli::cli_alert_info("Copie des posts site en {lang}")
   ppath <- function(x) fs::path_join(c(path, x))
@@ -157,7 +162,6 @@ copy_post <- function(posts, lang = "fr",
         "ecograph"
       else
         "blog"
-      html_fmt <- stringr::str_c(post_fmt, "-html")
       typst_fmt <- stringr::str_c(post_fmt, "-typst")
 
       # Clear any existing format specifications
@@ -166,36 +170,25 @@ copy_post <- function(posts, lang = "fr",
         yaml[["freeze"]] <- FALSE
       # Set only the appropriate formats for this post type
 
-      # todo : traiter le cas des kw anglais
-      keywords <- c(categories_fr, "blog de l'OFCE", "économie") |>
-        unique() |>
-        as.list()
-      yaml[["format"]][[html_fmt]] <- list(keywords = keywords)
+      # La page porte la langue de la copie, même si l'en-tête du billet en dit une
+      # autre. Le PDF garde celle de l'en-tête.
+      yaml[["format"]][["ife-html"]] <- list(
+        lang = lang,
+        `page-class` = "page-article",
+        keywords = as.list(yaml$categories))
       if(typst)
         yaml[["format"]][[typst_fmt]][["output-file"]] <- pdf_link
       else
         pdf_link <- NULL
-      yaml$translated <- translated
-      yaml$socialband <- TRUE
-      # stable_url : URL canonique du post (pas de notion de version pour le
-      # blog) — même base que share$permalink ci-dessous, sans index.html.
+      # stable_url : URL canonique du post (pas de notion de version pour le blog).
       yaml$stable_url <- glue::glue(
         "https://ofce.sciences-po.fr/blog2024/{lang}/{post_folder}/"
       )
-      yaml$share = list(
-        twitter = TRUE,
-        facebook = TRUE,
-        linkedin = TRUE,
-        mastodon = TRUE,
-        reddit = TRUE,
-        tumblr = TRUE,
-        stumble = TRUE,
-        bluesky = TRUE,
-        email = TRUE,
-        pdf = pdf_link,
-        location = "socialshare",
-        permalink = glue::glue("https://ofce.sciences-po.fr/blog2024/{lang}/{post_folder}/index.html"),
-        description = title)
+      yaml[["ife-article"]] <- .post_article(
+        yaml, post_fmt, lang, year = fs::path_split(post_folder)[[1]][1], pdf = pdf_link)
+      yaml[["ife-lang-links"]] <- .post_lang_links(post_folder, translated)
+      yaml$extensions <- write_blog_related(
+        items, post_folder, dir = stringr::str_c("_", lang), lang = lang)
       # image: fig-{label} -> vignette générée à partir du chunk {label}
       # (cf. _utils/thumbnail.R du blog), il faut un vrai fichier pour le listing
       yaml$image <- post_image_name(yaml$image)
@@ -215,7 +208,7 @@ copy_post <- function(posts, lang = "fr",
           new_img <-  "image.jpg"
         }
       }
-      put_yaml(yaml, new_qmd, insert = c("" , "::: {#socialshare}", ":::", ""))
+      write_post_page(yaml, new_qmd, lang)
     }, .progress = progress)
   # |>
   #   futurize::futurize()

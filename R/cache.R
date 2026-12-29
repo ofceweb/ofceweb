@@ -207,6 +207,31 @@ format_name_yaml <- function(author) {
     stringr::str_c(collapse = ", ")
 }
 
+# Copies to `to` the files of `from` that it lacks, never replacing one. Hashed
+# files (bootstrap-<hash>.min.css) are skipped: patch_sitelibs_hashes() gives
+# them all the same stable name, so an old one could overwrite the current one.
+copy_missing_libs <- function(from, to) {
+  if(!fs::dir_exists(from))
+    return(invisible(NULL))
+  files <- fs::dir_ls(from, recurse = TRUE, type = "file")
+  files <- files[!grepl("-[a-f0-9]{32}\\.", fs::path_file(files))]
+  targets <- fs::path(to, fs::path_rel(files, from))
+  missing <- !fs::file_exists(targets)
+  fs::dir_create(unique(fs::path_dir(targets[missing])))
+  fs::file_copy(files[missing], targets[missing])
+  invisible(NULL)
+}
+
+# A cached post calls the library versions it was rendered with
+# (site_libs/girafe-binding-0.9.8/), while a render only produces the installed
+# ones: every version is kept in the cache and put back in the site.
+sync_site_libs <- function(root = ".") {
+  site_libs <- fs::path(root, "_site", "site_libs")
+  cache_libs <- fs::path(root, "_posts_cache", "_site_libs")
+  copy_missing_libs(site_libs, cache_libs)
+  copy_missing_libs(cache_libs, site_libs)
+}
+
 patch_sitelibs_hashes <- function(cached, root = ".", progress = TRUE) {
   setwd(root)
   site_libs_path <- "_site/site_libs"

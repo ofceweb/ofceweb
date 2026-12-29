@@ -18,6 +18,15 @@
 #' jamais le rendu : le manifeste n'est alors pas écrit. Voir l'article
 #' « Valider un manifeste », section « Le manifeste du blog ».
 #'
+#' Un post repris du cache appelle les bibliothèques JavaScript et CSS avec
+#' lesquelles il a été rendu, par exemple `girafe-binding-0.9.8`, alors qu'un
+#' rendu ne produit que les versions installées. `_posts_cache/_site_libs/`
+#' garde donc toutes les versions, commitées avec les posts, et le rendu remet
+#' dans `_site/site_libs/` celles qui y manquent, sans remplacer un fichier.
+#' Rien n'y est supprimé automatiquement : une ancienne version supprimée à la
+#' main ne revient pas, et les graphiques des posts qui l'appellent restent
+#' vides jusqu'à leur nouveau rendu.
+#'
 #' La fonction doit être exécutée depuis un projet RStudio contenant un
 #' répertoire `posts/`. Elle s'attend aussi à ce que le projet se trouve dans
 #' un répertoire nommé `webblog` et demande confirmation dans le cas
@@ -185,6 +194,8 @@ render_blog <- function(
   fs::dir_ls("_site", recurse=TRUE, regexp = "DS_Store$",  type = "file", all = TRUE) |>
     fs::file_delete()
 
+  sync_site_libs(root)
+
   cli::cli_h2("Indexation des contenus textes pour Algolia")
   augment_search(root, progress = progress)
 
@@ -314,6 +325,7 @@ render_lang <- function(lang = "fr", posts, root) {
       fs::dir_copy("_en/_site/en", "_site/en", overwrite=TRUE)
     fs::file_move("_en/_site/index.html", "_site/index.en.html")
     #fs::file_move("_en/_site/index.html", "_site/about.en.html")
+    copy_missing_libs("_en/_site/site_libs", "_site/site_libs")
     fs::dir_delete("_en/_site")
   }
 }

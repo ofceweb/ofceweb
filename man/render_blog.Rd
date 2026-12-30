@@ -78,8 +78,7 @@ version française et traduction chacune la sienne. Chaque entrée est
 contrôlée avec le schéma du manifeste : une entrée invalide est écartée du
 manifeste, avec un avertissement qui nomme le post, et les autres sont
 écrites. Sans le package `jsonvalidate`, le manifeste est écrit sans
-contrôle, avec un avertissement. Une erreur pendant cette étape n'arrête
-jamais le rendu : le manifeste n'est alors pas écrit. Voir l'article
+contrôle, avec un avertissement. Voir l'article
 « Valider un manifeste », section « Le manifeste du blog ».
 
 Un post repris du cache appelle les bibliothèques JavaScript et CSS avec

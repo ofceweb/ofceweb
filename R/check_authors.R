@@ -220,6 +220,28 @@ authors_read <- function(path) {
   )
 }
 
+authors_url <- "https://raw.githubusercontent.com/ofceweb/contentdb/main/authors.yml"
+
+# Référentiel des auteurs lu en ligne, une fois par session, comme classement_fetch() :
+# la liste des fiches, ou NULL s'il est injoignable ou invalide, avec un avertissement.
+# Point de remplacement pour les tests.
+authors_fetch <- function() {
+  if (isTRUE(.manifest_cache$authors_fetched)) return(.manifest_cache$authors)
+  authors <- tryCatch({
+    tmp <- tempfile(fileext = ".yml")
+    on.exit(unlink(tmp), add = TRUE)
+    resp <- httr2::req_perform(httr2::req_timeout(httr2::request(authors_url), 10))
+    writeBin(httr2::resp_body_raw(resp), tmp)
+    chk <- check_authors(tmp)
+    if (chk$valid) chk$authors else NULL
+  }, error = function(e) NULL)
+  if (is.null(authors))
+    cli::cli_alert_warning("R\u00e9f\u00e9rentiel des auteurs injoignable ou invalide ({.url {authors_url}}) : noms repris tels quels.")
+  .manifest_cache$authors <- authors
+  .manifest_cache$authors_fetched <- TRUE
+  authors
+}
+
 # Les id de la version précédente ; character() si elle est absente, vide ou
 # illisible (avertissement dans ce dernier cas).
 authors_previous_ids <- function(previous) {

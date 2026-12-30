@@ -14,7 +14,7 @@ get_yaml <- function(path) {
   return(yaml_list)
 }
 
-put_yaml <- function(yaml, path, insert = NULL, pure = FALSE) {
+put_yaml <- function(yaml, path, insert = NULL, append = NULL, pure = FALSE) {
   non_yaml_lines <- ""
   if(fs::file_exists(path)) {
     lines <- readLines(path)
@@ -39,7 +39,7 @@ put_yaml <- function(yaml, path, insert = NULL, pure = FALSE) {
                             handlers = list(logical = yaml::verbatim_logical))
   delimiter <- if (pure) "" else "---"
   blank_after_insert <- if (is.null(insert)) NULL else ""
-  new_lines <- c(delimiter, new_yaml, delimiter, insert, blank_after_insert, non_yaml_lines)
+  new_lines <- c(delimiter, new_yaml, delimiter, insert, blank_after_insert, non_yaml_lines, append)
   writeLines(new_lines, path)
   return(invisible(path))
 }

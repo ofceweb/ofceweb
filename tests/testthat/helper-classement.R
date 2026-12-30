@@ -3,3 +3,7 @@
 # classement_fetch().
 .manifest_cache$classement <- NULL
 .manifest_cache$classement_fetched <- TRUE
+
+# De même pour le référentiel des auteurs et authors_fetch().
+.manifest_cache$authors <- NULL
+.manifest_cache$authors_fetched <- TRUE

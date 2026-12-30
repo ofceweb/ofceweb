@@ -14,8 +14,7 @@
 #' contrôlée avec le schéma du manifeste : une entrée invalide est écartée du
 #' manifeste, avec un avertissement qui nomme le post, et les autres sont
 #' écrites. Sans le package `jsonvalidate`, le manifeste est écrit sans
-#' contrôle, avec un avertissement. Une erreur pendant cette étape n'arrête
-#' jamais le rendu : le manifeste n'est alors pas écrit. Voir l'article
+#' contrôle, avec un avertissement. Voir l'article
 #' « Valider un manifeste », section « Le manifeste du blog ».
 #'
 #' Un post repris du cache appelle les bibliothèques JavaScript et CSS avec
@@ -127,6 +126,10 @@ render_blog <- function(
   posts <- posts_db("posts")
   qs2::qs_save(posts, "posts_db.qs2")
 
+  # Avant le rendu : la liste et les articles liés en sont tirés.
+  cli::cli_h2("Manifeste du blog")
+  manifest <- blog_manifest(posts, root)
+
   if(fs::dir_exists("_site"))
     tryCatch(
       fs::dir_delete("_site"),
@@ -136,11 +139,13 @@ render_blog <- function(
   # en français
   cli::cli_h2("Génération du blog en {.emph français}")
   copy_files("fr", freeze = freeze, progress = progress)
+  items_fr <- write_blog_listing(blog_items(manifest$manifest, "fr", manifest$base), "fr", "_fr")
   copy_post(
     posts = posts,
     lang = "fr",
     typst = typst,
     force_freeze = force_freeze,
+    items = items_fr,
     progress = progress)
   cached_fr <- get_from_cache(
     lang = "fr",
@@ -159,11 +164,13 @@ render_blog <- function(
   # en anglais
   cli::cli_h2("Génération du blog en {.emph anglais}")
   copy_files("en", freeze = freeze)
+  items_en <- write_blog_listing(blog_items(manifest$manifest, "en", manifest$base), "en", "_en")
   copy_post(
     posts = posts,
     lang = "en",
     typst = typst,
     force_freeze = force_freeze,
+    items = items_en,
     progress = progress)
   cached_en <- get_from_cache(
     lang = "en",
@@ -179,6 +186,8 @@ render_blog <- function(
     progress = progress)
   sync_back_sourcoise(cached_en, "en")
   sync_back_thumbnail(cached_en, "en")
+
+  write_blog_root("_site")
 
   if (check_freeze) {
     uncached <- dplyr::bind_rows(cached_fr, cached_en) |>
@@ -202,8 +211,8 @@ render_blog <- function(
   cli::cli_h2("Construction du sitemap complet")
   build_sitemap(root, progress = progress)
 
-  cli::cli_h2("Manifeste du blog")
-  write_blog_manifest(posts, root)
+  cli::cli_h2("\u00c9criture du manifeste du blog")
+  write_blog_manifest(manifest, root)
 
   cli::cli_h2("Patch des html (bootstrap css hashé)")
   patch_sitelibs_hashes(
@@ -307,12 +316,6 @@ render_lang <- function(lang = "fr", posts, root) {
   yaml$project[["output-dir"]] <- output_dir
   put_yaml(yaml, profile_yml)
 
-  yaml <- get_yaml("index.qmd")
-  if(!lang%in% yaml$listing$contents) {
-    yaml$listing$contents <- lang
-    put_yaml(yaml, "index.qmd")
-  }
-
   quarto::quarto_render(profile = lang, output_format = "all", as_job = FALSE)
 
   setwd(root)
@@ -323,9 +326,24 @@ render_lang <- function(lang = "fr", posts, root) {
   if(lang=="en") {
     if(fs::dir_exists("_en/_site/en"))
       fs::dir_copy("_en/_site/en", "_site/en", overwrite=TRUE)
-    fs::file_move("_en/_site/index.html", "_site/index.en.html")
-    #fs::file_move("_en/_site/index.html", "_site/about.en.html")
     copy_missing_libs("_en/_site/site_libs", "_site/site_libs")
     fs::dir_delete("_en/_site")
   }
+}
+
+# Page de la racine du blog, qui renvoie à l'accueil français. Elle sert à l'aperçu
+# local : en ligne, le serveur redirige avant de la lire. Elle remplace celle que Quarto
+# écrit vers la première page trouvée quand la racine n'a pas d'accueil.
+write_blog_root <- function(site) {
+  writeLines(c(
+    "<!DOCTYPE html>",
+    "<html lang=\"fr\">",
+    "<head>",
+    "<meta charset=\"utf-8\">",
+    "<meta http-equiv=\"refresh\" content=\"0; url=fr/\">",
+    "<title>Le blog</title>",
+    "</head>",
+    "<body><a href=\"fr/\">Le blog</a></body>",
+    "</html>"
+  ), fs::path(site, "index.html"))
 }

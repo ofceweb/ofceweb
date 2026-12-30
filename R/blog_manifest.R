@@ -157,8 +157,8 @@ blog_excluded_rows <- function(file = character(0), id = character(0),
 #
 # `posts` : tibble de posts_db() (colonnes `file_fr`, `file_en`, `translated`,
 # `draft`, `gow`, `ecograph`), chemins relatifs à `{root}/posts`. Rend
-# `list(manifest, excluded, validated)` : `manifest` est la liste des entrées
-# (blog en tête), `excluded` le tibble des entrées écartées (`file`, `id`,
+# `list(manifest, base, excluded, validated)` : `manifest` est la liste des entrées
+# (blog en tête), `base` l'adresse de la racine du blog, `excluded` le tibble des entrées écartées (`file`, `id`,
 # `field`, `message`), `validated` vaut FALSE si le contrôle n'a pas pu se
 # faire (jsonvalidate absent), `unlisted` le tibble des valeurs hors des listes
 # du classement (`file`, `field`, `value`), `classified` vaut FALSE si les
@@ -232,7 +232,7 @@ blog_manifest <- function(posts, root = ".") {
     keywords = list(),
     jel = list(),
     date_published = if (length(dates_fr)) min(dates_fr) else NULL,
-    url = base,
+    url = paste0(base, "fr/"),
     auto_update = TRUE
   )
   if (validated) {
@@ -245,30 +245,20 @@ blog_manifest <- function(posts, root = ".") {
   }
 
   list(
-    manifest = c(list(blog), entries), excluded = excluded, validated = validated,
+    manifest = c(list(blog), entries), base = base, excluded = excluded, validated = validated,
     unlisted = unlisted, classified = !is.null(classement_fetch())
   )
 }
 
-# Écrit `{root}/_site/manifest.json`. Ne lève jamais d'erreur R : la
-# publication du blog passe avant le manifeste. Rend (invisible) le résultat
-# de blog_manifest(), ou NULL si le manifeste n'a pas pu être écrit.
-write_blog_manifest <- function(posts, root = ".") {
+# Écrit `{root}/_site/manifest.json`, avec les avertissements du contrôle. `res` : le
+# résultat de blog_manifest(), rendu (invisible).
+write_blog_manifest <- function(res, root = ".") {
   path <- fs::path(root, "_site", "manifest.json")
-  res <- tryCatch({
-    res <- blog_manifest(posts, root)
-    fs::dir_create(fs::path_dir(path))
-    jsonlite::write_json(
-      res$manifest, path,
-      auto_unbox = TRUE, null = "null", digits = NA, pretty = TRUE
-    )
-    res
-  }, error = function(e) {
-    msg <- conditionMessage(e)
-    cli::cli_warn("Manifeste du blog non écrit : {msg}")
-    NULL
-  })
-  if (is.null(res)) return(invisible(NULL))
+  fs::dir_create(fs::path_dir(path))
+  jsonlite::write_json(
+    res$manifest, path,
+    auto_unbox = TRUE, null = "null", digits = NA, pretty = TRUE
+  )
 
   if (!res$validated)
     cli::cli_warn("Manifeste du blog écrit sans contrôle : installer le package {.pkg jsonvalidate}.")

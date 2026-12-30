@@ -28,6 +28,13 @@ test_that("detect_repo_type() recognises a home repo via ofce_home: true", {
   expect_equal(detect_repo_type(dir), "home")
 })
 
+test_that("detect_repo_type() recognises the blog, which also has project: type: ife-website", {
+  dir <- withr::local_tempdir()
+  write_quarto_yml(dir, list(project = list(type = "ife-website")))
+  fs::dir_create(fs::path(dir, "posts"))
+  expect_equal(detect_repo_type(dir), "blog")
+})
+
 test_that("detect_repo_type() recognises an ife repo via project: type: ife-website", {
   dir <- withr::local_tempdir()
   write_quarto_yml(dir, list(project = list(type = "ife-website")))

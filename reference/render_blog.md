@@ -101,10 +101,8 @@ contient une entrée pour le blog puis une entrée par post publié
 Chaque entrée est contrôlée avec le schéma du manifeste : une entrée
 invalide est écartée du manifeste, avec un avertissement qui nomme le
 post, et les autres sont écrites. Sans le package \`jsonvalidate\`, le
-manifeste est écrit sans contrôle, avec un avertissement. Une erreur
-pendant cette étape n'arrête jamais le rendu : le manifeste n'est alors
-pas écrit. Voir l'article « Valider un manifeste », section « Le
-manifeste du blog ».
+manifeste est écrit sans contrôle, avec un avertissement. Voir l'article
+« Valider un manifeste », section « Le manifeste du blog ».
 
 Un post repris du cache appelle les bibliothèques JavaScript et CSS avec
 lesquelles il a été rendu, par exemple \`girafe-binding-0.9.8\`, alors

@@ -780,7 +780,9 @@ calls them by name, in repos already deployed. Variables keep their
 ## Blog manifest (`write_blog_manifest()`)
 
 - [`render_blog()`](https://ofceweb.github.io/ofceweb/reference/render_blog.md)
-  calls `write_blog_manifest(posts, root)` right after
+  calls `blog_manifest(posts, root)` once, right after `posts_db()`: the
+  listing and the related articles are built from it before the render.
+  `write_blog_manifest(manifest, root)` then runs right after
   `build_sitemap()`: it writes `_site/manifest.json`, the blog’s
   collective manifest, deployed with the site and declared once in
   `contentdb` as `ofce-blog`. Code in `R/blog_manifest.R` (internal
@@ -805,14 +807,45 @@ calls them by name, in repos already deployed. Variables keep their
   base (a collective manifest is valid or invalid as a whole for
   [`collect_contents()`](https://ofceweb.github.io/ofceweb/reference/collect_contents.md)).
   Without `jsonvalidate` (`blog_manifest_can_validate()`, mocked in
-  tests) the manifest is written unchecked, with a warning. Any R error
-  becomes a warning and no file is written: the blog render must never
-  fail because of the manifest.
+  tests) the manifest is written unchecked, with a warning. An R error
+  stops the render, and the site keeps its previous version: without a
+  manifest the listing would be empty.
 - `post_image_name()` (`fig-{label}` → `fig-{label}.png`) and
   `post_pdf_name()` (file name without `.qmd` and `.en`, then
   `.{lang}.pdf`: `x.fr.qmd` → `x.fr.fr.pdf`) are shared with
   `copy_post()`, so the manifest announces the image and the PDF the
   render publishes.
+
+## Blog pages (`copy_post()`, `write_blog_listing()`)
+
+- `copy_post()` writes each post as an article page of `quarto-ife` in
+  the render copy: `R/post_page.R` puts the page structure (the one of
+  the example articles of `ife_webhome`) around the author’s text, plus
+  “Voir aussi” (`extraref`) and the bibliography, and fills
+  `ife-article` and `ife-lang-links` in the header. The author’s file
+  never changes. The page uses the format `ife-html`; the PDF keeps
+  `blog-typst`, `gow-typst` or `ecograph-typst`, and `quarto-ife` drops
+  the page structure from it.
+- The page language is the one of the copy (`_fr`, `_en`), set in
+  `ife-html` only: a post whose header has the wrong `lang` still gets
+  an English page, and its PDF does not change.
+- `R/blog_listing.R` builds the listing and the related articles from
+  `blog_manifest()` alone, so an entry the manifest drops is missing
+  from the listing too. `write_blog_listing()` writes
+  `_listing/resultats.json` and `_listing/filtres.json` in the render
+  copy, read by `index.qmd` (`index.en.qmd` for English, copied as
+  `index.qmd` by `copy_files()`). `write_blog_related()` writes one JSON
+  file per block next to the copied post.
+- Authors are matched with `authors.yml` and topics with
+  `classement.yml`, both read online once per session
+  (`authors_fetch()`, `classement_fetch()`, mocked in tests). When a
+  list is unreachable the render goes on: author names are compared as
+  written, and the topic filter is left out.
+- Related articles are computed when the post is rendered: a cached page
+  does not show the posts published later.
+- [`detect_repo_type()`](https://ofceweb.github.io/ofceweb/reference/detect_repo_type.md)
+  looks for `posts/` before `project: type: ife-website`, which the blog
+  shares with the IFE site.
 
 ## Préparer un worktree
 

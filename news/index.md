@@ -1,5 +1,31 @@
 # Changelog
 
+## ofceweb 1.3.0
+
+- [`render_blog()`](https://ofceweb.github.io/ofceweb/reference/render_blog.md)
+  génère les billets et la liste du blog dans la charte de l’IFE, avec
+  l’extension `quarto-ife` (0.5.0 ou plus récente). Les auteurs ne
+  changent rien à leurs fichiers ni à leur façon de publier :
+  `copy_post()` écrit la structure de la page autour du texte, dans la
+  copie de rendu. Le PDF garde son modèle. La liste, ses filtres, « Du
+  même auteur » et « Articles similaires » sont tirés du manifeste du
+  blog : un billet écarté du manifeste à cause d’une erreur dans son
+  en-tête manque donc aussi dans la liste, et le journal du rendu nomme
+  son fichier et l’erreur. Une erreur R pendant la construction du
+  manifeste arrête maintenant le rendu, et le site garde sa version
+  précédente. Le dépôt du blog prend le type de projet `ife-website`, et
+  sa page d’accueil anglaise s’écrit dans `index.en.qmd`.
+
+- Le blog passe à l’adresse `https://ife.eco/blog/`, donnée par
+  `site-url` dans son `_quarto.yml`.
+  [`render_blog()`](https://ofceweb.github.io/ofceweb/reference/render_blog.md)
+  publie l’accueil français dans `fr/` et l’accueil anglais dans `en/`,
+  à la place de `index.html` et de `index.en.html`. `copy_post()`
+  calcule l’adresse imprimée dans le PDF d’un Écographe à partir du
+  dossier du billet : la clé `urlblog` de l’en-tête n’est plus lue, et
+  [`create_blog_version()`](https://ofceweb.github.io/ofceweb/reference/create_blog_version.md)
+  ne l’écrit plus.
+
 ## ofceweb 1.2.3
 
 - Une mise à jour de `ggiraph`, de `plotly` ou d’une autre bibliothèque

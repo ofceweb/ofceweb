@@ -116,16 +116,17 @@ identifiant quand elle en a un.
 
 [`render_blog()`](https://ofceweb.github.io/ofceweb/reference/render_blog.md)
 écrit le manifeste collectif du blog dans `_site/manifest.json`, publié
-à <https://www.ofce.fr/blog2024/manifest.json> à chaque déploiement. Il
-est déclaré une seule fois dans `contentdb`, sous l’identifiant
-`ofce-blog` : un nouveau post entre dans la base au rendu suivant, sans
-nouvelle déclaration, et un post retiré du blog en sort.
+à <https://ife.eco/blog/manifest.json> à chaque déploiement. Il est
+déclaré une seule fois dans `contentdb`, sous l’identifiant `ofce-blog`
+: un nouveau post entre dans la base au rendu suivant, sans nouvelle
+déclaration, et un post retiré du blog en sort.
 
 La première entrée décrit le blog : `id: ofce-blog`, `type: blog`,
-`media: site`, titre « Le blog de l’OFCE », `url` de la page d’accueil,
-et pour `date_published` la date du plus ancien post. Viennent ensuite
-une entrée par post publié, version française et traduction anglaise
-chacune la sienne ; les brouillons (`draft: true`) n’y figurent pas.
+`media: site`, titre « Le blog de l’OFCE », `url` de la page d’accueil
+en français, et pour `date_published` la date du plus ancien post.
+Viennent ensuite une entrée par post publié, version française et
+traduction anglaise chacune la sienne ; les brouillons (`draft: true`)
+n’y figurent pas.
 
 | Post                                  | `type` | `institution` |
 |---------------------------------------|--------|---------------|
@@ -155,7 +156,8 @@ pas, car il n’est pas dans le schéma.
 Chaque entrée est contrôlée au rendu. Une entrée invalide est écartée du
 manifeste, avec un avertissement qui nomme le fichier du post et
 l’erreur : un post fautif ne bloque pas la mise à jour des autres dans
-la base. Dans une installation incomplète, sans le package
+la base. Il manque aussi dans la liste du blog, qui est tirée du
+manifeste. Dans une installation incomplète, sans le package
 `jsonvalidate`, le manifeste serait écrit sans contrôle, avec un
 avertissement.
 

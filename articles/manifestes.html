@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ofceweb</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -206,14 +206,14 @@ elle en a un.</p>
 <h2 id="le-manifeste-du-blog">Le manifeste du blog<a class="anchor" aria-label="anchor" href="#le-manifeste-du-blog"></a>
 </h2>
 <p><code><a href="../reference/render_blog.html">render_blog()</a></code> écrit le manifeste collectif du blog dans
-<code>_site/manifest.json</code>, publié à <a href="https://www.ofce.fr/blog2024/manifest.json" class="external-link uri">https://www.ofce.fr/blog2024/manifest.json</a> à chaque
-déploiement. Il est déclaré une seule fois dans <code>contentdb</code>,
-sous l’identifiant <code>ofce-blog</code> : un nouveau post entre dans
-la base au rendu suivant, sans nouvelle déclaration, et un post retiré
-du blog en sort.</p>
+<code>_site/manifest.json</code>, publié à <a href="https://ife.eco/blog/manifest.json" class="external-link uri">https://ife.eco/blog/manifest.json</a> à chaque déploiement.
+Il est déclaré une seule fois dans <code>contentdb</code>, sous
+l’identifiant <code>ofce-blog</code> : un nouveau post entre dans la
+base au rendu suivant, sans nouvelle déclaration, et un post retiré du
+blog en sort.</p>
 <p>La première entrée décrit le blog : <code>id: ofce-blog</code>,
 <code>type: blog</code>, <code>media: site</code>, titre « Le blog de
-l’OFCE », <code>url</code> de la page d’accueil, et pour
+l’OFCE », <code>url</code> de la page d’accueil en français, et pour
 <code>date_published</code> la date du plus ancien post. Viennent
 ensuite une entrée par post publié, version française et traduction
 anglaise chacune la sienne ; les brouillons (<code>draft: true</code>)
@@ -267,7 +267,8 @@ la collecte ne le garde pas, car il n’est pas dans le schéma.</p>
 <p>Chaque entrée est contrôlée au rendu. Une entrée invalide est écartée
 du manifeste, avec un avertissement qui nomme le fichier du post et
 l’erreur : un post fautif ne bloque pas la mise à jour des autres dans
-la base. Dans une installation incomplète, sans le package
+la base. Il manque aussi dans la liste du blog, qui est tirée du
+manifeste. Dans une installation incomplète, sans le package
 <code>jsonvalidate</code>, le manifeste serait écrit sans contrôle, avec
 un avertissement.</p>
 </div>

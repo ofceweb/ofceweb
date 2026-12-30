@@ -2,8 +2,8 @@
 
 Transforme un fichier .qmd du dossier \`relecture/\` en une version blog
 prête à publier. La fonction extrait le YAML et le corps du document,
-adapte les métadonnées pour le format blog (ajout du numéro, de l'URL,
-du thumbnail), puis copie l'ensemble des fichiers nécessaires (images,
+adapte les métadonnées pour le format blog (ajout du numéro et du
+thumbnail), puis copie l'ensemble des fichiers nécessaires (images,
 données) dans un nouveau répertoire au niveau parent.
 
 ## Usage

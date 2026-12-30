@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">ofceweb</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -254,15 +254,27 @@
 <div class="section level2">
 <h2 id="blog-manifest-write_blog_manifest">Blog manifest (<code>write_blog_manifest()</code>)<a class="anchor" aria-label="anchor" href="#blog-manifest-write_blog_manifest"></a></h2>
 <ul><li>
-<code><a href="reference/render_blog.html">render_blog()</a></code> calls <code>write_blog_manifest(posts, root)</code> right after <code>build_sitemap()</code>: it writes <code>_site/manifest.json</code>, the blog’s collective manifest, deployed with the site and declared once in <code>contentdb</code> as <code>ofce-blog</code>. Code in <code>R/blog_manifest.R</code> (internal functions).</li>
+<code><a href="reference/render_blog.html">render_blog()</a></code> calls <code>blog_manifest(posts, root)</code> once, right after <code>posts_db()</code>: the listing and the related articles are built from it before the render. <code>write_blog_manifest(manifest, root)</code> then runs right after <code>build_sitemap()</code>: it writes <code>_site/manifest.json</code>, the blog’s collective manifest, deployed with the site and declared once in <code>contentdb</code> as <code>ofce-blog</code>. Code in <code>R/blog_manifest.R</code> (internal functions).</li>
 <li>Entries: <code>ofce-blog</code> first, then one per non-draft post file (FR, then EN when <code>translated</code>), YAML re-read with <code>get_yaml()</code> (<code>posts_db()</code> columns are not extended, <code>posts_db.qs2</code> is read by webstat). Billet → <code>type: post</code>, <code>institution: ofce</code>; <code>gow: true</code> → <code>type: gow</code>, <code>ofce</code>; <code>ecograph: true</code> (wins over <code>gow</code>) → <code>type: gow</code>, <code>ife</code>. <code>lang</code> comes from the file name (<code>.en.qmd</code>), never from the YAML.</li>
 <li>
 <code>id</code> = <code>{institution}-{post|gow}-{annee}-{dossier}-{lang}</code>, folder lowercased with <code>_</code> → <code>-</code>. The <code>id</code> is immutable in the content base: never change this rule.</li>
 <li>
 <code>categories</code> (series labels removed first) and the <code>zone</code> header key (written to <code>region</code>) go through <code>manifest_classement()</code>; unlisted values are kept and returned in <code>unlisted</code> (<code>file</code>, <code>field</code>, <code>value</code>), reported by <code>write_blog_manifest()</code> in one warning, never excluded. Unreachable lists: one <code>cli_alert_warning()</code> line.</li>
-<li>Each entry is checked with <code>manifest_check_one()</code>; an invalid entry, or a second entry with the same <code>id</code>, is dropped and reported in one warning, so that one faulty post never freezes the whole blog in the base (a collective manifest is valid or invalid as a whole for <code><a href="reference/collect_contents.html">collect_contents()</a></code>). Without <code>jsonvalidate</code> (<code>blog_manifest_can_validate()</code>, mocked in tests) the manifest is written unchecked, with a warning. Any R error becomes a warning and no file is written: the blog render must never fail because of the manifest.</li>
+<li>Each entry is checked with <code>manifest_check_one()</code>; an invalid entry, or a second entry with the same <code>id</code>, is dropped and reported in one warning, so that one faulty post never freezes the whole blog in the base (a collective manifest is valid or invalid as a whole for <code><a href="reference/collect_contents.html">collect_contents()</a></code>). Without <code>jsonvalidate</code> (<code>blog_manifest_can_validate()</code>, mocked in tests) the manifest is written unchecked, with a warning. An R error stops the render, and the site keeps its previous version: without a manifest the listing would be empty.</li>
 <li>
 <code>post_image_name()</code> (<code>fig-{label}</code> → <code>fig-{label}.png</code>) and <code>post_pdf_name()</code> (file name without <code>.qmd</code> and <code>.en</code>, then <code>.{lang}.pdf</code>: <code>x.fr.qmd</code> → <code>x.fr.fr.pdf</code>) are shared with <code>copy_post()</code>, so the manifest announces the image and the PDF the render publishes.</li>
+</ul></div>
+<div class="section level2">
+<h2 id="blog-pages-copy_post-write_blog_listing">Blog pages (<code>copy_post()</code>, <code>write_blog_listing()</code>)<a class="anchor" aria-label="anchor" href="#blog-pages-copy_post-write_blog_listing"></a></h2>
+<ul><li>
+<code>copy_post()</code> writes each post as an article page of <code>quarto-ife</code> in the render copy: <code>R/post_page.R</code> puts the page structure (the one of the example articles of <code>ife_webhome</code>) around the author’s text, plus “Voir aussi” (<code>extraref</code>) and the bibliography, and fills <code>ife-article</code> and <code>ife-lang-links</code> in the header. The author’s file never changes. The page uses the format <code>ife-html</code>; the PDF keeps <code>blog-typst</code>, <code>gow-typst</code> or <code>ecograph-typst</code>, and <code>quarto-ife</code> drops the page structure from it.</li>
+<li>The page language is the one of the copy (<code>_fr</code>, <code>_en</code>), set in <code>ife-html</code> only: a post whose header has the wrong <code>lang</code> still gets an English page, and its PDF does not change.</li>
+<li>
+<code>R/blog_listing.R</code> builds the listing and the related articles from <code>blog_manifest()</code> alone, so an entry the manifest drops is missing from the listing too. <code>write_blog_listing()</code> writes <code>_listing/resultats.json</code> and <code>_listing/filtres.json</code> in the render copy, read by <code>index.qmd</code> (<code>index.en.qmd</code> for English, copied as <code>index.qmd</code> by <code>copy_files()</code>). <code>write_blog_related()</code> writes one JSON file per block next to the copied post.</li>
+<li>Authors are matched with <code>authors.yml</code> and topics with <code>classement.yml</code>, both read online once per session (<code>authors_fetch()</code>, <code>classement_fetch()</code>, mocked in tests). When a list is unreachable the render goes on: author names are compared as written, and the topic filter is left out.</li>
+<li>Related articles are computed when the post is rendered: a cached page does not show the posts published later.</li>
+<li>
+<code><a href="reference/detect_repo_type.html">detect_repo_type()</a></code> looks for <code>posts/</code> before <code>project: type: ife-website</code>, which the blog shares with the IFE site.</li>
 </ul></div>
 <div class="section level2">
 <h2 id="préparer-un-worktree">Préparer un worktree<a class="anchor" aria-label="anchor" href="#pr%C3%A9parer-un-worktree"></a></h2>

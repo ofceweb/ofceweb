@@ -10,9 +10,8 @@ blog_same_author_max <- 3L
 blog_related_max <- 4L
 
 # Publications d'une langue, de la plus récente à la plus ancienne, dans la forme que
-# lisent les composants. Adresses relatives à la racine du blog.
-blog_items <- function(manifest, lang) {
-  base <- manifest[[1]]$url
+# lisent les composants. `base` : adresse du blog. Adresses relatives à sa racine.
+blog_items <- function(manifest, lang, base) {
   entries <- Filter(function(e) identical(e$parent, "ofce-blog") && identical(e$lang, lang), manifest)
   dates <- vapply(entries, function(e) e$date_published %||% "", "")
   entries <- entries[order(dates, decreasing = TRUE)]
@@ -96,10 +95,17 @@ blog_filters <- function(items, lang) {
 }
 
 # Écrit `{dir}/_listing/resultats.json` et `filtres.json`, que lit la page d'accueil.
-# `dir` : copie de rendu d'une langue (`_fr`, `_en`).
+# `dir` : copie de rendu d'une langue (`_fr`, `_en`). La page d'accueil est dans `{lang}/` :
+# les adresses de la liste remontent d'un niveau, celles des publications rendues non.
 write_blog_listing <- function(items, lang, dir) {
   out <- fs::dir_create(fs::path(dir, "_listing"))
-  blog_write_json(list(items = items), fs::path(out, "resultats.json"))
+  up <- function(i) {
+    for (field in c("url", "image")) {
+      if (!is.null(i[[field]]) && !grepl("^https?://", i[[field]])) i[[field]] <- paste0("../", i[[field]])
+    }
+    i
+  }
+  blog_write_json(list(items = lapply(items, up)), fs::path(out, "resultats.json"))
   blog_write_json(list(filters = blog_filters(items, lang)), fs::path(out, "filtres.json"))
   invisible(items)
 }

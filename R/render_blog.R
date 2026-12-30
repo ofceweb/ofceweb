@@ -139,7 +139,7 @@ render_blog <- function(
   # en français
   cli::cli_h2("Génération du blog en {.emph français}")
   copy_files("fr", freeze = freeze, progress = progress)
-  items_fr <- write_blog_listing(blog_items(manifest$manifest, "fr"), "fr", "_fr")
+  items_fr <- write_blog_listing(blog_items(manifest$manifest, "fr", manifest$base), "fr", "_fr")
   copy_post(
     posts = posts,
     lang = "fr",
@@ -164,7 +164,7 @@ render_blog <- function(
   # en anglais
   cli::cli_h2("Génération du blog en {.emph anglais}")
   copy_files("en", freeze = freeze)
-  items_en <- write_blog_listing(blog_items(manifest$manifest, "en"), "en", "_en")
+  items_en <- write_blog_listing(blog_items(manifest$manifest, "en", manifest$base), "en", "_en")
   copy_post(
     posts = posts,
     lang = "en",
@@ -186,6 +186,8 @@ render_blog <- function(
     progress = progress)
   sync_back_sourcoise(cached_en, "en")
   sync_back_thumbnail(cached_en, "en")
+
+  write_blog_root("_site")
 
   if (check_freeze) {
     uncached <- dplyr::bind_rows(cached_fr, cached_en) |>
@@ -324,9 +326,24 @@ render_lang <- function(lang = "fr", posts, root) {
   if(lang=="en") {
     if(fs::dir_exists("_en/_site/en"))
       fs::dir_copy("_en/_site/en", "_site/en", overwrite=TRUE)
-    fs::file_move("_en/_site/index.html", "_site/index.en.html")
-    #fs::file_move("_en/_site/index.html", "_site/about.en.html")
     copy_missing_libs("_en/_site/site_libs", "_site/site_libs")
     fs::dir_delete("_en/_site")
   }
+}
+
+# Page de la racine du blog, qui renvoie à l'accueil français. Elle sert à l'aperçu
+# local : en ligne, le serveur redirige avant de la lire. Elle remplace celle que Quarto
+# écrit vers la première page trouvée quand la racine n'a pas d'accueil.
+write_blog_root <- function(site) {
+  writeLines(c(
+    "<!DOCTYPE html>",
+    "<html lang=\"fr\">",
+    "<head>",
+    "<meta charset=\"utf-8\">",
+    "<meta http-equiv=\"refresh\" content=\"0; url=fr/\">",
+    "<title>Le blog</title>",
+    "</head>",
+    "<body><a href=\"fr/\">Le blog</a></body>",
+    "</html>"
+  ), fs::path(site, "index.html"))
 }

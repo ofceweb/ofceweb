@@ -60,3 +60,18 @@ test_that("build_sitemap() ignores the prefix when site-path is absent", {
   expect_true(all(startsWith(urls$loc, "https://ofce.github.io/mon_wp/")))
   expect_false(any(grepl("/wp/", urls$loc, fixed = TRUE)))
 })
+
+test_that("build_sitemap() liste les accueils des langues, pas la page qui y renvoie", {
+  dir <- withr::local_tempdir()
+  build_rendered_site(dir, list(`site-url` = "https://ife.eco/blog"))
+  fs::file_create(fs::path(dir, "_site", c("fr/index.html", "en/index.html", "about.html")))
+  write_blog_root(fs::path(dir, "_site"))
+  withr::local_dir(dir)
+
+  urls <- suppressMessages(build_sitemap(dir, progress = FALSE))
+
+  expect_setequal(urls$loc, paste0("https://ife.eco/blog/", c(
+    "about.html", "fr/index.html", "en/index.html",
+    "fr/2024/post_a/index.html", "en/2024/post_a/index.html"
+  )))
+})

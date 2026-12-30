@@ -83,14 +83,17 @@ copy_files <- function(lang = "fr", freeze = TRUE, progress = TRUE) {
   if(has_freeze)
     fs::file_move(tmp_freeze, glue::glue("{dir}/_freeze"))
 
-  root_files <- c("_quarto.yml", "_quarto-en.yml", "_quarto-fr.yml", "index.qmd", "about.qmd")
+  root_files <- c("_quarto.yml", "_quarto-en.yml", "_quarto-fr.yml", "about.qmd")
   #, "about.en.qmd")
   root_dirs <- c("_extensions", "www", "_utils")
   purrr::walk(root_files, ~fs::file_copy(.x, fs::path_join(c(dir,.x)), overwrite = TRUE))
-  # La liste en anglais a sa propre page, générée sous le nom index.html comme l'autre.
+  # L'accueil de chaque langue est dans le dossier de la langue, à côté des billets :
+  # il est servi à fr/ et en/, et prend la langue du _metadata.yml de copy_post().
+  # Sans ce fichier, Quarto prend `lang: fr` pour le chemin du dossier fr/.
   index_lang <- stringr::str_c("index.", lang, ".qmd")
-  if(fs::file_exists(index_lang))
-    fs::file_copy(index_lang, fs::path_join(c(dir, "index.qmd")), overwrite = TRUE)
+  if(!fs::file_exists(index_lang)) index_lang <- "index.qmd"
+  fs::dir_create(fs::path_join(c(dir, lang)))
+  fs::file_copy(index_lang, fs::path_join(c(dir, lang, "index.qmd")), overwrite = TRUE)
   purrr::walk(root_dirs, ~fs::dir_copy(.x, fs::path_join(c(dir,.x)), overwrite = TRUE))
 }
 
@@ -105,6 +108,7 @@ copy_post <- function(posts, lang = "fr",
   ppath <- function(x) fs::path_join(c(path, x))
   dir <- stringr::str_c("_", lang, "/", lang)
   fs::dir_create(dir)
+  base <- blog_base_url(".")
 
   metayaml <- get_yaml(fs::path_join(c("posts", "_metadata.yml")))
   if(lang=="fr") {
@@ -181,9 +185,11 @@ copy_post <- function(posts, lang = "fr",
       else
         pdf_link <- NULL
       # stable_url : URL canonique du post (pas de notion de version pour le blog).
-      yaml$stable_url <- glue::glue(
-        "https://ofce.sciences-po.fr/blog2024/{lang}/{post_folder}/"
-      )
+      yaml$stable_url <- stringr::str_c(base, lang, "/", post_folder, "/")
+      # urlblog : la même adresse, imprimée dans le PDF d'un Écographe. Celle que
+      # l'auteur a écrite n'est pas lue : une erreur resterait dans le PDF diffusé.
+      if(post_fmt != "blog")
+        yaml$urlblog <- yaml$stable_url
       yaml[["ife-article"]] <- .post_article(
         yaml, post_fmt, lang, year = fs::path_split(post_folder)[[1]][1], pdf = pdf_link)
       yaml[["ife-lang-links"]] <- .post_lang_links(post_folder, translated)

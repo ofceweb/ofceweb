@@ -2,8 +2,8 @@
 #'
 #' Transforme un fichier .qmd du dossier `relecture/` en une version blog
 #' prête à publier. La fonction extrait le YAML et le corps du document,
-#' adapte les métadonnées pour le format blog (ajout du numéro, de l'URL,
-#' du thumbnail), puis copie l'ensemble des fichiers nécessaires (images,
+#' adapte les métadonnées pour le format blog (ajout du numéro et du
+#' thumbnail), puis copie l'ensemble des fichiers nécessaires (images,
 #' données) dans un nouveau répertoire au niveau parent.
 #'
 #' Le fichier source doit se trouver dans `relecture/` et suivre la convention
@@ -59,8 +59,6 @@ create_blog_version <- function(issue = 9 , year = 2026){
     stringr::str_c('nb: ',issue),
     '',
     'image: "image.png"',
-    '',
-    stringr::str_c('urlblog: "https://www.ofce.sciences-po.fr/blog2024/fr/',year,'/',blog_qmd_file,'"'),
     '',
     'gow: true',
     '---'

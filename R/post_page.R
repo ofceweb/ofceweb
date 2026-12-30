@@ -88,12 +88,12 @@
 }
 
 # Liens de langue de l'en-tête, relatifs à la page du billet. Un billet sans traduction
-# mène à la liste du blog dans l'autre langue.
+# mène à la liste du blog en anglais.
 .post_lang_links <- function(folder, translated) {
   up <- .post_up(folder)
   list(
     fr = paste0(up, "fr/", folder, "/"),
-    en = if (isTRUE(translated)) paste0(up, "en/", folder, "/") else paste0(up, "index.en.html")
+    en = if (isTRUE(translated)) paste0(up, "en/", folder, "/") else paste0(up, "en/")
   )
 }
 

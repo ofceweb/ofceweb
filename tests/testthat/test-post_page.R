@@ -5,6 +5,7 @@ local_posts <- function(posts, env = parent.frame()) {
   withr::local_dir(dir, .local_envir = env)
   fs::dir_create("posts")
   writeLines("categories: []", "posts/_metadata.yml")
+  write_quarto_yml(".", list(website = list(`site-url` = "https://ife.eco/blog")))
   rows <- lapply(posts, function(p) {
     fs::dir_create("posts", p$folder)
     writeLines(p$fr, fs::path("posts", p$folder, "billet.qmd"))
@@ -98,7 +99,7 @@ test_that("les liens de langue mènent à la traduction, ou à la liste sans tra
   links <- list(fr = "../../../fr/2026/20260101_T/", en = "../../../en/2026/20260101_T/")
 
   expect_equal(copied("2026/20260101_T")$yaml$`ife-lang-links`, links)
-  expect_equal(copied("2026/20260102_S")$yaml$`ife-lang-links`$en, "../../../index.en.html")
+  expect_equal(copied("2026/20260102_S")$yaml$`ife-lang-links`$en, "../../../en/")
 
   en <- copied("2026/20260101_T", "en")$yaml
   expect_equal(en$`ife-lang-links`, links)
@@ -133,4 +134,23 @@ test_that("copy_post() sans PDF ne propose pas de téléchargement", {
   y <- copied("2026/20261218_A")$yaml
   expect_named(y$format, "ife-html")
   expect_null(y$`ife-article`$downloads)
+})
+
+test_that("le PDF d'un Écographe porte l'adresse de sa page, quelle que soit celle de l'auteur", {
+  faux <- "urlblog: \"https://www.ofce.fr/blog2024/fr/2026/faux.html\""
+  posts <- local_posts(list(
+    list(folder = "2026/20260102_X_eg", fr = qmd("ecograph: true", faux), en = qmd("ecograph: true", faux)),
+    list(folder = "2026/20260103_Y_eg", fr = qmd("ecograph: true")),
+    list(folder = "2026/20260104_Z_gow", fr = qmd("gow: true", faux)),
+    list(folder = "2026/20260105_B", fr = qmd())
+  ))
+  suppressMessages(copy_post(posts, "fr", progress = FALSE))
+  suppressMessages(copy_post(posts, "en", progress = FALSE))
+
+  expect_equal(copied("2026/20260102_X_eg")$yaml$urlblog, "https://ife.eco/blog/fr/2026/20260102_X_eg/")
+  expect_equal(copied("2026/20260102_X_eg", "en")$yaml$urlblog, "https://ife.eco/blog/en/2026/20260102_X_eg/")
+  expect_equal(copied("2026/20260103_Y_eg")$yaml$urlblog, "https://ife.eco/blog/fr/2026/20260103_Y_eg/")
+  expect_equal(copied("2026/20260104_Z_gow")$yaml$urlblog, "https://ife.eco/blog/fr/2026/20260104_Z_gow/")
+  expect_null(copied("2026/20260105_B")$yaml$urlblog)
+  expect_true(faux %in% readLines("posts/2026/20260102_X_eg/billet.qmd"))
 })

@@ -157,8 +157,8 @@ blog_excluded_rows <- function(file = character(0), id = character(0),
 #
 # `posts` : tibble de posts_db() (colonnes `file_fr`, `file_en`, `translated`,
 # `draft`, `gow`, `ecograph`), chemins relatifs à `{root}/posts`. Rend
-# `list(manifest, excluded, validated)` : `manifest` est la liste des entrées
-# (blog en tête), `excluded` le tibble des entrées écartées (`file`, `id`,
+# `list(manifest, base, excluded, validated)` : `manifest` est la liste des entrées
+# (blog en tête), `base` l'adresse de la racine du blog, `excluded` le tibble des entrées écartées (`file`, `id`,
 # `field`, `message`), `validated` vaut FALSE si le contrôle n'a pas pu se
 # faire (jsonvalidate absent), `unlisted` le tibble des valeurs hors des listes
 # du classement (`file`, `field`, `value`), `classified` vaut FALSE si les
@@ -232,7 +232,7 @@ blog_manifest <- function(posts, root = ".") {
     keywords = list(),
     jel = list(),
     date_published = if (length(dates_fr)) min(dates_fr) else NULL,
-    url = base,
+    url = paste0(base, "fr/"),
     auto_update = TRUE
   )
   if (validated) {
@@ -245,7 +245,7 @@ blog_manifest <- function(posts, root = ".") {
   }
 
   list(
-    manifest = c(list(blog), entries), excluded = excluded, validated = validated,
+    manifest = c(list(blog), entries), base = base, excluded = excluded, validated = validated,
     unlisted = unlisted, classified = !is.null(classement_fetch())
   )
 }

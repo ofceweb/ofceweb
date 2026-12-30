@@ -87,7 +87,7 @@ copy_files <- function(lang = "fr", freeze = TRUE, progress = TRUE) {
   #, "about.en.qmd")
   root_dirs <- c("_extensions", "www", "_utils")
   purrr::walk(root_files, ~fs::file_copy(.x, fs::path_join(c(dir,.x)), overwrite = TRUE))
-  # La liste en anglais a sa propre page, rendue sous le nom index.html comme l'autre.
+  # La liste en anglais a sa propre page, générée sous le nom index.html comme l'autre.
   index_lang <- stringr::str_c("index.", lang, ".qmd")
   if(fs::file_exists(index_lang))
     fs::file_copy(index_lang, fs::path_join(c(dir, "index.qmd")), overwrite = TRUE)

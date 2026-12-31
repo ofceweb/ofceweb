@@ -9,6 +9,7 @@ test_that("render_flash_worker: renders a simple .qmd to _site/", {
 
   # Initialize git repo
   gert::git_init(temp_repo)
+  local_ofce_extension(temp_repo)
   gert::git_config_set("user.name", "Test User", repo = temp_repo)
   gert::git_config_set("user.email", "test@example.com", repo = temp_repo)
 
@@ -58,6 +59,7 @@ test_that("render_flash_worker: auto-detects index when only one .qmd exists", {
 
   # Initialize git
   gert::git_init(temp_repo)
+  local_ofce_extension(temp_repo)
   gert::git_config_set("user.name", "Test User", repo = temp_repo)
   gert::git_config_set("user.email", "test@example.com", repo = temp_repo)
 
@@ -87,6 +89,7 @@ test_that("render_flash_worker: picks most recently modified .qmd when multiple 
   on.exit(unlink(temp_repo, recursive = TRUE))
 
   gert::git_init(temp_repo)
+  local_ofce_extension(temp_repo)
   gert::git_config_set("user.name", "Test User", repo = temp_repo)
   gert::git_config_set("user.email", "test@example.com", repo = temp_repo)
 
@@ -126,6 +129,7 @@ test_that("render_flash_worker: errors when no .qmd files exist", {
   on.exit(unlink(temp_repo, recursive = TRUE))
 
   gert::git_init(temp_repo)
+  local_ofce_extension(temp_repo)
   gert::git_config_set("user.name", "Test User", repo = temp_repo)
   gert::git_config_set("user.email", "test@example.com", repo = temp_repo)
 
@@ -150,6 +154,7 @@ test_that("render_flash_worker: ignores any pre-existing _quarto.yml in the sour
   on.exit(unlink(temp_repo, recursive = TRUE))
 
   gert::git_init(temp_repo)
+  local_ofce_extension(temp_repo)
   gert::git_config_set("user.name", "Test User", repo = temp_repo)
   gert::git_config_set("user.email", "test@example.com", repo = temp_repo)
 
@@ -209,6 +214,7 @@ test_that("render_flash_worker: cleans up temp directory after render", {
   on.exit(unlink(temp_repo, recursive = TRUE))
 
   gert::git_init(temp_repo)
+  local_ofce_extension(temp_repo)
   gert::git_config_set("user.name", "Test User", repo = temp_repo)
   gert::git_config_set("user.email", "test@example.com", repo = temp_repo)
 
@@ -243,6 +249,7 @@ test_that("render_flash_worker: returns URL string", {
   on.exit(unlink(temp_repo, recursive = TRUE))
 
   gert::git_init(temp_repo)
+  local_ofce_extension(temp_repo)
   gert::git_config_set("user.name", "Test User", repo = temp_repo)
   gert::git_config_set("user.email", "test@example.com", repo = temp_repo)
 
@@ -269,6 +276,7 @@ test_that("render_flash_worker + safe_here(): reads a file outside the rendered 
   on.exit(unlink(temp_repo, recursive = TRUE))
 
   gert::git_init(temp_repo)
+  local_ofce_extension(temp_repo)
   gert::git_config_set("user.name", "Test User", repo = temp_repo)
   gert::git_config_set("user.email", "test@example.com", repo = temp_repo)
 
@@ -322,6 +330,7 @@ test_that("render_flash_worker: slug incorporates the rendered document's filena
   on.exit(unlink(temp_repo, recursive = TRUE))
 
   gert::git_init(temp_repo)
+  local_ofce_extension(temp_repo)
   gert::git_config_set("user.name", "Test User", repo = temp_repo)
   gert::git_config_set("user.email", "test@example.com", repo = temp_repo)
 
@@ -362,6 +371,7 @@ test_that("render_flash_worker: aborts on output-file collision between formats"
   on.exit(unlink(temp_repo, recursive = TRUE))
 
   gert::git_init(temp_repo)
+  local_ofce_extension(temp_repo)
   gert::git_config_set("user.name", "Test User", repo = temp_repo)
   gert::git_config_set("user.email", "test@example.com", repo = temp_repo)
 
@@ -399,6 +409,7 @@ test_that("render_flash_worker: renders when formats have distinct output files"
   on.exit(unlink(temp_repo, recursive = TRUE))
 
   gert::git_init(temp_repo)
+  local_ofce_extension(temp_repo)
   gert::git_config_set("user.name", "Test User", repo = temp_repo)
   gert::git_config_set("user.email", "test@example.com", repo = temp_repo)
 

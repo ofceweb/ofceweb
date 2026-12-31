@@ -19,7 +19,7 @@ test_that("deploy_pb() resyncs FTP_SERVER_DIR from the current site-path before 
 
   gh_vars <- list()
   local_mocked_bindings(
-    set_gh_var = function(root, name, value) { gh_vars[[name]] <<- value; invisible(NULL) },
+    set_gh_var = function(root, name, value, ...) { gh_vars[[name]] <<- value; gh_var_ok() },
     site2branch = function(...) invisible(NULL)
   )
 
@@ -50,7 +50,7 @@ test_that("deploy_pb() resyncs FTP_STAGING_DIR from the current repo/version bef
 
   gh_vars <- list()
   local_mocked_bindings(
-    set_gh_var = function(root, name, value) { gh_vars[[name]] <<- value; invisible(NULL) },
+    set_gh_var = function(root, name, value, ...) { gh_vars[[name]] <<- value; gh_var_ok() },
     site2branch = function(...) invisible(NULL),
     push_pb_staging_redirect = function(...) invisible(NULL),
     detect_gh_owner = function(root) list(owner = "ofce", repo = "test-pb", org = "ofce")
@@ -82,7 +82,7 @@ local_pb_deploy_dir <- function(stage, env = parent.frame()) {
 local_pb_declaration_spy <- function(env = parent.frame()) {
   calls <- list()
   local_mocked_bindings(
-    set_gh_var = function(...) invisible(NULL),
+    set_gh_var = function(...) gh_var_ok(),
     site2branch = function(...) invisible(NULL),
     push_pb_staging_redirect = function(...) invisible(NULL),
     detect_gh_owner = function(root) list(owner = "ofce", repo = "test-pb", org = "ofce"),
@@ -130,7 +130,7 @@ test_that("deploy_pb() affiche l'adresse du PB après la déclaration, et pas si
   for (status in c("declared", "ftp_failed")) {
     dir <- local_pb_deploy_dir(stage = FALSE)
     local_mocked_bindings(
-      set_gh_var = function(...) invisible(NULL),
+      set_gh_var = function(...) gh_var_ok(),
       site2branch = function(...) invisible(NULL),
       declare_after_deploy = function(...) {
         cli::cli_text("[d\u00e9claration]")

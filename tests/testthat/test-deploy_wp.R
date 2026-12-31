@@ -27,7 +27,7 @@ test_that("deploy_wp() resyncs FTP_SERVER_DIR from the current site-path before 
 
   gh_vars <- list()
   local_mocked_bindings(
-    set_gh_var = function(root, name, value) { gh_vars[[name]] <<- value; invisible(NULL) },
+    set_gh_var = function(root, name, value, ...) { gh_vars[[name]] <<- value; gh_var_ok() },
     site2branch = function(...) invisible(NULL),
     push_wp_redirect = function(...) invisible(NULL)
   )
@@ -55,7 +55,7 @@ test_that("deploy_wp() resyncs FTP_STAGING_DIR from the current repo/version bef
 
   gh_vars <- list()
   local_mocked_bindings(
-    set_gh_var = function(root, name, value) { gh_vars[[name]] <<- value; invisible(NULL) },
+    set_gh_var = function(root, name, value, ...) { gh_vars[[name]] <<- value; gh_var_ok() },
     site2branch = function(...) invisible(NULL),
     push_wp_staging_redirect = function(...) invisible(NULL),
     detect_gh_owner = function(root) list(owner = "ofce", repo = "test-wp", org = "ofce")
@@ -85,7 +85,7 @@ local_declaration_spy <- function(env = parent.frame()) {
   calls <- list()
   run <- structure(list(id = "1"), class = "ofceweb_workflow_run")
   local_mocked_bindings(
-    set_gh_var = function(...) invisible(NULL),
+    set_gh_var = function(...) gh_var_ok(),
     site2branch = function(...) invisible(run),
     push_wp_redirect = function(...) invisible(NULL),
     push_wp_staging_redirect = function(...) invisible(NULL),
@@ -137,7 +137,7 @@ test_that("deploy_wp() ne déclare jamais un déploiement de staging", {
 local_declaration_status <- function(status, env = parent.frame()) {
   run <- structure(list(id = "1"), class = "ofceweb_workflow_run")
   local_mocked_bindings(
-    set_gh_var = function(...) invisible(NULL),
+    set_gh_var = function(...) gh_var_ok(),
     site2branch = function(...) invisible(run),
     push_wp_redirect = function(...) invisible(NULL),
     declare_after_deploy = function(...) {

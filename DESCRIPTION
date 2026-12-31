@@ -49,6 +49,7 @@ Imports:
     digest,
     dplyr,
     fs,
+    furrr,
     future,
     future.mirai,
     futurize,

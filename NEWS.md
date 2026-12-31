@@ -1,5 +1,7 @@
 ## ofceweb 1.3.1
 
+* `collect_contents()` réécrit sous `https://ife.eco/ofce/` les adresses `url`, `pdf` et `image` qu'un manifeste donne encore en `ofce.fr` ou en `ofce.sciences-po.fr`, avec la règle du sitemap. Les documents n'ont pas à être republiés.
+
 * `download_gh_file()` télécharge le fichier au chemin demandé. Elle le cherchait toujours à la racine du dépôt. Elle rend `NULL` quand le fichier n'existe pas, et une erreur dans les autres cas, par exemple un jeton refusé.
 
 ## ofceweb 1.3.0

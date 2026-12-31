@@ -259,7 +259,9 @@ collecté comme un contenu publié, et garde ce statut dans la base.
 La base est un tableau JSON trié par `id`, où chaque `id` apparaît une
 seule fois. Un enregistrement reprend les champs v1 de son manifeste,
 dans l'ordre du schéma ; les champs historiques ou inconnus (`wp`,
-`stage`, `source-repo`…) ne passent pas. Il ajoute cinq champs :
+`stage`, `source-repo`…) ne passent pas. Une adresse `url`, `pdf` ou `image`
+en `ofce.fr` ou en `ofce.sciences-po.fr` est réécrite sous
+`https://ife.eco/ofce/`. L'enregistrement ajoute cinq champs :
 
 | Champ | Contenu |
 |---|---|

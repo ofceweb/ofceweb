@@ -254,6 +254,7 @@ sitemap_base_entries <- function(records) {
 # Règle de la bascule de ofce.fr sous ife.eco/ofce : les quatre
 # domaines de l'OFCE, en HTTP ou HTTPS, passent sous https://ife.eco/ofce/ ;
 # www.ife.eco et http://ife.eco passent sous https://ife.eco/.
+# collect_contents() l'applique aussi aux adresses de la base.
 sitemap_rewrite <- function(loc) {
   loc <- sub(
     "^https?://(www\\.)?(ofce\\.fr|ofce\\.sciences-po\\.fr)(/|$)", "https://ife.eco/ofce/", loc,

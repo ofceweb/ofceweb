@@ -99,28 +99,33 @@ ce contenu, triés par \`date_published\` puis par \`id\` ; \* \`status\`
 \* \`collected_at\` : date et heure UTC du téléchargement réussi.
 
 Les champs historiques ou inconnus du manifeste (\`wp\`, \`stage\`,
-\`source-repo\`…) ne passent pas dans la base. 5. Pour un même \`id\`,
-la base garde, dans l'ordre : l'enregistrement de la déclaration de cet
-\`id\`, téléchargé ou repris ; puis une entrée d'un manifeste téléchargé
-; puis une entrée reprise. Une entrée téléchargée écartée est signalée ;
-une entrée reprise écartée ne l'est pas, c'est une copie ancienne. Un
-manifeste téléchargé remplace tout ce qui venait de lui : une entrée
-reprise de même \`manifest_url\` n'est pas gardée. Entre deux entrées
-téléchargées de même \`id\`, la première est gardée. Un manifeste
-partagé par plusieurs déclarations (un post déclaré à part avec
-l'adresse du manifeste du blog) n'est lu et ne compte qu'une fois : ses
-déclarations réussissent ou échouent ensemble, l'entrée de chaque
-déclaration garde le statut de sa déclaration, sans doublon, et les
-autres entrées prennent celui de la déclaration de leur \`parent\`. 6.
-Les noms de \`authors\` de chaque enregistrement, y compris ceux repris
-de la base précédente, sont rapprochés du référentiel des auteurs
-(\`authors.yml\`, contrôlé par \[check_authors()\]). Un nom est reconnu
-quand il est égal au \`name\` ou à l'un des \`aliases\` d'une fiche, une
-fois les deux normalisés : casse, accents et ponctuation (tirets,
-points, apostrophes) ignorés, espaces en trop supprimés. « Guillaume
-Allégre » est ainsi reconnu par la fiche « Guillaume Allègre », sans
-alias. Il n'y a pas de rapprochement approché. Un nom non reconnu donne
-\`null\` et une anomalie \`author_unknown\`.
+\`source-repo\`…) ne passent pas dans la base.
+
+Les adresses \`url\`, \`pdf\` et \`image\` en \`ofce.fr\` ou en
+\`ofce.sciences-po.fr\` sont réécrites sous \`https://ife.eco/ofce/\`,
+dans les enregistrements repris aussi. \`manifest_url\` ne change pas.
+5. Pour un même \`id\`, la base garde, dans l'ordre : l'enregistrement
+de la déclaration de cet \`id\`, téléchargé ou repris ; puis une entrée
+d'un manifeste téléchargé ; puis une entrée reprise. Une entrée
+téléchargée écartée est signalée ; une entrée reprise écartée ne l'est
+pas, c'est une copie ancienne. Un manifeste téléchargé remplace tout ce
+qui venait de lui : une entrée reprise de même \`manifest_url\` n'est
+pas gardée. Entre deux entrées téléchargées de même \`id\`, la première
+est gardée. Un manifeste partagé par plusieurs déclarations (un post
+déclaré à part avec l'adresse du manifeste du blog) n'est lu et ne
+compte qu'une fois : ses déclarations réussissent ou échouent ensemble,
+l'entrée de chaque déclaration garde le statut de sa déclaration, sans
+doublon, et les autres entrées prennent celui de la déclaration de leur
+\`parent\`. 6. Les noms de \`authors\` de chaque enregistrement, y
+compris ceux repris de la base précédente, sont rapprochés du
+référentiel des auteurs (\`authors.yml\`, contrôlé par
+\[check_authors()\]). Un nom est reconnu quand il est égal au \`name\`
+ou à l'un des \`aliases\` d'une fiche, une fois les deux normalisés :
+casse, accents et ponctuation (tirets, points, apostrophes) ignorés,
+espaces en trop supprimés. « Guillaume Allégre » est ainsi reconnu par
+la fiche « Guillaume Allègre », sans alias. Il n'y a pas de
+rapprochement approché. Un nom non reconnu donne \`null\` et une
+anomalie \`author_unknown\`.
 
 Si le référentiel est absent ou invalide, la collecte continue : un
 enregistrement dont \`authors\` est identique à celui de la base

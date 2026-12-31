@@ -17,7 +17,7 @@ ou absent, et l'anomalie est signalée."><meta property="og:image" content="http
 
     <a class="navbar-brand me-2" href="../index.html">ofceweb</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -156,7 +156,10 @@ les manifestes sont retéléchargés, en HTTP à leur `manifest_url`.</p>
    * `manifest_url` : l'URL du manifeste qui a produit l'enregistrement ;
    * `collected_at` : date et heure UTC du téléchargement réussi.</p>
 <p>Les champs historiques ou inconnus du manifeste (`wp`, `stage`,
-   `source-repo`…) ne passent pas dans la base.
+   `source-repo`…) ne passent pas dans la base.</p>
+<p>Les adresses `url`, `pdf` et `image` en `ofce.fr` ou en
+   `ofce.sciences-po.fr` sont réécrites sous `https://ife.eco/ofce/`, dans
+   les enregistrements repris aussi. `manifest_url` ne change pas.
 5. Pour un même `id`, la base garde, dans l'ordre : l'enregistrement de la
    déclaration de cet `id`, téléchargé ou repris ; puis une entrée d'un
    manifeste téléchargé ; puis une entrée reprise. Une entrée téléchargée

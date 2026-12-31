@@ -607,6 +607,10 @@ calls them by name, in repos already deployed. Variables keep their
   [`write_contents()`](https://ofceweb.github.io/ofceweb/reference/write_contents.md)
   writes them as JSON arrays even with one element. Sorts use
   `method = "radix"` (locale-independent) for a reproducible base.
+- **Addresses**: right after the merge, `url`, `pdf` and `image` of
+  every record, reused ones included, go through `sitemap_rewrite()`
+  (`R/sitemap_contents.R`), so the base holds no `ofce.fr` address.
+  `manifest_url` is never rewritten: `collect_reuse()` compares it.
 - **Author matching** (step 6, after the hierarchy, on the whole base
   including reused records): `authors` (default `{root}/authors.yml`) is
   checked by
@@ -858,5 +862,10 @@ calls them by name, in repos already deployed. Variables keep their
   temporaire ajoutée à `R_LIBS`.
 - Tests :
   `Rscript -e 'testthat::test_local(".", stop_on_failure = FALSE)'`.
+- `.github/workflows/tests.yaml` lance toute la suite à chaque push sur
+  `main` et sur chaque pull request, sans jeton GitHub : un test qui a
+  besoin d’un jeton, d’une identité git ou du réseau les simule. Les
+  tests ont besoin du package `ofce`, de Quarto, et d’`ofceweb` installé
+  pour ceux de `test-adhoc_site-integration.R`.
 - `roxygen2::roxygenise()` reformate `NAMESPACE` selon la version
   installée : ne pas le commiter s’il n’est que reformaté.

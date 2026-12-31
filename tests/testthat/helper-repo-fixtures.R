@@ -32,6 +32,7 @@ write_quarto_yml <- function(dir, yml) {
 # tests then delete/alter one element to trigger a specific diagnostic.
 build_valid_wp_repo <- function(dir) {
   write_quarto_yml(dir, list(
+    project  = list(type = "ofce-website"),
     ofce_wp  = TRUE,
     annee    = 2024L,
     wp       = 12L,
@@ -60,6 +61,21 @@ build_valid_wp_repo <- function(dir) {
   writeLines("", fs::path(dir, ".github", "workflows", "ftp_deploy.yml"))
 
   invisible(dir)
+}
+
+# What set_gh_var() returns when the GitHub variable was written.
+# deploy_wp()/deploy_pb() abort a production deploy on anything else.
+gh_var_ok <- function() invisible(list(ok = TRUE, message = ""))
+
+# render_flash() renders a document without a `format` as `ofce-html`, with
+# the `ofce` extension found in the repo. This minimal one adds nothing to
+# Quarto's html format, and spares the tests the download of the real one.
+local_ofce_extension <- function(repo) {
+  ext <- fs::dir_create(fs::path(repo, "_extensions", "ofce"))
+  writeLines(
+    c("title: ofce", "author: test", "version: 1.0.0", "contributes:", "  formats:", "    html: default"),
+    fs::path(ext, "_extension.yml")
+  )
 }
 
 diag_status <- function(df, field) {

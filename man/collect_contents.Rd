@@ -91,6 +91,10 @@ les manifestes sont retéléchargés, en HTTP à leur `manifest_url`.
 
    Les champs historiques ou inconnus du manifeste (`wp`, `stage`,
    `source-repo`…) ne passent pas dans la base.
+
+   Les adresses `url`, `pdf` et `image` en `ofce.fr` ou en
+   `ofce.sciences-po.fr` sont réécrites sous `https://ife.eco/ofce/`, dans
+   les enregistrements repris aussi. `manifest_url` ne change pas.
 5. Pour un même `id`, la base garde, dans l'ordre : l'enregistrement de la
    déclaration de cet `id`, téléchargé ou repris ; puis une entrée d'un
    manifeste téléchargé ; puis une entrée reprise. Une entrée téléchargée

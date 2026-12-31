@@ -1,5 +1,12 @@
 test_that("check_wp() reports no error/warning on a fully valid published WP repo", {
-  local_mocked_bindings(classement_fetch = function() list(themes = list(), regions = list()))
+  # Everything check_wp() reads outside the repo: GitHub, the registry, the PATH.
+  local_mocked_bindings(
+    classement_fetch   = function() list(themes = list(), regions = list()),
+    check_gh_login     = function(...) invisible("jdoe"),
+    check_gh_setup     = function(...) data.frame(field = "gh:cli", status = "ok", message = ""),
+    registry_diag_rows = function(...) list(list(field = "registry", status = "ok", message = "")),
+    check_rsvg_convert = function(...) invisible(TRUE)
+  )
   dir <- local_git_tempdir()
   build_valid_wp_repo(dir)
 
@@ -58,9 +65,7 @@ test_that("check_wp() errors when _quarto.yml is absent", {
 
   df <- check_wp(dir, verbose = FALSE)
 
-  expect_equal(nrow(df), 1L)
-  expect_equal(df$field[1], "_quarto.yml")
-  expect_equal(df$status[1], "error")
+  expect_equal(df$field[df$status == "error"], "_quarto.yml")
 })
 
 test_that("check_wp() blocks with a git:repo error when the directory is not a git repository", {

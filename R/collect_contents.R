@@ -38,6 +38,10 @@
 #'
 #'    Les champs historiques ou inconnus du manifeste (`wp`, `stage`,
 #'    `source-repo`…) ne passent pas dans la base.
+#'
+#'    Les adresses `url`, `pdf` et `image` en `ofce.fr` ou en
+#'    `ofce.sciences-po.fr` sont réécrites sous `https://ife.eco/ofce/`, dans
+#'    les enregistrements repris aussi. `manifest_url` ne change pas.
 #' 5. Pour un même `id`, la base garde, dans l'ordre : l'enregistrement de la
 #'    déclaration de cet `id`, téléchargé ou repris ; puis une entrée d'un
 #'    manifeste téléchargé ; puis une entrée reprise. Une entrée téléchargée
@@ -233,6 +237,15 @@ collect_contents <- function(root = ".", previous = NULL, authors = file.path(ro
       "contenu absent de la base : aucun enregistrement précédent."
     }
     note(res$anomaly$type, res$id, res$file, paste0(sub("\\.\\s*$", "", res$anomaly$message), " ; ", suite))
+  }
+
+  # Un manifeste peut encore donner des adresses de l'ancien site : elles
+  # passent sous ife.eco, avec la règle du sitemap. `manifest_url` ne change
+  # pas : collect_reuse() s'en sert au passage suivant.
+  for (id in names(base)) {
+    for (field in intersect(c("url", "pdf", "image"), names(base[[id]]))) {
+      if (is.character(base[[id]][[field]])) base[[id]][[field]] <- sitemap_rewrite(base[[id]][[field]])
+    }
   }
 
   # 4. Hiérarchie

@@ -33,12 +33,23 @@ test_that("download_gh_file() queries the {path} placeholder, not a fixed root l
 test_that("download_gh_file() returns NULL when the API has no download_url (e.g. a directory or 404)", {
   local_mocked_bindings(
     gh = function(endpoint, owner, repo, path, ref) {
-      # Simulate a directory listing (array, no top-level download_url) or a
-      # 404 raised as an error -- both should resolve to NULL, not a crash.
-      stop("Not Found (HTTP 404)")
+      # A 404 is raised as an error, a directory is a listing (array, no
+      # top-level download_url) -- both should resolve to NULL, not a crash.
+      if (path == "posts") return(list(list(name = "2024", download_url = NULL)))
+      rlang::abort("Not Found (HTTP 404)", class = "http_error_404")
     },
     .package = "gh"
   )
 
   expect_null(download_gh_file("posts/does-not-exist/index.qmd"))
+  expect_null(download_gh_file("posts"))
+})
+
+test_that("download_gh_file() does not hide an error other than a 404", {
+  local_mocked_bindings(
+    gh = function(...) rlang::abort("Bad credentials (HTTP 401)", class = "http_error_401"),
+    .package = "gh"
+  )
+
+  expect_error(download_gh_file("DESCRIPTION"), "Bad credentials")
 })

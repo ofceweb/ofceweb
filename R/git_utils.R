@@ -161,16 +161,18 @@ download_gh_dir <- function(owner, repo, path, destdir = path, ref = "HEAD",
 #' @export
 download_gh_file <- function(path, dest = path, owner="ofceweb", repo = "webblog", ref="site-deploy") {
 
-  contents <- gh::gh(
-    "GET /repos/{owner}/{repo}/contents/.",
-    owner = owner, repo = repo, path = fs::path_dir(path), ref = ref
-  ) |>
-    purrr::keep(~.x[["name"]] == fs::path_file(path))
+  contents <- tryCatch(
+    gh::gh(
+      "GET /repos/{owner}/{repo}/contents/{path}",
+      owner = owner, repo = repo, path = path, ref = ref
+    ),
+    http_error_404 = function(e) NULL
+  )
 
-  if(length(contents)!=1)
+  # Un dossier répond par la liste de ses fichiers, sans `download_url`.
+  url <- contents[["download_url"]]
+  if (is.null(url))
     return(NULL)
-
-  url  <- contents[[1]] [["download_url"]]
 
   token <- tryCatch(gh::gh_token(), error = function(e) "")
 

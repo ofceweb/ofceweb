@@ -8,6 +8,7 @@ build_registry_repo <- function(dir, annee = 2026L) {
 }
 
 test_that("wp_registry_request() accepts an OFCE-cased (uppercase) remote owner", {
+  withr::local_envvar(DEPLOY_PAT = "ghp_dummy")
   dir <- withr::local_tempdir()
   build_registry_repo(dir)
 

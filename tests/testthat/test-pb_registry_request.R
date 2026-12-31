@@ -44,6 +44,7 @@ setup_request_repo <- function(dir, pb_series = "ife", remote = "ofce/pb-new",
     .package = "httr2",
     .env = env
   )
+  withr::local_envvar(DEPLOY_PAT = "ghp_dummy", .local_envir = env)
   invisible(dir)
 }
 

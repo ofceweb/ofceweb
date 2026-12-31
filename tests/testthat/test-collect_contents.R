@@ -41,6 +41,40 @@ test_that("S2 : un manifeste injoignable reprend l'enregistrement précédent (D
   expect_anomaly(res, "manifest_unreachable", id, "404")
 })
 
+test_that("une adresse de l'ancien site passe sous ife.eco/ofce, sauf manifest_url", {
+  ids <- c("ofce-wp-2026-6-fr", "ofce-wp-2026-7-fr", "ofce-wp-2026-8-fr")
+  old_site <- list(
+    pdf = "https://www.ofce.fr/test/a.pdf",
+    image = "https://ofce.sciences-po.fr/test/a.png"
+  )
+  root <- local_journal(lapply(ids, declaration))
+  # Le premier manifeste répond, le deuxième non : sa fiche est reprise telle
+  # qu'une collecte antérieure l'a écrite.
+  local_site(stats::setNames(
+    list(do.call(manifest, c(ids[1], old_site)), manifest(ids[3], url = "https://cae-eco.fr/a", pdf = NULL)),
+    murl(ids[c(1, 3)])
+  ))
+  old <- c(do.call(manifest, c(ids[2], old_site)), list(author_ids = list(), children = list(),
+    status = "published", manifest_url = murl(ids[2]), collected_at = "2026-10-01T08:00:00Z"))
+
+  res <- collect_contents(root, previous = list(old))
+
+  expect_anomaly(res, "manifest_unreachable", ids[2])
+  for (id in ids[1:2]) {
+    r <- rec(res, id)
+    expect_equal(r$url, paste0("https://ife.eco/ofce/test/", id, "/"))
+    expect_equal(r$pdf, "https://ife.eco/ofce/test/a.pdf")
+    expect_equal(r$image, "https://ife.eco/ofce/test/a.png")
+    expect_equal(r$manifest_url, murl(id))
+  }
+  # Un autre domaine, un champ vide et un champ absent ne changent pas.
+  r <- rec(res, ids[3])
+  expect_equal(r$url, "https://cae-eco.fr/a")
+  expect_true("pdf" %in% names(r))
+  expect_null(r$pdf)
+  expect_false("image" %in% names(r))
+})
+
 test_that("S3 : un manifeste injoignable sans base précédente est absent, les autres sont collectés", {
   root <- local_journal(list(declaration("ofce-wp-2026-6-fr"), declaration("ofce-wp-2026-12-fr")))
   local_site(list(

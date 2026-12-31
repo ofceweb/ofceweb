@@ -39,7 +39,7 @@ test_that("check_gh_setup() warns (non-blocking) when gh/token/identity are all 
   df <- check_gh_setup(verbose = FALSE)
 
   expect_true(all(df$status == "warning"))
-  expect_true(all(grepl("prerequisites", df$message)))
+  expect_true(all(grepl("https://ofceweb.github.io/ofceweb", df$message, fixed = TRUE)))
 })
 
 test_that("check_gh_setup() falls back to gitcreds when DEPLOY_PAT is unset", {

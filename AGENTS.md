@@ -163,4 +163,5 @@ Every workflow template publishes with `ofceweb/ssh-deploy@v1` (rsync over SSH),
 
 - Le dépôt n'a pas de `renv.lock`. Les dépendances du package viennent de la bibliothèque du poste, plus celles qui y manquent. `R_LIBS` ajoute une bibliothèque qui les contient, par exemple celle de `renv` d'`ife_webhome`, sans rien écrire dans le dépôt. `jsonvalidate`, obligatoire depuis la version 1.2.1, peut y manquer : les tests ne démarrent pas sans lui, et il s'installe alors dans une bibliothèque temporaire ajoutée à `R_LIBS`.
 - Tests : `Rscript -e 'testthat::test_local(".", stop_on_failure = FALSE)'`.
+- `.github/workflows/tests.yaml` lance toute la suite à chaque push sur `main` et sur chaque pull request, sans jeton GitHub : un test qui a besoin d'un jeton, d'une identité git ou du réseau les simule. Les tests ont besoin du package `ofce`, de Quarto, et d'`ofceweb` installé pour ceux de `test-adhoc_site-integration.R`.
 - `roxygen2::roxygenise()` reformate `NAMESPACE` selon la version installée : ne pas le commiter s'il n'est que reformaté.
